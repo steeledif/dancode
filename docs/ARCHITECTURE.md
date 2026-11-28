@@ -1,8 +1,8 @@
 # Best in Class: Architecture
 
-**Status:** draft for the owner's review · written 28 November 2026
+**Status:** draft 2 for the owner's review · updated 28 November 2026
 **What this is:** everything agreed so far about how Best in Class works, in one place, before any more building.
-Nothing here is built yet beyond the first prototype (live on Vercel). The build follows section 19, one phase at a time.
+Nothing here is built yet beyond the first prototype (live on Vercel, sample text only). The build follows section 22, one phase at a time.
 
 ---
 
@@ -15,85 +15,96 @@ It puts **effort over attention**: it helps people step out of fast feeds and in
 
 1. **Free, forever.** No one is ever charged. No adverts.
 2. **No attention traps.** No autoplay. No infinite scroll (every list ends, or pages). No likes, views, followers, streaks, comment sections or public counts of any kind, on screen or anywhere in the data the site sends out.
-3. **Doorways are never a swipe feed.** A short Doorway always leads straight into its full lecture or reading and the notebook.
-4. **When something ends, nothing plays next.** A single effort prompt and a quiet "open your notebook" take the place of "up next".
-5. **Constructive words.** No fear, outrage, fatalism, war, crime or party politics. Knowledge is framed around how things work, care, agency and human discovery. This applies to everything: our own text, imported content and AI suggestions.
+3. **Doorways are never a swipe feed.** A short Doorway always leads straight into its full lecture or reading and the Studio.
+4. **When something ends, nothing plays next.** A single effort prompt and a quiet "write about it" take the place of "up next".
+5. **Constructive words.** No fear, outrage, fatalism, war, crime or party politics. Knowledge is framed around how things work, care, agency and human discovery. This applies to everything: our own text, Fellows' classes, imported content and AI suggestions.
 6. **Plain, welcoming words.** No technical codes or jargon on screen. Simple on the surface, with depth for those who look for it.
 7. **Across, not down.** The site links disciplines to each other. No "more of the same" recommendation loops.
-8. **Private first.** Everything a member makes starts private. Publishing is a deliberate choice.
-9. **Near-zero running cost.** Free tiers wherever possible. AI spending capped at £0 unless the owner changes it.
-10. **Honest about certainty.** Every work shows how sure we are (section 5.3).
+8. **Private first.** Everything a member writes starts private. Sharing is a deliberate choice.
+9. **Running costs kept low.** Free tiers wherever possible. AI spending capped at £0. Video hosting is the one real cost (section 6.4), and it's capped.
+10. **Honest about certainty.** Every work and class shows how sure we are (section 5.3).
+11. **Effort earns voice.** Sharing, writing letters, posting classes and going live are each earned through real engagement (section 10).
 
 ## 3. Words we use (one name for each thing)
 
 | Word | Meaning |
 |---|---|
-| **Pillar** | One of the six subject columns (section 4). |
-| **Tag** | A strand inside a pillar (only The Body and History & Civilisation have tags). |
-| **Topic** | A theme that runs across all six pillars, for example *The Architecture of Endurance*. |
-| **Work** | One item in the Library: one pillar × one topic. A lecture or a reading, with its Doorway, prompt and notes. |
-| **Doorway** | The 2–4 minute way in to a work. |
-| **Full Lecture / Reading** | The full work (25–60 minute lecture, or a long reading). |
+| **Pillar** | One of the six subject columns (section 4). Fixed: no one can add a pillar. |
+| **Tag** | A strand inside a pillar, managed on the Curator's Bench. |
+| **Topic** | A theme that runs across **at least 3 pillars** (an editorial topic) or **at least 2 pillars** (a Fellow's series). |
+| **Work** | One item in an editorial: one pillar × one topic. A lecture or reading, with its Doorway, prompt and notes. |
+| **Class** | One video lesson in the Classroom: a Fellow's class, a recorded live class, or an imported lecture. |
+| **Doorway** | The 2–4 minute way in to a work or class. |
 | **Mechanism in brief** | A short box saying *how* the idea works, not just what it says. |
 | **Evidence level** | How certain the claims are (section 5.3). |
 | **Pairing** | A link from a work to one in another pillar: a **Root** (an older idea it grows from) or a **Counterpoint** (one that pushes back or adds). |
-| **Issue / Editorial** | The current featured topic, running for a set number of weeks in chapters. |
+| **Editorial** | Best in Class's own featured topic, running for a set number of weeks in chapters. The top tier of content. |
 | **Chapter** | One part of an editorial (for example "Chapter 2 of 4 · weeks 3–4"). |
-| **Synthesis Path** | A past editorial, kept in the Library to read at your own pace, sitting by sitting. |
+| **Synthesis Path** | A past editorial, kept in the Living Library to read at your own pace, sitting by sitting. |
 | **Sitting** | One step of a path: one work and one prompt. |
-| **My Notebook** | A member's private Commonplace Book. |
-| **Notebook entry** | One piece in the notebook: **Write**, **Poem**, **Sketch** or **Voice Note**. |
-| **Folio** | A named collection of notebook entries. Private, or published as an **Open Folio**. |
-| **Private Sanctuary** | Everything private. Visible only to its owner. |
-| **Citation** | A passage carried into your notebook from someone else's work, with their name. |
+| **Series** | A Fellow's planned set of classes (the Fellow's equivalent of an editorial). |
+| **Commonplace Studio** ("My Studio") | A member's own private space: their notes, their Atlas, citations and letters. Fellows' classroom tools appear here too. |
+| **Note** | One piece a member writes in their Studio: **Write**, **Poem**, **Sketch** or **Voice Note**. |
+| **Shared note** | A note its author has chosen to share in The Commons. |
+| **The Commons** | Where members' shared notes are read. |
+| **Your Atlas** | A member's private map of what they've explored and written about (section 11). |
+| **Citation** | A passage carried into your Studio from someone else's text, with their name. |
 | **Citation Ledger** | A member's private list of where their passages were cited. |
 | **Letter** | A private message between members. |
-| **The Classroom** | The live seminar attached to an editorial. |
-| **Question queue** | Questions sent in during a seminar, chosen by moderators (the spec's "Curated Inquiry Queue"). |
-| **Community Margin** | Two or three member pieces the editor features beside the editorial. |
+| **The Classroom** | **Live classes** (now and scheduled) and **Classes** (the archive). |
+| **Question queue** | Questions sent in during a live class, chosen by the host. |
+| **Community Margin** | Two or three shared notes the editor features beside the editorial. |
 | **Curator's Bench** | The editor's private workspace. |
+| **Joiner / Classmate / Fellow / Host** | The four member tiers (section 10). |
 
 ## 4. The six pillars
 
 The six columns never change. Each has a colour tint and a shape (glyph), so pillars can be told apart without relying on colour alone.
 
-| # | Pillar | Tags (each work has exactly one) | Covers |
+| # | Pillar | Starting tags | Covers |
 |---|---|---|---|
-| I | **The Body** | **Bodily Mechanisms** · **Bodily Mechanics** | Mechanisms: cells, brain, metabolism, hormones, the systems that keep us alive. Mechanics: movement, strength, stretching, mobility, physical maintenance across a lifetime. |
-| II | **Medicine & Clinical Upkeep** | none | Prevention, care, clinical checks, knowing when and how to seek help. |
-| III | **Psychology & Behavioural Science** | none | Perception, appraisal, regulation, resilience, deliberate practice. |
-| IV | **Philosophy & Applied Ethics** | none | Reasoning, moral agency, judgement, character formation. |
-| V | **History & Civilisation** | **The Record** · **The Path to Civilisation** | The Record: the long view of institutions, ideas and endurance. The Path: a continual look at how people live together and move towards a real civilisation. |
-| VI | **The Frontier** | none | Verified breakthroughs in science, medicine and discovery, bridged back to older foundations. No war, politics, crime or negative news. |
+| I | **The Body** | Bodily Mechanisms · Bodily Mechanics | Mechanisms: cells, brain, metabolism, hormones, the systems that keep us alive. Mechanics: movement, strength, stretching, mobility, physical maintenance across a lifetime. |
+| II | **Medicine & Clinical Upkeep** | none yet | Prevention, care, clinical checks, knowing when and how to seek help. |
+| III | **Psychology & Behavioural Science** | none yet | Perception, appraisal, regulation, resilience, deliberate practice. |
+| IV | **Philosophy & Applied Ethics** | none yet | Reasoning, moral agency, judgement, character formation. |
+| V | **History & Civilisation** | The Record · The Path to Civilisation | The Record: the long view of institutions, ideas and endurance. The Path: a continual look at how people live together and move towards a real civilisation. |
+| VI | **The Frontier** | none yet | Verified breakthroughs in science, medicine and discovery, bridged back to older foundations. No war, politics, crime or negative news. |
 
-Rules for the tags:
-- One tag per work, always one or the other. The editor keeps a rough balance over time.
-- Tags show as a quiet label in plain words.
-- **Bodily Mechanics** content comes from qualified sources (physiotherapists, sports scientists) and carries a gentle line: *"Adapt this to your body; check with a professional if you have a condition."* Medicine covers care and clinical checks; Mechanics covers training and daily maintenance.
+**Tags:**
+- Managed on the Curator's Bench. Any pillar can have **as many tags as needed**. Tags can be added, renamed (the change shows everywhere) or retired (if a tag is in use, the Bench asks where its works should move).
+- A work or class has **at most one tag**.
+- Tags show as a quiet label in plain words. The editor keeps a rough balance over time.
+
+**Pillar-specific care:**
+- **Bodily Mechanics** content comes from qualified people (physiotherapists, sports scientists) and carries a gentle line: *"Adapt this to your body; check with a professional if you have a condition."* Medicine covers care and clinical checks; Mechanics covers training and daily maintenance.
 - **The Path to Civilisation** holds to the evidence: what research shows makes groups cohesive. No parties, no current political fights, framed as questions and capability. "We are not a civilisation yet" is an invitation in the editorial voice, not a claim of fact.
-- Later, if wanted, these two pillars could hold two works per topic (one per tag). The tags make that easy.
 
-## 5. Library content
+## 5. Content
 
-### 5.1 Topics
-A topic has a title, a one-line subtitle, and one work per pillar (six works). Topics have no limit in number.
+### 5.1 Where content comes from
+- **Editorials are original Best in Class content.** The owner plans them and makes them, including **interviews with top people in each field**, approached directly.
+  - Each interviewee signs a **release form** allowing Best in Class to publish and edit the interview.
+  - AI works as a research assistant: finding experts, papers and questions, drafting scripts, checking facts. It doesn't fill the site.
+- **Classes come from Fellows** (section 12) and from **imported lectures** the editor curates in (section 15).
+- The text in the current prototype is sample text only. Real topics and works are planned later (section 8.4).
 
-### 5.2 A work
+### 5.2 A work (editorial)
 Each work holds:
-- pillar (and tag, for The Body and History)
+- pillar and tag
 - title, speaker or author, their role, year
-- **kind label**: Verified Science, Clinical Practice, Historical Record, New Discovery, or (for essays and philosophy) Interpretive
+- **kind label**: Verified Science, Clinical Practice, Historical Record, New Discovery, or Interpretive
 - **evidence level** (5.3)
-- **Doorway** (section 6)
-- **Full Lecture** (official embedded player) **or Reading** (full text, when we may publish it)
-- **Mechanism in brief**
-- "Why it matters" text and a one-line takeaway
-- **Pairing**: one Root or Counterpoint in another pillar, with one sentence explaining the link
-- **Effort prompt**
-- **Provenance note**: who chose it, what was checked, and where it came from
+- **Doorway** (section 7)
+- **the full video** (our own player) **or a reading**
+- **transcript**
+- **mechanism in brief**
+- "why it matters" text and a one-line takeaway
+- **pairing**: one Root or Counterpoint in another pillar, with one sentence explaining the link
+- **effort prompt**
+- **provenance note**: who made it, what was checked, and the sources
 
 ### 5.3 Evidence levels
-Shown as a small mark with one plain sentence. On cards, the mark alone; on the work's page, the mark and its sentence.
+Shown as a small mark with one plain sentence. On cards, the mark alone; on the page, the mark and its sentence.
 
 | Mark | Level | Meaning |
 |---|---|---|
@@ -103,263 +114,359 @@ Shown as a small mark with one plain sentence. On cards, the mark alone; on the 
 | ■□□□ | **Contested** | Credible experts disagree about the evidence or what it means. |
 | ◇◇◇◇ | **Interpretive** | A philosophical, historical or literary argument, not a measurement. |
 
-Named public figures get the same honest check. A well-known speaker does not automatically get "Established".
+Famous names get the same honest check. A well-known speaker does not automatically get "Established".
 
 ### 5.4 The Frontier layout
 Frontier works use six numbered parts:
 1. What was discovered
 2. How the mechanism works
 3. Why it matters
-4. How sure we are (evidence level and status)
+4. How sure we are
 5. Source and who checked it
 6. The bridge back to an older idea (the Root)
 
 **Six-week rule:** nothing enters the Frontier until at least six weeks after it was published, so the first replies and corrections can arrive.
 
-## 6. Doorways and rights
+### 5.5 Transcripts
+- **Our own videos and Fellows' classes:** a full transcript under the video, made automatically and checked. Readable, and you can highlight and cite from it. Fellows grant permission for this when they upload.
+- **Imported lectures:** a full transcript only where the licence allows (for example Creative Commons) or the creator agrees. Otherwise **key passages with timestamps**: short quotes plus our own summary of each section. Clicking a timestamp jumps the video there. Short quotes can be cited.
+- Asking creators for permission is encouraged. Many educators say yes to a free, non-commercial site.
 
-- **Full lectures are always shown through the official player** (for example YouTube's), with autoplay off. Nothing is downloaded, copied or re-hosted.
-- The editor chooses per work which kind of Doorway it has:
-  - **Option A, a section of the real video:** the official player plays a chosen stretch (for example 12:30 to 15:30). AI suggests the stretch; the editor accepts or moves it.
-  - **Option B, our own narrated Doorway:** a short script in our own words about the idea, narrated over simple visuals, ending with "Watch the full lecture by…". AI drafts the script; the editor checks it.
-- Old works out of copyright (Seneca, Aristotle, Thucydides, Darwin, John Snow and others) can be published in full as Readings.
-- Creative Commons material is used only as its licence allows. "Non-commercial" licences are fine, because the site is free. "No changes" licences mean no cutting.
-- The pipeline records each source's licence and whether it can be embedded.
+## 6. Video
 
-## 7. Editorials (issues)
+### 6.1 One player frame, two kinds of video
+Every video record says where it lives: **our hosting**, or an outside platform (YouTube, Vimeo and so on).
+- **Our videos** (editorials, Fellows' classes, recorded live classes) play in **our own player**, in the site's style, with no outside branding.
+- **Outside videos** (imported lectures) sit in our frame (our title, credits, evidence mark and Studio around them), but play in their owner's official player, as their terms require.
+- **Nothing loads until you press play.** Outside videos first show our own still image and play button; their player only loads when pressed. Every page looks like Best in Class, loads faster, and outside platforms can't track people who don't press play.
+- **When a video ends:** our player shows the effort prompt and nothing else. With outside players we pause and show the prompt beside the video. Their end-screen suggestions may still appear; that's the trade-off.
+- **On the Curator's Bench:** paste a link, or upload a file. The site works out the rest.
 
-### 7.1 Settings (Curator's Bench)
+### 6.2 Rights
+- Outside videos are only ever shown through their official players. Nothing is downloaded or re-hosted.
+- We host only videos we own or have written permission for.
+- Old texts out of copyright can be published in full as readings. Creative Commons material is used only as its licence allows ("non-commercial" is fine; "no changes" means no cutting).
+
+### 6.3 Hosting service
+Suggested: **Bunny Stream** for storage and streaming (cheapest), with our own player. Confirm prices when choosing.
+
+### 6.4 Costs and caps
+- Video is the site's **main running cost**. It grows with how much is stored and how much is watched. Rough guide: 50 hours stored and 1,000 hours watched a month is about £5–15 a month on Bunny Stream.
+- **Hosting caps on the Curator's Bench:** a default cap for every Fellow and Host (hours of uploads, or a monthly amount), a different cap for any individual, or **no cap**.
+
+## 7. Doorways
+
+- **Editorial works:** the editor chooses, per work:
+  - **Option A, a section of the full video:** a chosen stretch plays (for example 12:30 to 15:30).
+  - **Option B, a separate short piece:** made specially as a way in.
+- **Fellows' classes:** a Doorway is **required** for every class. The series can't be marked complete without one per class. The Fellow either:
+  - **chooses a section** of the class video in the Studio, by dragging a start and end point (default: the first 3 minutes, movable), or
+  - **uploads** a separate short Doorway.
+
+  An AI suggestion of the best stretch can come later, only with the Fellow's permission.
+- **Imported lectures:** option A, with AI suggesting the stretch and the editor approving it.
+
+## 8. Editorials
+
+### 8.1 Settings (Curator's Bench)
 | Setting | Start value | Notes |
 |---|---|---|
-| Length | **8 weeks** | Set in weeks (4, 6, 8 or any number). |
+| Length | **8 weeks** | Any number of weeks. |
 | Chapters | 4 | Spread evenly across the length. |
-| Seminars in the Classroom | **1 per editorial** | Can be changed. |
-| Doorway type, per work | A or B | See section 6. |
-| Community Margin pieces | 2–3 | Chosen by the editor from Open Folios (with the authors' permission). |
+| Live classes per editorial | **1** | Can be changed. |
+| Pillars covered | at least **3**, up to 6 | The Bench won't publish an editorial with fewer than 3 works. |
+| Doorway type, per work | A or B | Section 7. |
+| Community Margin | 2–3 shared notes | Chosen by the editor, with the authors' permission. |
 
-### 7.2 Life cycle
-1. **Draft:** the editor builds the topic, its six works and the chapters.
-2. **Running:** shown on the home page as **This Issue's Editorial**, with a line underneath filled in automatically: *"Running 1 December – 25 January · 8 weeks."* Only one editorial runs at a time.
-3. **Archived:** when it ends, it becomes a **Synthesis Path** in the Living Library, readable at any pace.
+### 8.2 Life cycle
+1. **Planned:** the editor builds the topic, its works and chapters. The Bench has a **calendar of up to 12 planned editorials** (a year or two ahead).
+2. **Running:** starts by itself on its start date. Shown on the home page as **This Issue's Editorial**, with a line underneath filled in automatically: *"Running 1 December – 25 January · 8 weeks."* Only one editorial runs at a time.
+3. **Archived:** when it ends, it becomes a **Synthesis Path** in the Living Library.
 
-## 8. Screens and navigation
+### 8.3 Coming next
+The Editorial page shows **the next planned editorial**: its title, start date and a short line about it. Only the next one is public.
 
-### 8.1 Main menu (stays this simple)
-**Home** (two tabs: *This Issue's Editorial* | *The Living Library*) · **The Classroom** · **Open Folios** · **My Notebook**
+### 8.4 Planning the first editorials
+The first 12 editorials are planned before launch (topics, pillars, who to approach). The build runs alongside and doesn't depend on the content being ready.
 
-### 8.2 This Issue's Editorial
-The issue title and introduction, the current chapter's Doorway, the chapters (each listing its works), the Community Margin, and the link to the Classroom seminar.
+## 9. Screens and navigation
 
-### 8.3 The Living Library (one page)
-- **A switch at the top: "By pillar" | "By topic".** It replaces rows of topic buttons, because topics have no limit.
-- **By pillar:** pick one of the six pillars and see every work in it across all topics. Sort by date.
-- **By topic:** every topic (and so every past editorial, as a Synthesis Path), each laid out in the clean Paths style: title, subtitle, then its works one line each with number, pillar glyph, coloured pillar label and title. **Filter by pillar**, **sort by date** (newest or oldest first), and a **word search** box for topics.
+### 9.1 Main menu (stays this simple)
+**Home** (two tabs: *This Issue's Editorial* | *The Living Library*) · **The Classroom** · **The Commons** · **My Studio**
+
+### 9.2 The browsing pattern (used everywhere)
+The Living Library, The Commons and Classes all browse the same way:
+- **A switch at the top: "By pillar" | "By topic".**
+- **By pillar:** pick one of the six pillars and see everything in it.
+- **By topic:** a list of topics, **newest first by default**, with a toggle for oldest first. The only filter is **by pillar**: choose a pillar to see only the topics that include it.
+- Nothing is ever filtered by topic. Topics have no limit in number, so there are no rows of topic buttons.
+- An optional word search box for topics.
+
+### 9.3 This Issue's Editorial
+The issue title and introduction, the dates line, the current chapter's Doorway, the chapters (each listing its works), the Community Margin, the link to the editorial's live class, and **Coming next**.
+
+### 9.4 The Living Library (editorials only)
+- Every editorial (running and past), using the browsing pattern.
+- **By topic:** each topic laid out in the clean Paths style: title, subtitle, then its works one line each with number, pillar glyph, coloured pillar label and title. A topic shows only the pillars it has (3–6), with no empty boxes.
 - The look sits halfway between the first prototype's grid and the second design's Paths page: hairline rules, white space, light cards.
-- Clicking a pillar's name opens its **pillar page**: a short introduction, a quotation, its central questions, key thinkers, its works and its Frontier items.
+- Clicking a pillar's name opens its **pillar page**: a short introduction, a quotation, central questions, key thinkers, and its works.
 
-### 8.4 A work's page
-- Left: title, pillar and tag, evidence mark; the player with the **3-Min Intro | Full Lecture** switch (or the reading); **Mark this moment** (drops the current video time into your notebook); the end-of-lecture effort prompt; mechanism in brief; why it matters; the pairing card; provenance; the six-part layout for Frontier works.
-- Right: **My Notebook**, open beside the work.
-- **Previous and next without going back to the Library.** The arrows follow how you arrived: along the **topic** (pillar to pillar) from the topic view, down the **pillar** (topic to topic) from the pillar view, or **sitting to sitting** inside a Synthesis Path.
+### 9.5 A work's or class's page
+- Left: title, pillar and tag, evidence mark; the player with the **3-Min Intro | Full** switch (or the reading); **Mark this moment** (drops the current video time into your Studio); the end-of-video effort prompt; the transcript; mechanism in brief; why it matters; the pairing card; provenance; the six-part layout for Frontier works.
+- Right: **My Studio**, open beside it to write.
+- **Previous and next without going back.** The arrows follow how you arrived: along the topic (pillar to pillar) from the topic view, down the pillar (topic to topic) from the pillar view, sitting to sitting in a Synthesis Path, or class to class in a series.
 - Wording that states the principles, for example *"Nothing plays until you press play."*
 
-### 8.5 Open Folios
+### 9.6 The Classroom
+- **Live classes:** every class live right now, with the **editorial's live class featured** at the top. If nothing is live, the **schedule of upcoming live classes**. In a live class: the stage, a live prompt, your own notes, and the question queue. No open chat and no viewer count.
+- **Classes:** the archive, using the browsing pattern. It holds:
+  - Fellows' series, with classes not yet published shown as **"Coming soon"** (title, pillar, date if set)
+  - recordings of past live classes
+  - **imported lectures**, each clearly credited: *"From [channel] on YouTube"*, with a link to the creator
+
+### 9.7 The Commons
 - Keeps the first prototype's layout: list on the left, reader on the right.
-- The same **"By pillar" | "By topic"** switch, pillar filter and date sort. A folio appears under a pillar if any of its entries is in that pillar. A small format filter (Essays, Poems, Sketches, Voice Notes) stays as an extra.
+- The browsing pattern, plus a small format filter (Writing, Poems, Sketches, Voice Notes).
 - Pillar colour tints: a soft background behind each piece and a coloured strip across the top of the reader.
 - *"Ordered by date, never by popularity."*
-- Each piece links to the author's page: **"Visit [name]'s folios"**.
+- Each piece links to its author's page: **"Visit [name]'s shared notes"**.
+- Any shared note can be **flagged** (reported). Shared notes are not checked before they appear.
 
-### 8.6 A member's page
-Everything that member has chosen to publish, by date, plus a one-line bio. No counts, no follow button. If they accept Letters: **"Write to [name]"**.
+### 9.8 A member's page
+Everything that member has shared, by date, plus a one-line bio. For Fellows, their series too. No counts and no follow button. If they accept letters: **"Write to [name]"**.
 
-### 8.7 My Notebook
-- Opens beside any work, as a drawer from any page, and as its own full page.
-- The full page: all entries, folios (private and open), works you've cited, and your private Citation Ledger.
+### 9.9 My Studio (the Commonplace Studio)
+- Opens beside any work or class, as a drawer from any page, and as its own full page.
+- The full page: all your notes, **Your Atlas**, works you've cited, your private Citation Ledger, and your Letters.
+- **Fellows and Hosts** also get a **Classroom section** here (section 12).
 
-### 8.8 The Classroom
-The live seminar for the current editorial: the stage, a live prompt, your own seminar notes, the question queue, and the hosts' arc for the session. No live chat and no viewer count.
-
-### 8.9 Quiet pages (footer)
+### 9.10 Footer
+- **Become a patron:** the gift policy (section 17).
 - **Editorial Standard:** how works are chosen and checked.
-- **Become a patron:** the gift policy (section 15).
 - Privacy, terms, and the RSS feed link.
 
-### 8.10 Curator's Bench (editors only, own address)
+### 9.11 Curator's Bench (editors only, its own address)
 Not in the member menu. Holds:
-- the editorial settings
-- adding and editing topics and works
-- the review queue for imported items
-- moderation of reported pieces and letters
-(Section 13.)
+- the editorial calendar and settings
+- tags for each pillar
+- adding and editing works, and importing lectures into Classes
+- review of Fellows' classes
+- Host candidates to approve
+- review counts and hosting caps
+- moderation of flagged notes, classes and letters
+- the AI and approval settings
 
-## 9. The notebook
+## 10. Member tiers
 
-- **Four formats:** Write (prose, can be tagged to a video moment), Poem (centred verse), Sketch (an uploaded image, framed like a gallery plate, with caption), Voice Note (recorded in the browser).
-- **Voice notes:** the author picks whether the note shows first as a waveform player or as text, and readers can switch if the author allows. The text comes free from the browser's own speech recognition while recording (Chrome, Edge, Safari; not Firefox, where there is simply no transcript).
-- **Folios** are named collections of entries. Entries can sit in a folio or on their own.
-- **Upload limits:** sketches up to 10 MB (PNG, JPG, WebP); voice notes up to 25 MB (WebM, M4A, MP3).
+| Tier | Name | Can do | How it's earned |
+|---|---|---|---|
+| 1 | **Joiner** | Everything to read, watch and attend; write private notes; Your Atlas | Joining (age 13 or over) |
+| 2 | **Classmate** | Share notes in The Commons; start Letters | **6 notes across 3 pillars in 2 formats.** Automatic, checked on the server. |
+| 3 | **Fellow** | Post classes in a series (section 12) | A **credentialed expert** who has also written **more than 15 notes across 5 pillars in 3 formats**. Credentials checked and approved by the editor. |
+| 4 | **Host** | Go live in the Classroom, as part of a series | A Fellow with **at least 2 complete series**. They're raised automatically on the Curator's Bench, and the editor approves or declines. |
 
-## 10. Earned publishing (layers)
+- A Joiner's Atlas shows their progress towards Classmate: what's done and what's still needed, in plain words.
+- Crossing into Classmate opens sharing and the full Atlas at the same moment.
+- On screen, the site mostly says what you can do, not which tier you're in.
 
-| Layer | Who | Can do |
-|---|---|---|
-| **I, Private Sanctuary** | Every new member | Everything except publishing: Library, Editorial, Classroom as attendee, private notebook. |
-| **II, Open Folio** | Unlocked automatically after **5 or more entries across 2 or more pillars and 2 or more formats** | Publish folios to Open Folios; start Letters. |
-| **III, Fellow / Host** | Credentialed experts, and members who show sustained work across several pillars (chosen by the editor) | Host Classroom seminars. |
+## 11. Your Atlas
 
-- The unlock is checked on the server, never trusted from the browser.
-- Publishing is per folio, by a deliberate "Publish" with a preview and a confirm step.
-- The "Publish to Open Folios" choice shows what is still needed, in plain words.
+- A private map of the pillars and topics a member has explored.
+- **A place lights up only when you've finished it and written a note about it.** Watching or reading alone doesn't count.
+- **Joiners** see the map from the start, and it fills in as they write. It doubles as their measure of progress towards Classmate, shown as territory, not points, scores or streaks.
+- **At Classmate**, the full Atlas opens along with sharing.
+- Private to each member. Never compared, ranked or shown to others.
+- (From the second Claude Design version, where it was called "Knowledge Cartography / Fog of War". Renamed because of the no-war rule.)
 
-## 11. Citing
+## 12. Fellows, series and live classes
 
-- **Highlight to cite, everywhere there's text:** editorials, works, Community Margin pieces and Open Folios. Select a passage; a small **Cite** option appears beside it.
-- The passage goes into your notebook with the author's name and the source. You can add an optional private note.
+### 12.1 A series
+- Covers **at least 2 pillars**. One topic is fine.
+- Fellows can **create their own topics** (pillars are fixed).
+- Fellows' series and topics live in **Classes**. The Living Library holds editorials only.
+
+### 12.2 How a Fellow makes a series (in their Studio)
+1. **Plan** the series: its topic(s) and classes, covering at least 2 pillars.
+2. **Upload** every class video, each with its Doorway (section 7), mechanism, evidence level and prompt.
+3. **Mark it complete.** This is only possible when every class has its video and Doorway and at least 2 pillars are covered. A series counts towards Host from this moment.
+4. **Publish the classes one by one.** Unpublished ones show as "Coming soon" in Classes.
+
+### 12.3 Standards and review
+- Fellows follow the same standards as the editor: evidence levels, the tone rules, provenance.
+- **Each Fellow's first 3 classes** are reviewed by the editor before going public. After that they publish directly. The number (3) can be changed on the Curator's Bench for everyone and for any individual Fellow or Host.
+- Anything reported can still be reviewed.
+- Fellows agree to a short code of conduct when made Fellows.
+
+### 12.4 Live classes (Hosts)
+- Every live class belongs to a series.
+- Scheduled in the Studio, and shown in **Live classes** ahead of time.
+- No open chat. Questions go through the question queue, which the host moderates. Viewers can report a class.
+- Recordings go into Classes under their series.
+
+## 13. Citing
+
+- **Highlight to cite, everywhere there's text:** editorials, works, transcripts, the Community Margin, classes and The Commons. Select a passage; a small **Cite** option appears beside it.
+- The passage goes into your Studio with the author's name and the source. You can add an optional private note.
 - **Voice notes:** cite from the transcript. **Sketches:** cited whole, with the caption.
 - **No preset passages and no "most cited" lists.** Citing is personal, not a popularity contest.
 - The author is told privately, in their **Citation Ledger**. Only the person citing and the author can ever see a citation. Counts are never shown publicly.
 - You can't cite your own work.
 - On phones, the Cite option is placed so it doesn't clash with the phone's own copy menu.
 
-## 12. Letters
+## 14. Letters
 
-- **Who can start a letter:** Layer II members. Anyone can reply to a letter they've received.
+- **Who can start a letter:** Classmates and above. Anyone can reply to a letter they've received.
 - **A first letter is a request.** Nothing opens until the other person replies.
+- **Minimum length:** **50 words** for a first letter, **20 words** for a reply, with a gentle word counter under the box.
 - **Under-18s:** Letters are switched off.
 - Anyone can **turn Letters off**, **block** someone and **report** a letter.
 - **Limits on first letters** (for example a few a day), so no one can mass-message.
-- **No pressure signals:** no read ticks, no typing dots, no unread counters. A calm daily email digest instead of instant pings, and members can turn it off.
-- Laid out like letters, not chat bubbles, to encourage considered replies.
-- Each side of a conversation links to the other's folios.
+- **No pressure signals:** no read ticks, no typing dots, no unread counters. A calm daily email digest instead of instant pings, which members can turn off.
+- Laid out like letters, not chat bubbles.
+- Each side links to the other's page.
 
-## 13. Content pipeline (imported items)
+## 15. Imported lectures (the pipeline)
 
-1. **Approved sources only:** a whitelist of trusted feeds (universities, journals, slow-journalism sites), each mapped to pillars. No scraping of the open web.
-2. **Clean and de-duplicate:** strip tracking codes from links and skip anything already seen (by a fingerprint of the link and title) before any AI is used.
+The pipeline now mainly fills **Classes** with good outside lectures, especially before launch.
+1. **Approved sources only:** a whitelist of trusted channels and feeds, each mapped to pillars. No scraping of the open web.
+2. **Clean and de-duplicate:** strip tracking codes and skip anything already seen, before any AI is used.
 3. **Rights check:** can it be embedded, and what is its licence?
-4. **AI suggestions:** pillar (and tag), kind label, evidence level, mechanism in brief, a calmer rewrite of any alarmist wording, a Doorway section or script, the effort prompt, and a possible pairing.
-5. **The Curator's Bench:** the editor sees the item with:
-   - the tone review (original wording next to the suggested rewrite)
-   - a verification checklist (primary source read in full; animal and human evidence kept separate; clinical claims checked by a practitioner where needed)
-   - a source credibility rating
-   - the pillar and evidence pickers, and the pairing
-   - an "include in the RSS feed" switch
-
-   The editor approves, changes or declines.
+4. **AI suggestions:** pillar and tag, topic, kind label, evidence level, mechanism in brief, a calmer rewrite of any alarmist wording, the Doorway stretch, key passages with timestamps, the effort prompt.
+5. **The Curator's Bench:** the editor sees the item with the tone review, a verification checklist, a source credibility rating, and the pickers. Then approve, change or decline.
 6. **Approvals needed:** 1 to start (the owner is the editor). A setting allows 2 later.
 7. **Nothing is published without a person.**
-8. **Outbound RSS feed:** `/rss.xml`, plus one feed per pillar, listing published works newest first.
+8. **Outbound RSS feed:** `/rss.xml`, plus one feed per pillar.
 
-## 14. AI
+## 16. AI
 
 | Job | Service | Cost |
 |---|---|---|
-| Feed suggestions (section 13, step 4) | Gemini, free tier | £0 |
-| Doorway A: pick the 3-minute section (Gemini can watch a YouTube link) | Gemini, free tier | £0 |
-| Doorway B: script | Gemini, free tier | £0 |
-| Doorway B: narration voice | To decide: the owner reading it, the device's built-in voice, or a voice model if a free one is available when we build | £0 to start |
-| Voice-note transcripts | The browser's own speech recognition, not an AI service | £0 |
+| Suggestions for imported lectures (section 15) | Gemini, free tier | £0 |
+| Doorway stretch for imported lectures | Gemini, free tier (it can watch a YouTube link) | £0 |
+| Transcripts of our own videos | Gemini, free tier (it's going public anyway) | £0 |
+| Transcripts of Fellows' classes | Gemini, free tier, with the Fellow's permission given at upload | £0 |
+| Research help and drafting for editorials | Gemini, free tier | £0 |
+| Voice-note transcripts | The browser's own speech recognition (Chrome, Edge, Safari; not Firefox), not an AI service | £0 |
 
 Rules:
-- **Members' private material is never sent to a free AI tier**, because free tiers may use it to improve their products.
+- **Members' private notes and voice notes are never sent to a free AI service**, because free tiers may use what they're sent to improve their products.
 - The AI service is a **switch in settings**, so it can change without rebuilding.
-- **Spending cap £0.** Paid AI cannot run unless the owner raises the cap.
-- AI never publishes. It suggests; the editor decides.
+- **Spending cap £0.** Paid AI can't run unless the owner raises the cap.
+- AI never publishes. It suggests; a person decides.
 
-## 15. Funding: anonymous patronage
+## 17. Funding: anonymous patronage
 
 - The site is funded by **patrons** who give **anonymous, unrestricted donations** because they believe in it.
-- No names, logos, mentions, amounts or patron counts on the site. A quiet **"Become a patron"** page only.
+- No names, logos, mentions, amounts or patron counts on the site. A **"Become a patron"** link in the footer, leading to a quiet page.
 - **Gift policy (public):** gifts come with no say over what we publish, no advertising, and no data about members. Gifts that could bring influence over health or science content are declined.
 - Larger gifts: the giver is known privately to the owner (to make sure the money is clean), never shown publicly.
-- **Later:** a charity or non-profit company (for example a community interest company) would let patrons, especially companies, give tax-efficiently. The owner currently works as a sole trader.
+- The owner works as a sole trader for now. A charity or community interest company can come later, which would let patrons (especially companies) give tax-efficiently.
+- Donations go through our own page, not a public patron platform, so no names or totals are ever shown.
 
-## 16. Safety, privacy and access
+## 18. Safety, privacy and access
 
 - **Minimum age 13.** Under-18s have Letters switched off.
-- **Moderation:** report and hide for public pieces and letters. Reports go to the Curator's Bench.
+- **Moderation:** flag or report shared notes, classes and letters. Reports go to the Curator's Bench.
 - **UK data rules:** data stored in the London region. Members can **download** and **delete** all their data. Private by default.
-- **Accessibility:** captions on lectures wherever the source has them, readable text sizes, keyboard use, enough colour contrast, glyphs beside colours. Touch targets at least 44 px.
+- **Accessibility:** captions and transcripts, readable text sizes, keyboard use, enough colour contrast, glyphs beside colours, touch targets at least 44 px.
 - Works on phones, tablets and computers (360 px upwards), with no sideways scrolling.
 
-## 17. Technology and hosting
+## 19. Launch approach
+
+- The site goes live **before the first editorial**, with:
+  - **Classes** already full of imported lectures
+  - **My Studio**, **Your Atlas** and **The Commons** working
+  - the Editorial tab showing **Coming next: Issue 1, starting [date]**
+- The first editorial launches into a site people are already using.
+- Web address: **best-in-class.vercel.app** for now. A domain can be bought later.
+
+## 20. Technology and hosting
 
 | Part | Choice | Why |
 |---|---|---|
 | Website | **Next.js, React, TypeScript, Tailwind** | The spec's stack. The same as ProBits. |
-| Database, sign-in, file storage | **Supabase**, London region | Free tier; strict row-level privacy rules; UK data. |
-| Hosting | **Vercel** (project "best-in-class") | Free tier; updates itself from GitHub. |
-| Pipeline and scheduled jobs | **TypeScript**, run on a schedule (Vercel or GitHub) | One language for the whole project. |
+| Database, sign-in, file storage | **Supabase**, London region | Free tier; strict privacy rules in the database; UK data. |
+| Website hosting | **Vercel** (project "best-in-class") | Free tier; updates itself from GitHub. |
+| Video hosting and streaming | **Bunny Stream** (suggested), our own player | The cheapest; costs capped (6.4). |
+| Live video | A live-streaming service | To pick in the live classes phase. |
+| Email (sign-in links, password resets, the letters digest) | A free email-sending service (for example Resend, as ProBits uses) | To pick in the Letters phase. |
+| Pipeline and scheduled jobs | **TypeScript**, run on a schedule | One language for the whole project. |
 | AI | Gemini free tier, behind a switch | £0. |
-| Email (letter digests, sign-in) | Free tier of an email service | To pick in Phase 3. |
-| Live Classroom | An embedded live-video service | To pick in Phase 6. |
 
 The house style stays as the live prototype (paper `#F8F7F4`, ink `#18181B`, forest green `#1B4332`, a serif for reading, a clean sans-serif for controls), plus the pillar tints and glyphs, and sienna `#9A3412` for prompts and pairings.
 
-## 18. Data (what the database stores)
+## 21. Data (what the database stores)
 
-Plain list. The exact columns get written when Phase 2 starts.
+Plain list. The exact details get written when the accounts phase starts.
 
-- **pillars** (the six; their tags)
-- **topics** (title, subtitle)
-- **works** (one per pillar per topic; everything in 5.2; status draft / in review / published; licence; embed details; Doorway settings)
+- **pillars** (the six) and **tags** (any number per pillar)
+- **topics** (title, subtitle, made by the editor or by a Fellow)
+- **works** (editorial items; everything in 5.2; status; video details; Doorway settings)
 - **pairings** (work to work, Root or Counterpoint, note)
-- **editorials** (topic, start date, length in weeks, chapters, seminar count, status draft / running / archived; only one running)
-- **chapters** (editorial, number, works)
+- **editorials** (topic, start date, length in weeks, chapters, live classes, status planned / running / archived; only one running)
+- **chapters**
+- **series** (Fellow, topic(s), pillars, status planned / complete)
+- **classes** (series or imported; video source; Doorway; transcript or key passages; credit; status coming soon / in review / published)
+- **live sessions** and **questions**
+- **videos** (where each lives: our hosting or an outside platform)
 - **sources** and **imported items** (the pipeline queue)
-- **profiles** (name, bio, layer, age band, letters on or off)
-- **notebook entries** (format, text, file, video moment, work it came from)
-- **folios** (title, private or open, entries in order)
+- **profiles** (name, bio, tier, age band, letters on or off, review count and hosting cap overrides)
+- **notes** (format, text, file, video moment, the work or class it responds to, shared or private)
+- **atlas progress** (what each member has finished and written about)
 - **citations** (who cited what passage from whom, the private note; readable only by the two people involved)
 - **letters** and **letter threads** (request or open, blocked, reported)
 - **reports** (moderation)
-- **classroom sessions** and **questions**
-- **settings** (AI service, AI cap, approvals needed, letter limits)
+- **settings** (AI service, AI cap, approvals needed, default review count, default hosting cap, letter limits and minimum words)
 
 There are no tables for likes, views, followers or comments.
 
-## 19. Build plan
+## 22. Build plan
 
 Each phase ends with something the owner can open on the preview link and check. A phase starts only when the one before it is signed off.
 
-| Phase | What | Owner's part | My working time |
+| Phase | What | Owner's part | Rough working time |
 |---|---|---|---|
-| **0** | This document | Read it, change it, sign it off | 1–2 hours |
-| **1** | The whole site rebuilt in Next.js with sample content: pillars and tags, Library switch, Paths layout, work pages with evidence marks, mechanism box, pairings, previous/next, Frontier layout, Editorial with dates, Open Folios with switch and tints, member pages, highlight-to-cite, notebook drawer and folios, Classroom. Saving only in your own browser. | Check it on the preview link | 1–2 days |
-| **2** | Accounts and real saving: database, sign-in, notebook, uploads, the layer unlock on the server, publishing, citations and ledger, download and delete my data | Create the Supabase project (about 10 minutes, guided) | 1–2 days |
-| **3** | Letters and safety: requests, block, report, limits, daily digest | Create an email-sending account | about 1 day |
-| **4** | The Curator's Bench: editorial settings, editing works, review and moderation queues | Try it as the editor | 1–2 days |
-| **5** | Automation: feed pipeline, Doorway suggestions, outbound RSS | A free Gemini key | 1–2 days |
-| **6** | The live Classroom: embed a live service, plus the question queue | Pick the service | about 1 day |
-| **7** | Launch checks: phones, accessibility, privacy pages, full test run | Final look | about 1 day |
+| **0** | This document | Read it, change it, sign it off | done (this draft) |
+| **1** | The whole site rebuilt in Next.js with sample content: pillars, tags, the browsing pattern, Paths style, work and class pages (evidence marks, mechanism, pairings, transcripts, previous/next), Frontier layout, Editorial with dates and Coming next, Classroom (Live classes, Classes), The Commons with tints and flagging, member pages, highlight-to-cite, My Studio with the Atlas. Saving only in your own browser. | Check it on the preview link | 2–3 days |
+| **2** | Accounts and real saving: database, sign-in, notes and uploads, tiers checked on the server, sharing, citations and ledger, the Atlas, download and delete my data | Create the Supabase project (about 10 minutes, guided) | 2 days |
+| **3** | Letters and safety: requests, minimum length, block, report, limits, daily digest | Create an email-sending account | 1 day |
+| **4** | The Curator's Bench: editorial calendar and settings, tags, works, imports into Classes, moderation, review counts, hosting caps, Host candidates | Try it as the editor | 2 days |
+| **5** | Video: our own player, the hosting service, uploads, Doorway section tool, transcripts | Create the video hosting account | 1–2 days |
+| **6** | Fellows: series planning in the Studio, mark complete, publish one by one, review of first classes | Try it with a test Fellow | 1–2 days |
+| **7** | Imports and automation: the pipeline into Classes, AI suggestions, outbound RSS | A free Gemini key | 1–2 days |
+| **8** | Live classes for Hosts: the live service, schedule, question queue, recordings into Classes | Pick the live service | 1–2 days |
+| **9** | Launch checks: phones, accessibility, privacy pages, full test run | Final look | 1 day |
 
-**Alongside every phase: real content.** Choosing the first topics' works and checking their evidence levels is editor time. AI drafts; the owner decides.
+**Total:** roughly 13–19 days of build time; about 3–6 weeks in real time with checks and set-up between phases. There's no rush: done right matters more than done fast.
 
-**Total:** roughly 9–14 days of build time; about 2–4 weeks in real time, with checks and set-up in between.
+**Alongside:** planning the first 12 editorials, approaching interviewees, and choosing the first imported lectures for Classes.
 
-## 20. Still to decide
+## 23. Still to decide
 
-1. **Narration voice** for option B Doorways (section 14).
-2. **First public folio:** should the editor check a member's first published folio before it goes live?
-3. **Fellows (Layer III):** what exactly earns it, and who decides beyond the editor.
-4. **Live Classroom service** (Phase 6) and **email service** (Phase 3).
-5. **Web address:** stay on the free `best-in-class.vercel.app`, or buy a domain?
-6. **The first topics and works:** the earlier draft named well-known speakers (Sapolsky, Attia, McGonigal, Pigliucci, Frankopan, Walker, Huberman). Each gets the honest evidence check in 5.3 before publishing.
-7. **Legal home for patronage:** stay a sole trader for now, or set up a charity or community interest company later.
+1. **Option B Doorways for editorials:** who narrates a separate short piece. You, the interviewee, or an AI voice?
+2. **Email service** (Letters phase) and **live-streaming service** (live classes phase). Chosen when we reach those phases.
+3. **"Your Atlas"** as the map's name: confirm, or choose another.
+4. **The first 12 editorials:** to plan together next.
 
-## 21. Decision log
+## 24. Decision log
 
 | Date | Decision |
 |---|---|
 | 27 Nov 2026 | First prototype built from the Claude Design file and put live on Vercel. |
-| 28 Nov 2026 | The site is free forever; funded by anonymous patronage with a public gift policy. |
-| 28 Nov 2026 | Lectures shown only through official players; Doorway option A (section of the real video) and B (our own narrated), chosen per work in the editorial settings. |
-| 28 Nov 2026 | Six pillars kept. The Body has tags Bodily Mechanisms / Bodily Mechanics; History & Civilisation has tags The Record / The Path to Civilisation. Social cohesion lives in The Path, not the Frontier. |
-| 28 Nov 2026 | Merged from the second Claude Design version: evidence levels, mechanism in brief, pairings, the Frontier layout and six-week rule, Paths style, folios as collections, Citation Ledger, notebook drawer, Mark this moment, pillar pages, Curator's Bench. Parked: the knowledge map (its name "Fog of War" clashes with the no-war rule), the Canons catalogue, the busy home page. |
-| 28 Nov 2026 | Synthesis Paths are archived editorials and live in the Living Library. The Library and Open Folios each get a "By pillar / By topic" switch with pillar filter and date sort. |
-| 28 Nov 2026 | Open Folios keeps the first prototype's layout and name, plus filters and pillar tints. |
-| 28 Nov 2026 | Editorials run 8 weeks to start, changeable in the settings; the tab is "This Issue's Editorial" with an automatic dates line; one seminar per editorial, changeable. |
-| 28 Nov 2026 | Highlight to cite, everywhere there's text; no preset passages; no "most cited". |
-| 28 Nov 2026 | Member pages, and Letters: Layer II members can start them, requests first, block and report, no read ticks, off for under-18s. |
-| 28 Nov 2026 | Minimum age 13. The owner is the editor. AI: Gemini free tier for public material only, browser speech recognition for transcripts, £0 cap. |
+| 28 Nov 2026 | Free forever; funded by anonymous patronage with a public gift policy and a footer link. |
+| 28 Nov 2026 | Six fixed pillars. The Body: Bodily Mechanisms / Mechanics. History & Civilisation: The Record / The Path to Civilisation. Tags managed on the Bench; any number per pillar; one per work. |
+| 28 Nov 2026 | Merged from the second Claude Design version: evidence levels, mechanism in brief, pairings, the Frontier layout and six-week rule, Paths style, Citation Ledger, Mark this moment, pillar pages, Curator's Bench, the map (renamed Your Atlas). Parked: the Canons catalogue, the busy home page. |
+| 28 Nov 2026 | Editorial topics span 3–6 pillars. Synthesis Paths are archived editorials and live in the Living Library (editorials only). |
+| 28 Nov 2026 | One browsing pattern everywhere: "By pillar" / "By topic"; topics newest first (toggle oldest first); the only filter is by pillar; never filter by topic. |
+| 28 Nov 2026 | Open Folios renamed **The Commons**; Private Sanctuary renamed **Commonplace Studio** ("My Studio"); folios dropped, notes are shared one at a time ("shared notes"). Shared notes aren't pre-checked but can be flagged. |
+| 28 Nov 2026 | Tiers: **Joiner**; **Classmate** (6 notes, 3 pillars, 2 formats); **Fellow** (credentialed, plus more than 15 notes across 5 pillars in 3 formats, editor-approved); **Host** (2 complete series, editor-approved). |
+| 28 Nov 2026 | Your Atlas: places light up when finished and written about; Joiners see their progress; opens fully at Classmate. |
+| 28 Nov 2026 | Editorials: any number of weeks (8 to start); 12 planned ahead on a Bench calendar; "Coming next" shows the next one; tab "This Issue's Editorial" with an automatic dates line; one live class per editorial to start. |
+| 28 Nov 2026 | Editorials are original content, including interviews (with release forms). Our own player and video hosting; outside videos in our frame through their official players, loaded only on press. |
+| 28 Nov 2026 | Classroom = **Live classes** (live now with the editorial's featured, else the schedule) and **Classes** (Fellows' series with "Coming soon", recordings, credited imported lectures). |
+| 28 Nov 2026 | Fellows' series: at least 2 pillars, one topic is fine, Fellows can create topics; plan, upload, mark complete, publish one by one; every class needs a Doorway (choose a section or upload one); first 3 classes reviewed (changeable for everyone and per person); hosting caps per person or none. |
+| 28 Nov 2026 | Transcripts: full for our own and Fellows' videos; key passages with timestamps for imported ones unless the licence or the creator allows the full text. |
+| 28 Nov 2026 | Highlight to cite everywhere; no preset passages; no "most cited". |
+| 28 Nov 2026 | Letters: Classmates and above start them; requests first; minimum 50 words (first) and 20 (reply); block and report; no read ticks; off for under-18s. |
+| 28 Nov 2026 | Minimum age 13. The owner is the editor. AI: Gemini free tier for public material only; browser speech recognition for voice notes; £0 cap. |
+| 28 Nov 2026 | Launch before the first editorial, with Classes filled; web address stays on Vercel for now. |
