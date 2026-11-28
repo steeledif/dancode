@@ -43,11 +43,11 @@ It puts **effort over attention**: it helps people step out of fast feeds and in
 | **Synthesis Path** | A past editorial, kept in the Living Library to read at your own pace, sitting by sitting. |
 | **Sitting** | One step of a path: one work and one prompt. |
 | **Series** | A Fellow's planned set of classes (the Fellow's equivalent of an editorial). |
-| **Commonplace Studio** ("My Studio") | A member's own private space: their notes, their Atlas, citations and letters. Fellows' classroom tools appear here too. |
+| **Commonplace Studio** ("My Studio") | A member's own private space: their notes, their Mind Map, citations and letters. Fellows' classroom tools appear here too. |
 | **Note** | One piece a member writes in their Studio: **Write**, **Poem**, **Sketch** or **Voice Note**. |
 | **Shared note** | A note its author has chosen to share in The Commons. |
 | **The Commons** | Where members' shared notes are read. |
-| **Your Atlas** | A member's private map of what they've explored and written about (section 11). |
+| **Mind Map** | A member's private map of what they've explored and written about (section 11). |
 | **Citation** | A passage carried into your Studio from someone else's text, with their name. |
 | **Citation Ledger** | A member's private list of where their passages were cited. |
 | **Letter** | A private message between members. |
@@ -237,7 +237,7 @@ Everything that member has shared, by date, plus a one-line bio. For Fellows, th
 
 ### 9.9 My Studio (the Commonplace Studio)
 - Opens beside any work or class, as a drawer from any page, and as its own full page.
-- The full page: all your notes, **Your Atlas**, works you've cited, your private Citation Ledger, and your Letters.
+- The full page: all your notes, **Mind Map**, works you've cited, your private Citation Ledger, and your Letters.
 - **Fellows and Hosts** also get a **Classroom section** here (section 12).
 
 ### 9.10 Footer
@@ -260,23 +260,30 @@ Not in the member menu. Holds:
 
 | Tier | Name | Can do | How it's earned |
 |---|---|---|---|
-| 1 | **Joiner** | Everything to read, watch and attend; write private notes; Your Atlas | Joining (age 13 or over) |
+| 1 | **Joiner** | Everything to read, watch and attend; write private notes; Mind Map | Joining (age 13 or over) |
 | 2 | **Classmate** | Share notes in The Commons; start Letters | **6 notes across 3 pillars in 2 formats.** Automatic, checked on the server. |
 | 3 | **Fellow** | Post classes in a series (section 12) | A **credentialed expert** who has also written **more than 15 notes across 5 pillars in 3 formats**. Credentials checked and approved by the editor. |
 | 4 | **Host** | Go live in the Classroom, as part of a series | A Fellow with **at least 2 complete series**. They're raised automatically on the Curator's Bench, and the editor approves or declines. |
 
-- A Joiner's Atlas shows their progress towards Classmate: what's done and what's still needed, in plain words.
-- Crossing into Classmate opens sharing and the full Atlas at the same moment.
+- A Joiner's Mind Map shows their progress towards Classmate: what's done and what's still needed, in plain words.
+- Crossing into Classmate opens sharing and the full Mind Map at the same moment.
 - On screen, the site mostly says what you can do, not which tier you're in.
 
-## 11. Your Atlas
+## 11. Mind Map
 
 - A private map of the pillars and topics a member has explored.
 - **A place lights up only when you've finished it and written a note about it.** Watching or reading alone doesn't count.
 - **Joiners** see the map from the start, and it fills in as they write. It doubles as their measure of progress towards Classmate, shown as territory, not points, scores or streaks.
-- **At Classmate**, the full Atlas opens along with sharing.
+- **At Classmate**, the full Mind Map opens along with sharing.
 - Private to each member. Never compared, ranked or shown to others.
 - (From the second Claude Design version, where it was called "Knowledge Cartography / Fog of War". Renamed because of the no-war rule.)
+
+### 11.1 Mind Gaps (idea, to plan)
+Gentle suggestions on the Mind Map of where to go next. To keep to the "across, not down" rule:
+- A gap is always a **neighbour you haven't explored**, usually in **another pillar**. For example: "You've written about Sleep from The Body and Psychology. Philosophy has a work on it." Never "more of the same".
+- A few at a time, each with a one-line reason, on the member's own map only. No streaks, no nagging and no notifications.
+- Worked out by simple rules from the map itself (pillars and topics explored, pairings), so it needs no AI and costs nothing.
+- Members can turn it off.
 
 ## 12. Fellows, series and live classes
 
@@ -376,7 +383,7 @@ Rules:
 
 - The site goes live **before the first editorial**, with:
   - **Classes** already full of imported lectures
-  - **My Studio**, **Your Atlas** and **The Commons** working
+  - **My Studio**, **Mind Map** and **The Commons** working
   - the Editorial tab showing **Coming next: Issue 1, starting [date]**
 - The first editorial launches into a site people are already using.
 - Web address: **best-in-class.vercel.app** for now. A domain can be bought later.
@@ -429,8 +436,8 @@ Each phase ends with something the owner can open on the preview link and check.
 | Phase | What | Owner's part | Rough working time |
 |---|---|---|---|
 | **0** | This document | Read it, change it, sign it off | done (this draft) |
-| **1** | The whole site rebuilt in Next.js with sample content: pillars, tags, the browsing pattern, Paths style, work and class pages (evidence marks, mechanism, pairings, transcripts, previous/next), Frontier layout, Editorial with dates and Coming next, Classroom (Live classes, Classes), The Commons with tints and flagging, member pages, highlight-to-cite, My Studio with the Atlas. Saving only in your own browser. | Check it on the preview link | 2–3 days |
-| **2** | Accounts and real saving: database, sign-in, notes and uploads, tiers checked on the server, sharing, citations and ledger, the Atlas, download and delete my data | Create the Supabase project (about 10 minutes, guided) | 2 days |
+| **1** | The whole site rebuilt in Next.js with sample content: pillars, tags, the browsing pattern, Paths style, work and class pages (evidence marks, mechanism, pairings, transcripts, previous/next), Frontier layout, Editorial with dates and Coming next, Classroom (Live classes, Classes), The Commons with tints and flagging, member pages, highlight-to-cite, My Studio with the Mind Map. Saving only in your own browser. | Check it on the preview link | 2–3 days |
+| **2** | Accounts and real saving: database, sign-in, notes and uploads, tiers checked on the server, sharing, citations and ledger, the Mind Map, download and delete my data | Create the Supabase project (about 10 minutes, guided) | 2 days |
 | **3** | Letters and safety: requests, minimum length, block, report, limits, daily digest | Create an email-sending account | 1 day |
 | **4** | The Curator's Bench: editorial calendar and settings, tags, works, imports into Classes, moderation, review counts, hosting caps, Host candidates | Try it as the editor | 2 days |
 | **5** | Video: our own player, the hosting service, uploads, Doorway section tool, transcripts | Create the video hosting account | 1–2 days |
@@ -446,8 +453,8 @@ Each phase ends with something the owner can open on the preview link and check.
 ## 23. Still to decide
 
 1. **Live-streaming service:** chosen when we reach the live classes phase.
-2. **"Your Atlas"** as the map's name: confirm, or choose another.
-3. **The first 12 editorials:** to plan together next.
+2. **The first 12 editorials:** to plan together next.
+3. **Mind Gaps** (section 11.1): build at launch, or add later?
 
 ## 24. Decision log
 
@@ -456,12 +463,12 @@ Each phase ends with something the owner can open on the preview link and check.
 | 27 Nov 2026 | First prototype built from the Claude Design file and put live on Vercel. |
 | 28 Nov 2026 | Free forever; funded by anonymous patronage with a public gift policy and a footer link. |
 | 28 Nov 2026 | Six fixed pillars. The Body: Bodily Mechanisms / Mechanics. History & Civilisation: The Record / The Path to Civilisation. Tags managed on the Bench; any number per pillar; one per work. |
-| 28 Nov 2026 | Merged from the second Claude Design version: evidence levels, mechanism in brief, pairings, the Frontier layout and six-week rule, Paths style, Citation Ledger, Mark this moment, pillar pages, Curator's Bench, the map (renamed Your Atlas). Parked: the Canons catalogue, the busy home page. |
+| 28 Nov 2026 | Merged from the second Claude Design version: evidence levels, mechanism in brief, pairings, the Frontier layout and six-week rule, Paths style, Citation Ledger, Mark this moment, pillar pages, Curator's Bench, the map (renamed Mind Map). Parked: the Canons catalogue, the busy home page. |
 | 28 Nov 2026 | Editorial topics span 3–6 pillars. Synthesis Paths are archived editorials and live in the Living Library (editorials only). |
 | 28 Nov 2026 | One browsing pattern everywhere: "By pillar" / "By topic"; topics newest first (toggle oldest first); the only filter is by pillar; never filter by topic. |
 | 28 Nov 2026 | Open Folios renamed **The Commons**; Private Sanctuary renamed **Commonplace Studio** ("My Studio"); folios dropped, notes are shared one at a time ("shared notes"). Shared notes aren't pre-checked but can be flagged. |
 | 28 Nov 2026 | Tiers: **Joiner**; **Classmate** (6 notes, 3 pillars, 2 formats); **Fellow** (credentialed, plus more than 15 notes across 5 pillars in 3 formats, editor-approved); **Host** (2 complete series, editor-approved). |
-| 28 Nov 2026 | Your Atlas: places light up when finished and written about; Joiners see their progress; opens fully at Classmate. |
+| 28 Nov 2026 | Mind Map (was "Your Atlas"): places light up when finished and written about; Joiners see their progress; opens fully at Classmate. |
 | 28 Nov 2026 | Editorials: any number of weeks (8 to start); 12 planned ahead on a Bench calendar; "Coming next" shows the next one; tab "This Issue's Editorial" with an automatic dates line; one live class per editorial to start. |
 | 28 Nov 2026 | Editorials are original content, including interviews (with release forms). Our own player and video hosting; outside videos in our frame through their official players, loaded only on press. |
 | 28 Nov 2026 | Classroom = **Live classes** (live now with the editorial's featured, else the schedule) and **Classes** (Fellows' series with "Coming soon", recordings, credited imported lectures). |
@@ -471,4 +478,5 @@ Each phase ends with something the owner can open on the preview link and check.
 | 28 Nov 2026 | Letters: Classmates and above start them; requests first; minimum 50 words (first) and 20 (reply); block and report; no read ticks; off for under-18s. |
 | 28 Nov 2026 | Minimum age 13. The owner is the editor. AI: Gemini free tier for public material only; browser speech recognition for voice notes; £0 cap. |
 | 28 Nov 2026 | Launch before the first editorial, with Classes filled; web address stays on Vercel for now. |
+| 28 Nov 2026 | The map is called **Mind Map**; **Mind Gaps** (suggestions of where to go next) to be planned. |
 | 28 Nov 2026 | Option B Doorways narrated by a person or an AI voice, chosen per video. Email by Resend. Donations taken directly on our own page (Stripe suggested), not through Patreon. |
