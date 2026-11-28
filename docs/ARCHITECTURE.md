@@ -158,7 +158,7 @@ Suggested: **Bunny Stream** for storage and streaming (cheapest), with our own p
 
 - **Editorial works:** the editor chooses, per work:
   - **Option A, a section of the full video:** a chosen stretch plays (for example 12:30 to 15:30).
-  - **Option B, a separate short piece:** made specially as a way in.
+  - **Option B, a separate short piece:** made specially as a way in. Narrated by a person or by an AI voice, chosen per video.
 - **Fellows' classes:** a Doorway is **required** for every class. The series can't be marked complete without one per class. The Fellow either:
   - **chooses a section** of the class video in the Studio, by dragging a start and end point (default: the first 3 minutes, movable), or
   - **uploads** a separate short Doorway.
@@ -361,7 +361,8 @@ Rules:
 - **Gift policy (public):** gifts come with no say over what we publish, no advertising, and no data about members. Gifts that could bring influence over health or science content are declined.
 - Larger gifts: the giver is known privately to the owner (to make sure the money is clean), never shown publicly.
 - The owner works as a sole trader for now. A charity or community interest company can come later, which would let patrons (especially companies) give tax-efficiently.
-- Donations go through our own page, not a public patron platform, so no names or totals are ever shown.
+- Donations go through our own page, not a public patron platform (not Patreon), so no names or totals are ever shown.
+- **Payments: Stripe** (suggested; the owner already uses it for ProBits). A "Become a patron" page with a Stripe donation link where the giver chooses the amount, one-off or monthly. Stripe keeps the giver's details privately; the site shows nothing. Card fees apply (about 1.5% + 20p per UK card payment at standard rates; registered charities can ask for a lower rate).
 
 ## 18. Safety, privacy and access
 
@@ -389,7 +390,8 @@ Rules:
 | Website hosting | **Vercel** (project "best-in-class") | Free tier; updates itself from GitHub. |
 | Video hosting and streaming | **Bunny Stream** (suggested), our own player | The cheapest; costs capped (6.4). |
 | Live video | A live-streaming service | To pick in the live classes phase. |
-| Email (sign-in links, password resets, the letters digest) | A free email-sending service (for example Resend, as ProBits uses) | To pick in the Letters phase. |
+| Email (sign-in links, password resets, the letters digest) | **Resend** (free tier) | The same as ProBits. |
+| Donations | **Stripe** (suggested) | Section 17. |
 | Pipeline and scheduled jobs | **TypeScript**, run on a schedule | One language for the whole project. |
 | AI | Gemini free tier, behind a switch | £0. |
 
@@ -443,10 +445,9 @@ Each phase ends with something the owner can open on the preview link and check.
 
 ## 23. Still to decide
 
-1. **Option B Doorways for editorials:** who narrates a separate short piece. You, the interviewee, or an AI voice?
-2. **Email service** (Letters phase) and **live-streaming service** (live classes phase). Chosen when we reach those phases.
-3. **"Your Atlas"** as the map's name: confirm, or choose another.
-4. **The first 12 editorials:** to plan together next.
+1. **Live-streaming service:** chosen when we reach the live classes phase.
+2. **"Your Atlas"** as the map's name: confirm, or choose another.
+3. **The first 12 editorials:** to plan together next.
 
 ## 24. Decision log
 
@@ -470,3 +471,4 @@ Each phase ends with something the owner can open on the preview link and check.
 | 28 Nov 2026 | Letters: Classmates and above start them; requests first; minimum 50 words (first) and 20 (reply); block and report; no read ticks; off for under-18s. |
 | 28 Nov 2026 | Minimum age 13. The owner is the editor. AI: Gemini free tier for public material only; browser speech recognition for voice notes; £0 cap. |
 | 28 Nov 2026 | Launch before the first editorial, with Classes filled; web address stays on Vercel for now. |
+| 28 Nov 2026 | Option B Doorways narrated by a person or an AI voice, chosen per video. Email by Resend. Donations taken directly on our own page (Stripe suggested), not through Patreon. |
