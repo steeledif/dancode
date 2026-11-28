@@ -2,17 +2,18 @@
 import Link from "next/link";
 import { useState } from "react";
 import MindMap from "@/components/MindMap";
+import FellowClassroom from "@/components/FellowClassroom";
 import { HeroMotifs } from "@/components/Motifs";
 import { Kicker, PillarGlyph, btn } from "@/components/ui";
 import { LEDGER, dayMonth, pillarOf, sourceOf } from "@/lib/content";
 import { pillarOfNote, useStudio } from "@/lib/studio";
 
-type Tab = "notes" | "map" | "cited" | "ledger";
+type Tab = "notes" | "map" | "cited" | "ledger" | "classroom";
 
 export default function StudioView() {
   const { notes, citations, classmate, checks, toggleShare, removeNote, say } = useStudio();
   const [tab, setTab] = useState<Tab>("notes");
-  const tabs: [Tab, string, number?][] = [["notes", "Notes", notes.length], ["map", "Mind Map"], ["cited", "Passages you’ve cited", citations.length], ["ledger", "Citation Ledger"]];
+  const tabs: [Tab, string, number?][] = [["notes", "Notes", notes.length], ["map", "Mind Map"], ["cited", "Passages you’ve cited", citations.length], ["ledger", "Citation Ledger"], ["classroom", "Classroom"]];
 
   return (
     <main className="mx-auto max-w-[1100px] px-4 pb-24 pt-12 sm:px-8">
@@ -87,6 +88,8 @@ export default function StudioView() {
       )}
 
       {tab === "map" && <MindMap notes={notes} />}
+
+      {tab === "classroom" && <FellowClassroom />}
 
       {tab === "cited" && (
         <div>

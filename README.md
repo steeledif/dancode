@@ -20,9 +20,11 @@ The main pages with **sample content** (from the second Claude Design version, m
 | My Studio (notes, sharing, Mind Map, citations, Citation Ledger) | `/studio` |
 | Join: the four-tier growth journey (sign-up form switched off until accounts exist) | `/join` |
 | Become a patron, Editorial Standard | `/patron`, `/standard` |
+| **Curator's Bench** (editors; not linked from the menu): editorials and the 12-issue plan, pillars and tags, Community Margin, importing lectures, review of Fellows' first classes, Fellows & Hosts (review counts, hosting caps, Host candidates), moderation, settings | `/bench` |
+| **Fellows' series**: My Studio → Classroom tab ("Preview as a Fellow") | `/studio` |
 
 **Highlight to cite** works on any citable text: select a passage and choose Cite.
-Saving happens only in the viewer's own browser for now (accounts come in Phase 2).
+Saving happens only in the viewer's own browser for now (accounts come in Phase 2). That includes the Curator's Bench and Fellows' series: until editor and Fellow sign-in exist, changes there only change what that browser shows.
 Not in this part yet: the proper phone design, the Curator's Bench, Letters, real video hosting.
 
 Testing tip: add `?speed=60` to a work's address to play its video 60 times faster.

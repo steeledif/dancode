@@ -5,9 +5,12 @@ import { PILLARS, EDITORIALS, endOf, dayMonth, fullDate, worksOfEditorial, WORKS
 import { BrowseControls, PillarHeader, START_BROWSE } from "@/components/Browse";
 import { EvidenceMark, PageTitle, PillarGlyph, SectionBar } from "@/components/ui";
 import { HeroMotifs } from "@/components/Motifs";
+import { useBench } from "@/lib/bench";
 
 export default function LibraryView() {
   const [b, setB] = useState(START_BROWSE);
+  const bench = useBench();
+  const endShown = (e: (typeof EDITORIALS)[number]) => endOf({ start: e.start, weeks: bench.edSettings(e.id).weeks });
   const order = (a: string, c: string) => (b.newest ? c.localeCompare(a) : a.localeCompare(c));
   const live = EDITORIALS.filter((e) => e.status !== "planned");
 
@@ -36,7 +39,7 @@ export default function LibraryView() {
               <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
                 <h2 className="font-serif text-[clamp(28px,4vw,42px)] font-normal leading-tight">{e.title}</h2>
                 <span className="text-[11px] uppercase tracking-[0.12em] text-muted">
-                  Issue {e.issue} · {dayMonth(e.start)} – {fullDate(endOf(e))}
+                  Issue {e.issue} · {dayMonth(e.start)} – {fullDate(endShown(e))}
                   {e.status === "running" ? <span className="ml-2 text-green">· Running now</span> : " · Synthesis Path"}
                 </span>
               </div>
@@ -60,7 +63,7 @@ export default function LibraryView() {
                 <Link href={`/work/${w.id}?via=pillar`} className="grid gap-x-6 gap-y-1 py-4 hover:bg-hover sm:grid-cols-[minmax(0,1fr)_auto] sm:px-2">
                   <span>
                     <span className="block font-serif text-xl">{w.title}</span>
-                    <span className="text-[13px] text-muted">{w.by} · {w.form}{w.tag ? ` · ${w.tag}` : ""} · in “{e.title}”</span>
+                    <span className="text-[13px] text-muted">{w.by} · {w.form}{bench.tagShown(w.pillar, w.tag) ? ` · ${bench.tagShown(w.pillar, w.tag)}` : ""} · in “{e.title}”</span>
                   </span>
                   <span className="self-center"><EvidenceMark ev={w.ev} /></span>
                 </Link>

@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Toaster from "@/components/Toaster";
 import CiteLayer from "@/components/CiteLayer";
 import { StudioProvider } from "@/lib/studio";
+import { BenchProvider } from "@/lib/bench";
 
 export const metadata: Metadata = {
   title: { default: "Best in Class", template: "%s · Best in Class" },
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" />
       </head>
       <body>
+        <BenchProvider>
         <StudioProvider>
           <div className="flex min-h-screen flex-col">
             <Header />
@@ -31,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CiteLayer />
           <Toaster />
         </StudioProvider>
+        </BenchProvider>
       </body>
     </html>
   );

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { pillarOf } from "@/lib/content";
 import type { Item } from "@/lib/items";
+import { useBench } from "@/lib/bench";
 import Player, { clock, type Mode } from "./Player";
 import StudioPanel from "./StudioPanel";
 import { EvidenceMark, PillarGlyph, PillarLabel, btn } from "./ui";
@@ -25,6 +26,7 @@ function PrevNext({ nav, bottom = false }: { nav: Item["nav"]; bottom?: boolean 
 
 export default function ItemView({ item }: { item: Item }) {
   const p = pillarOf(item.pillar);
+  const bench = useBench();
   const [mode, setMode] = useState<Mode>("intro");
   const [t, setT] = useState(item.video?.doorway[0] ?? 0);
   const [playing, setPlaying] = useState(false);
@@ -53,7 +55,7 @@ export default function ItemView({ item }: { item: Item }) {
         <article className="flex min-w-0 flex-col gap-6">
           <header>
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <PillarLabel id={item.pillar} tag={item.tag} long />
+              <PillarLabel id={item.pillar} tag={bench.tagShown(item.pillar, item.tag)} long />
               <span className="text-xs text-muted">· {item.context}</span>
             </div>
             <h1 className="pretty mb-2 font-serif text-[clamp(30px,4vw,44px)] font-normal leading-[1.08] tracking-[-0.01em]">{item.title}</h1>

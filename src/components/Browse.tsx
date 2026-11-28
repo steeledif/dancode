@@ -3,6 +3,7 @@
 import { PILLARS, type PillarId } from "@/lib/content";
 import { GlyphMark, chipClass } from "./ui";
 import { Motif, PILLAR_MOTIF } from "./Motifs";
+import { useBench } from "@/lib/bench";
 
 export type View = "pillar" | "topic";
 export type Browse = { view: View; pillar: PillarId | "all"; newest: boolean; q: string };
@@ -56,6 +57,7 @@ export function BrowseControls({ b, set, search = false, extra }: {
 /** The pillar's own header: tint band, glyph, name, line and introduction. */
 export function PillarHeader({ id }: { id: PillarId }) {
   const p = PILLARS.find((x) => x.id === id)!;
+  const tags = useBench().tags[id] ?? [];
   return (
     <div className="relative isolate mb-8 border-t-4 px-5 py-6 sm:px-8 lg:pr-56" style={{ borderColor: p.colour, background: p.tint }}>
       <Motif name={PILLAR_MOTIF[p.id]} accent={p.id} className="absolute bottom-3 right-6 -z-10 hidden h-44 w-44 lg:block" />
@@ -69,7 +71,7 @@ export function PillarHeader({ id }: { id: PillarId }) {
         <div>
           <p className="font-serif text-[17px] italic">{p.epi}</p>
           <p className="mt-1 text-xs text-muted">{p.epiBy}</p>
-          {p.tags.length > 0 && <p className="mt-3 text-xs text-muted">Strands: {p.tags.join(" · ")}</p>}
+          {tags.length > 0 && <p className="mt-3 text-xs text-muted">Strands: {tags.join(" · ")}</p>}
         </div>
       </div>
     </div>

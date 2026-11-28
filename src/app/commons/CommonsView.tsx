@@ -6,11 +6,13 @@ import { PageTitle, PillarGlyph, SectionBar, chipClass } from "@/components/ui";
 import { FORMATS, MEMBERS, SHARED, dayMonth, fullDate, pillarOf, sourceOf, topicDate, topicTitle, type Format, type SharedNote } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
 import { HeroMotifs } from "@/components/Motifs";
+import { useBench } from "@/lib/bench";
 
 const PLURAL: Record<Format, string> = { Write: "Writing", Poem: "Poems", Sketch: "Sketches", "Voice Note": "Voice notes" };
 
 export default function CommonsView({ start }: { start?: string }) {
   const { notes, flagged, flag, say } = useStudio();
+  const bench = useBench();
   const [b, setB] = useState(START_BROWSE);
   const [fmt, setFmt] = useState<Format | "all">("all");
   const [sel, setSel] = useState<string | undefined>(start);
@@ -20,8 +22,8 @@ export default function CommonsView({ start }: { start?: string }) {
       const s = sourceOf(n.workId);
       return s ? [{ id: n.id, by: "you", format: n.format, title: n.title, stand: "", date: n.date, pillar: s.pillar, topicId: s.topicId, workId: n.workId, body: n.body, dur: n.dur, self: true, img: n.img }] : [];
     });
-    return [...mine, ...SHARED];
-  }, [notes]);
+    return [...mine, ...SHARED].filter((n) => !bench.hidden.includes(n.id));
+  }, [notes, bench.hidden]);
 
   const order = (a: string, c: string) => (b.newest ? c.localeCompare(a) : a.localeCompare(c));
   const shown = all

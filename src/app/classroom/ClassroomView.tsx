@@ -5,7 +5,8 @@ import { BrowseControls, PillarHeader, START_BROWSE } from "@/components/Browse"
 import { EvidenceMark, Kicker, PageTitle, PillarGlyph, SectionBar, btn } from "@/components/ui";
 import { Card } from "@/components/Card";
 import { HeroMotifs } from "@/components/Motifs";
-import { PILLARS, CLASSES, CLASS_TOPICS, LIVE_NOW, SCHEDULE, dayMonth, fullDate, pillarOf, type ClassItem } from "@/lib/content";
+import { useBench } from "@/lib/bench";
+import { PILLARS, LIVE_NOW, SCHEDULE, dayMonth, fullDate, pillarOf, type ClassItem } from "@/lib/content";
 
 type Tab = "live" | "classes";
 const PILLAR_CYCLE = PILLARS.map((p) => p.id);
@@ -121,6 +122,8 @@ function Live() {
 }
 
 function Classes() {
+  const bench = useBench();
+  const CLASSES = bench.allClasses, CLASS_TOPICS = bench.allTopics;
   const [b, setB] = useState(START_BROWSE);
   const order = (a: string, c: string) => (b.newest ? c.localeCompare(a) : a.localeCompare(c));
   const inTopic = (id: string) => CLASSES.filter((c) => c.topicId === id).sort((a, c) => a.date.localeCompare(c.date));

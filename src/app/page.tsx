@@ -1,13 +1,13 @@
 import Link from "next/link";
 import HomeTabs from "@/components/HomeTabs";
+import { ComingNext, DatesLine, MarginList } from "./EditorialLive";
 import { HeroMotifs } from "@/components/Motifs";
 import { Kicker, PillarLabel, SectionBar, btn } from "@/components/ui";
 import { Card } from "@/components/Card";
 import {
-  LIVE_NOW, MEMBERS, NEXT_EDITORIAL, RUNNING, SHARED, WORKS, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf,
+  LIVE_NOW, RUNNING, WORKS, currentChapter, pillarOf,
 } from "@/lib/content";
 
-const MARGIN = ["fo-recovery", "fo-plague", "fo-stairs"];
 
 export default function EditorialPage() {
   const e = RUNNING;
@@ -23,9 +23,7 @@ export default function EditorialPage() {
         <HeroMotifs a="arch" b="cell" accentA="history" accentB="body" />
         <div className="max-w-[780px]">
           <Kicker className="mb-2">Issue {e.issue} · This Issue’s Editorial</Kicker>
-          <p className="mb-5 text-[13px] text-ink2">
-            Running {dayMonth(e.start, true)} – {fullDate(endOf(e))} · {e.weeks} weeks · now in week {currentWeek(e)}, chapter {ch.n} of {e.chapters.length}
-          </p>
+          <DatesLine />
           <h1 className="mb-3 font-serif text-[clamp(40px,6vw,68px)] font-normal leading-[1.02] tracking-[-0.02em]">{e.title}</h1>
           <p className="mb-4 font-serif text-[clamp(22px,3vw,28px)] italic text-green">{e.question}</p>
           <p className="pretty font-serif text-[20px] leading-[1.5] text-ink2">{e.intro}</p>
@@ -97,40 +95,14 @@ export default function EditorialPage() {
               <span className="border border-paper px-5 py-3 text-sm font-medium">Take a seat →</span>
             </Link>
 
-            <section className="border border-line bg-sheet p-6 sm:p-8">
-              <SectionBar colour={pillarOf("frontier").colour} />
-              <Kicker className="mb-2">Coming next · Issue {NEXT_EDITORIAL.issue}</Kicker>
-              <div className="font-serif text-[28px] leading-tight">{NEXT_EDITORIAL.title}</div>
-              <p className="mt-1 font-serif text-lg italic text-ink2">{NEXT_EDITORIAL.line}</p>
-              <p className="mt-3 text-[13px] text-muted">Starts {fullDate(NEXT_EDITORIAL.start)} · {NEXT_EDITORIAL.weeks} weeks</p>
-            </section>
+            <ComingNext />
           </div>
 
           <aside className="min-w-0 border-t border-line pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
             <SectionBar colour={pillarOf("medicine").colour} />
             <Kicker className="mb-2">The Community Margin</Kicker>
             <p className="mb-7 font-serif text-[17px] italic leading-snug text-ink2">Shared notes members made in response to this issue, chosen by the editor. Highlight any passage to cite it.</p>
-            <div className="flex flex-col gap-8">
-              {MARGIN.map((id) => {
-                const n = SHARED.find((s) => s.id === id)!;
-                const m = MEMBERS.find((x) => x.id === n.by)!;
-                return (
-                  <div key={id} className="flex flex-col gap-3 border-b border-line pb-8">
-                    <div className="text-xs font-medium text-green">{n.format} · {pillarOf(n.pillar).short}</div>
-                    <div className="font-serif text-[21px] leading-tight">{n.title}</div>
-                    {n.format === "Voice Note" && <div className="flex items-center gap-3 text-xs text-muted"><span className="flex h-8 w-8 items-center justify-center rounded-full border border-ink pl-0.5 text-[10px] text-ink" aria-hidden="true">▶</span><span className="h-0.5 flex-1 bg-line" />{n.dur}</div>}
-                    <div data-cite="" data-cite-source={n.title} data-cite-author={m.name} data-cite-href={`/commons?note=${n.id}`}
-                      className={`font-serif leading-relaxed text-poem ${n.format === "Poem" ? "whitespace-pre-line text-[16px]" : "text-[16px]"} ${n.format === "Voice Note" ? "italic" : ""}`}>
-                      {n.format === "Poem" ? n.body.split("\n\n").slice(0, 2).join("\n\n") : n.body.split("\n\n")[0]}
-                    </div>
-                    <div className="flex items-center justify-between gap-3 text-[13px]">
-                      <Link href={`/members/${m.id}`} className="text-muted hover:text-ink">{m.name}</Link>
-                      <Link href={`/commons?note=${n.id}`} className="text-green hover:text-ink">Read in The Commons →</Link>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <MarginList />
             <p className="mt-5 text-[13px] text-muted">Citations are private. The author receives a quiet note that their words travelled into someone’s Studio.</p>
           </aside>
         </div>

@@ -2,7 +2,7 @@
 // (docs/ARCHITECTURE.md §9.5): along the topic, down the pillar, or through the series.
 import {
   CLASSES, EDITORIALS, WORKS, classTopicOf, editorialOf, memberOf, pillarOf, seriesOf, worksOfEditorial,
-  type ClassItem, type Evidence, type Frontier, type Passage, type PillarId, type Work,
+  type ClassItem, type ClassTopic, type Evidence, type Frontier, type Passage, type PillarId, type Work,
 } from "./content";
 
 export type Step = { href: string; title: string } | null;
@@ -48,21 +48,24 @@ export function workItem(id: string, via: string): Item | null {
   };
 }
 
-export function classItem(id: string): Item | null {
-  const c: ClassItem | undefined = CLASSES.find((x) => x.id === id && !x.comingSoon);
+type Extra = { classes: ClassItem[]; topics: ClassTopic[]; series: { id: string; title: string; fellow: string }[]; fellowName?: string };
+
+export function classItem(id: string, extra?: Extra): Item | null {
+  const all = extra?.classes ?? CLASSES;
+  const c: ClassItem | undefined = all.find((x) => x.id === id && !x.comingSoon);
   if (!c) return null;
-  const topic = classTopicOf(c.topicId);
-  const series = seriesOf(c.seriesId);
-  const list = CLASSES.filter((x) => x.topicId === c.topicId && !x.comingSoon).sort((a, b) => a.date.localeCompare(b.date));
+  const topic = extra?.topics.find((t) => t.id === c.topicId) ?? classTopicOf(c.topicId);
+  const series = extra?.series.find((s) => s.id === c.seriesId) ?? seriesOf(c.seriesId);
+  const list = all.filter((x) => x.topicId === c.topicId && !x.comingSoon).sort((a, b) => a.date.localeCompare(b.date));
   const i = list.findIndex((x) => x.id === id);
-  const fellow = series && memberOf(series.fellow);
+  const fellow = series && (memberOf(series.fellow) ?? (extra?.fellowName ? { name: extra.fellowName } : undefined));
   return {
     id, kind: "class", pillar: c.pillar, tag: c.tag, title: c.title,
     byline: [c.by, c.role, `${c.mins} min`].join(" · "), ev: c.ev,
     kindLabel: c.credit ? "Imported lecture" : "Class", mechanism: c.mechanism, body: c.body, prompt: c.prompt,
     provenance: c.credit ? "Imported lecture, chosen by the editor. Shown through its owner’s official player; key passages summarised in our own words." : `A class by ${fellow?.name ?? c.by}, Fellow. Reviewed by the editor before publishing.`,
-    video: { mins: c.mins, doorway: [0, 180] }, transcript: c.transcript, transcriptKind: c.transcriptKind, credit: c.credit,
-    context: series ? `Series · ${series.title}` : `Classes · ${topic.title}`,
+    video: { mins: c.mins, doorway: c.doorway ?? [0, 180] }, transcript: c.transcript, transcriptKind: c.transcriptKind, credit: c.credit,
+    context: series ? `Series · ${series.title}` : `Classes · ${topic?.title ?? ""}`,
     nav: { label: series ? `In this series · ${i + 1} of ${list.length}` : `In this collection · ${i + 1} of ${list.length}`,
       prev: step(list, i - 1, "class", "series"), next: step(list, i + 1, "class", "series"), back: { href: "/classroom?tab=classes", label: "Classes" } },
   };
