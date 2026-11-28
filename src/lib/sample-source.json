@@ -1,0 +1,1068 @@
+{
+ "PILLARS": [
+  {
+   "id": "biology",
+   "n": "I",
+   "name": "Biology & Physiology",
+   "short": "Biology",
+   "c": "#1B4332",
+   "tint": "#E8EDE9",
+   "g": "circle",
+   "line": "The mechanisms of living matter.",
+   "intro": "How cells repair, how bodies adapt, and why evolution makes sense of both. We begin with mechanism, because mechanism is what lets an idea travel to other disciplines.",
+   "epi": "“Nothing in biology makes sense except in the light of evolution.”",
+   "epiBy": "Theodosius Dobzhansky, 1973",
+   "q": [
+    "What does a body do with stress it survives?",
+    "Why does repair overshoot damage?",
+    "Which traits are inherited, and which are trained?"
+   ],
+   "thinkers": [
+    "Charles Darwin",
+    "Claude Bernard",
+    "Lynn Margulis",
+    "Edward J. Calabrese"
+   ]
+  },
+  {
+   "id": "medicine",
+   "n": "II",
+   "name": "Medicine & Clinical Upkeep",
+   "short": "Medicine",
+   "c": "#24506A",
+   "tint": "#E6ECEF",
+   "g": "square",
+   "line": "Maintaining a body across a lifetime.",
+   "intro": "Clinical knowledge for the thoughtful non-clinician: how evidence is weighed, how bodies are kept, and how medicine learned — slowly — to tell cause from coincidence.",
+   "epi": "“Wherever the art of medicine is loved, there is also a love of humanity.”",
+   "epiBy": "Attributed to Hippocrates",
+   "q": [
+    "How did medicine learn to count?",
+    "What is maintenance, as opposed to cure?",
+    "How should a lay reader weigh a clinical trial?"
+   ],
+   "thinkers": [
+    "John Snow",
+    "Florence Nightingale",
+    "Hans Selye",
+    "Archie Cochrane"
+   ]
+  },
+  {
+   "id": "psychology",
+   "n": "III",
+   "name": "Psychology & Behavioral Science",
+   "short": "Psychology",
+   "c": "#4B3A63",
+   "tint": "#ECE9EF",
+   "g": "triangle",
+   "line": "How minds learn, decide and persist.",
+   "intro": "A pillar that takes the replication crisis seriously. Every work carries its evidential weight openly, and contested findings sit beside their critics.",
+   "epi": "“My experience is what I agree to attend to.”",
+   "epiBy": "William James, 1890",
+   "q": [
+    "What makes effort feel worth it?",
+    "Which famous findings survived replication?",
+    "How does chronic stress reshape a mind?"
+   ],
+   "thinkers": [
+    "William James",
+    "Viktor Frankl",
+    "Robert Sapolsky",
+    "Anne Treisman"
+   ]
+  },
+  {
+   "id": "philosophy",
+   "n": "IV",
+   "name": "Philosophy & Applied Ethics",
+   "short": "Philosophy",
+   "c": "#3A3A40",
+   "tint": "#EAE9E6",
+   "g": "diamond",
+   "line": "How to live, and why.",
+   "intro": "Philosophy read as practice: arguments you can test against your own life. Works here are marked Interpretive — they make claims about meaning, not measurements.",
+   "epi": "“We are what we repeatedly do.”",
+   "epiBy": "Will Durant, paraphrasing Aristotle",
+   "q": [
+    "Can character be trained like a muscle?",
+    "What do we owe strangers in a crisis?",
+    "Is voluntary hardship wisdom or vanity?"
+   ],
+   "thinkers": [
+    "Aristotle",
+    "Seneca",
+    "Epictetus",
+    "Hannah Arendt",
+    "Iris Murdoch"
+   ]
+  },
+  {
+   "id": "history",
+   "n": "V",
+   "name": "History & Civilizational Context",
+   "short": "History",
+   "c": "#9A3412",
+   "tint": "#F2E9E3",
+   "g": "half",
+   "line": "What came before, and what it cost.",
+   "intro": "Long views that correct short memories. How societies met plague, famine and collapse — and what the record actually shows about recovery.",
+   "epi": "“The past is a foreign country: they do things differently there.”",
+   "epiBy": "L. P. Hartley, 1953",
+   "q": [
+    "How have cities survived epidemics?",
+    "What do ecologies decide about empires?",
+    "Which collapses were really transformations?"
+   ],
+   "thinkers": [
+    "Thucydides",
+    "Ibn Khaldun",
+    "William H. McNeill",
+    "Mary Beard"
+   ]
+  },
+  {
+   "id": "frontier",
+   "n": "VI",
+   "name": "The Frontier",
+   "short": "Frontier",
+   "c": "#7A5A14",
+   "tint": "#F0ECE1",
+   "g": "ring",
+   "line": "What is newly known, and how sure we are.",
+   "intro": "Verified discoveries, published slowly. Nothing enters the Frontier until it has a mechanism, a primary source and a bridge back to something older.",
+   "epi": "“Extraordinary claims require extraordinary evidence.”",
+   "epiBy": "Carl Sagan, 1979",
+   "q": [
+    "What changed in the last decade of science?",
+    "Which discoveries are still provisional?",
+    "Where do new findings meet old ideas?"
+   ],
+   "thinkers": [
+    "Maiken Nedergaard",
+    "Kristian Gundersen",
+    "Johannes Krause",
+    "Stéphen Rostain"
+   ]
+  }
+ ],
+ "EP": {
+  "1": {
+   "k": "Established",
+   "m": "■■■■",
+   "d": "Replicated across independent methods over decades."
+  },
+  "2": {
+   "k": "Strong evidence",
+   "m": "■■■□",
+   "d": "Consistent findings; open questions of scope or dose."
+  },
+  "3": {
+   "k": "Emerging",
+   "m": "■■□□",
+   "d": "Peer-reviewed and promising; limited replication, often in animals."
+  },
+  "4": {
+   "k": "Contested",
+   "m": "■□□□",
+   "d": "Credible experts disagree about the evidence or its meaning."
+  },
+  "5": {
+   "k": "Interpretive",
+   "m": "◇◇◇◇",
+   "d": "A philosophical, historical or literary argument — not an empirical claim."
+  }
+ },
+ "WORKS": {
+  "w-hormesis": {
+   "t": "Hormesis and the Logic of Adaptive Stress",
+   "a": "Edward J. Calabrese",
+   "y": "2008",
+   "kind": "Review essay",
+   "p": "biology",
+   "ep": 2,
+   "len": "34 min read",
+   "sm": "I·014",
+   "concepts": [
+    "Hormesis",
+    "Biphasic dose response"
+   ],
+   "mech": "A small dose of a stressor — heat, cold, fasting, exertion — activates repair systems (heat-shock proteins, Nrf2 antioxidant pathways, autophagy) that overshoot the damage, leaving the cell more capable than before. The curve is biphasic: benefit at low exposure, harm at high.",
+   "body": [
+    "Toxicology was built on a straight line: more poison, more harm. Calabrese spent decades collecting the cases that bent that line — exposures that, at low enough doses, left organisms measurably better off than untouched controls.",
+    "The mechanism is not mysterious. Mild heat unfolds a few proteins; the cell answers by producing heat-shock proteins that refold many more. A short fast nudges cells into autophagy, clearing damaged components. Exertion produces reactive oxygen species, which trigger antioxidant defences that outlast the exertion itself.",
+    "The essay’s discipline is in its limits. Hormesis is not a licence for “more is better”. The curve turns, and where it turns depends on the organism, the stressor and the recovery that follows. The interesting question is never whether stress is good, but at what dose, for whom, and followed by what."
+   ],
+   "pair": {
+    "id": "w-seneca",
+    "kind": "Root",
+    "note": "Two thousand years before dose–response curves, Seneca prescribed rehearsed hardship as training for misfortune. The mechanism differs; the shape of the idea is the same."
+   },
+   "prompt": "Describe one discomfort you chose this year. What did it build — and at what dose would it have harmed you?"
+  },
+  "w-seneca": {
+   "t": "Letters from a Stoic, Letter XVIII: On Festivals and Fasting",
+   "a": "Seneca",
+   "y": "c. 65 CE",
+   "kind": "Letter",
+   "p": "philosophy",
+   "ep": 5,
+   "len": "12 min read",
+   "sm": "IV·003",
+   "concepts": [
+    "Premeditatio malorum",
+    "Voluntary hardship"
+   ],
+   "mech": "Rehearsing scarcity on purpose — a few days of plain food and rough clothing — removes the fear of scarcity when it arrives unchosen. Familiarity disarms dread.",
+   "body": [
+    "Seneca writes to Lucilius during the Saturnalia, when all of Rome is feasting. His advice is not to abstain from the city’s joy, but to set aside a few days each month to live as the poor live, and to ask: is this what I feared?",
+    "The argument is psychological before it is moral. What we have never tried we imagine as unbearable; what we have practised we know to be survivable. The exercise is not self-punishment but reconnaissance."
+   ],
+   "pair": {
+    "id": "w-hormesis",
+    "kind": "Counterpoint",
+    "note": "Calabrese gives Seneca a mechanism — and a warning. Biology adds what the Stoics left out: the dose matters, and recovery is half the exercise."
+   },
+   "prompt": "What do you fear losing that you have never once practised living without?"
+  },
+  "w-selye": {
+   "t": "The Stress of Life",
+   "a": "Hans Selye",
+   "y": "1956",
+   "kind": "Book",
+   "p": "medicine",
+   "ep": 1,
+   "len": "Chapters 1–4",
+   "sm": "II·021",
+   "concepts": [
+    "General adaptation syndrome",
+    "Allostasis"
+   ],
+   "mech": "Any sustained demand produces the same three-stage response — alarm, resistance, exhaustion. Adaptation is real, but it draws on a finite reserve; chronic demand without recovery spends it.",
+   "body": [
+    "Selye noticed that rats exposed to very different insults — cold, injury, toxins — developed the same trio of changes: enlarged adrenal glands, shrunken immune tissue, stomach ulcers. The body, he argued, has a general response to demand itself.",
+    "His three stages became the scaffolding for a century of stress research. Later work refined the picture into allostasis — stability through change — but the central warning holds: resistance is not free, and exhaustion is the bill."
+   ],
+   "pair": {
+    "id": "w-hormesis",
+    "kind": "Counterpoint",
+    "note": "Where Selye saw a reserve being spent, Calabrese sees capacity being built. They describe opposite ends of the same curve."
+   },
+   "prompt": "Where in your life are you in the resistance stage? What would recovery look like there?"
+  },
+  "w-sapolsky": {
+   "t": "Human Behavioral Biology: Stress and Coping",
+   "a": "Robert Sapolsky",
+   "y": "2010",
+   "kind": "Lecture",
+   "p": "psychology",
+   "ep": 1,
+   "len": "97 min lecture",
+   "dur": 5824,
+   "sm": "III·008",
+   "concepts": [
+    "Chronic stress",
+    "Glucocorticoids"
+   ],
+   "mech": "The stress response evolved for short emergencies. Run continuously by psychological threats, the same hormones that save a zebra from a lion erode memory, immunity and cardiovascular health.",
+   "body": [
+    "A recorded Stanford lecture. Sapolsky begins with the zebra: a sprint, a survival, and then — crucially — the stress response switches off. Humans, he argues, can switch it on with a thought about a mortgage, and leave it running for years.",
+    "The lecture moves from hormones to behaviour: predictability, control and social support each blunt the stress response measurably. Coping is not a mood; it is a set of conditions."
+   ],
+   "pair": {
+    "id": "w-selye",
+    "kind": "Root",
+    "note": "Sapolsky’s chronic stress is Selye’s exhaustion stage, rewritten with forty years of endocrinology."
+   },
+   "prompt": "Pause at any moment in the lecture. What condition — predictability, control, support — is missing from your hardest week?"
+  },
+  "w-frankl": {
+   "t": "Man’s Search for Meaning",
+   "a": "Viktor E. Frankl",
+   "y": "1946",
+   "kind": "Book",
+   "p": "psychology",
+   "ep": 5,
+   "len": "Part One",
+   "sm": "III·002",
+   "concepts": [
+    "Meaning-making",
+    "Logotherapy"
+   ],
+   "mech": "A person who holds a reason to continue can endure conditions that break those who have lost one. Meaning does not remove suffering; it changes what suffering is for.",
+   "body": [
+    "Frankl’s account of the camps is not a theory of happiness. It is an observation about who endured: prisoners who held a future in mind — a manuscript to finish, a person to return to — seemed to withstand what destroyed others.",
+    "Read it as testimony rather than measurement. Its claims are interpretive, and later psychology has both supported and complicated them. Its force is in the question it leaves: for what are you enduring?"
+   ],
+   "pair": {
+    "id": "w-seneca",
+    "kind": "Root",
+    "note": "The Stoics asked how to bear what cannot be changed. Frankl asks what the bearing is for."
+   },
+   "prompt": "Name the “why” that would carry you through a hard year. Is it yours, or one you borrowed?"
+  },
+  "w-thucydides": {
+   "t": "History of the Peloponnesian War, II.47–54: The Plague of Athens",
+   "a": "Thucydides",
+   "y": "c. 400 BCE",
+   "kind": "Primary source",
+   "p": "history",
+   "ep": 5,
+   "len": "15 min read",
+   "sm": "V·001",
+   "concepts": [
+    "Social cohesion",
+    "Epidemic history"
+   ],
+   "mech": "An eyewitness record of what epidemic does to a city: not only bodies but customs, law and trust collapse first where fear is greatest. Thucydides survived the disease and wrote as a patient.",
+   "body": [
+    "Thucydides describes symptoms with clinical care so that, he says, the disease might be recognised if it returned. He then turns from bodies to the city: funeral customs abandoned, the law ignored, people spending what they had because tomorrow seemed unlikely.",
+    "It is among the first attempts to treat an epidemic as a historical event with social consequences. Its endurance lesson is double-edged: those who had recovered nursed the sick, believing they could not be struck twice."
+   ],
+   "pair": {
+    "id": "f-plague",
+    "kind": "Counterpoint",
+    "note": "Ancient DNA now identifies plague pathogens directly in burials. Thucydides gives us what genomes cannot: what it felt like to live through one."
+   },
+   "prompt": "What custom in your own community would you expect to break first under fear? What would hold?"
+  },
+  "w-mcneill": {
+   "t": "Plagues and Peoples",
+   "a": "William H. McNeill",
+   "y": "1976",
+   "kind": "Book",
+   "p": "history",
+   "ep": 2,
+   "len": "Introduction, ch. 1",
+   "sm": "V·012",
+   "concepts": [
+    "Disease ecology",
+    "Microparasitism"
+   ],
+   "mech": "Human history is shaped by the balance between people and their micro-parasites. Civilisations that survived repeated epidemics acquired immunities that later made them devastating to others.",
+   "body": [
+    "McNeill reframes conquest and collapse as ecological events. Dense agricultural societies lived with endemic diseases for centuries; when they met isolated populations, the germs travelled ahead of the armies.",
+    "Some of his specifics have been revised by genomic evidence, but the frame — disease as a historical actor — has become foundational."
+   ],
+   "pair": {
+    "id": "w-snow",
+    "kind": "Root",
+    "note": "McNeill’s ecological history depends on Snow’s simpler insight: that disease has a route, and routes can be mapped."
+   },
+   "prompt": "Trace one thing in your daily life that exists because of a past epidemic."
+  },
+  "w-snow": {
+   "t": "On the Mode of Communication of Cholera",
+   "a": "John Snow",
+   "y": "1855",
+   "kind": "Monograph",
+   "p": "medicine",
+   "ep": 1,
+   "len": "26 min read",
+   "sm": "II·004",
+   "concepts": [
+    "Epidemiology",
+    "Germ theory"
+   ],
+   "mech": "By mapping deaths around the Broad Street pump, Snow argued cholera spread through contaminated water rather than foul air — decades before the bacterium was identified.",
+   "body": [
+    "Snow’s map is famous; his reasoning is better. He compared households served by two water companies drawing from different stretches of the Thames, a natural experiment that isolated the water supply as the variable that mattered.",
+    "He was largely ignored in his lifetime. The monograph is a lesson in evidence over consensus: careful counting, against the prevailing theory."
+   ],
+   "pair": {
+    "id": "w-thucydides",
+    "kind": "Root",
+    "note": "Thucydides described an epidemic in order that it might be recognised. Snow described one in order that it might be stopped."
+   },
+   "prompt": "What do you believe on consensus alone that you could check by counting?"
+  },
+  "w-aristotle": {
+   "t": "Nicomachean Ethics, Book II: Virtue as Habit",
+   "a": "Aristotle",
+   "y": "c. 340 BCE",
+   "kind": "Treatise",
+   "p": "philosophy",
+   "ep": 5,
+   "len": "22 min read",
+   "sm": "IV·001",
+   "concepts": [
+    "Virtue ethics",
+    "Habituation"
+   ],
+   "mech": "Character is built by repeated action, the way a craft is: we become brave by doing brave things. Virtue lies in a trained mean between excess and deficiency.",
+   "body": [
+    "Aristotle denies that virtue is either innate or simply taught. It is acquired the way a builder learns to build — by building. The repetition shapes desire itself, until the right action becomes the pleasant one.",
+    "The doctrine of the mean is often misread as moderation. It is closer to calibration: the right amount, at the right time, toward the right person."
+   ],
+   "pair": {
+    "id": "f-myo",
+    "kind": "Counterpoint",
+    "note": "Muscle appears to keep a cellular record of past training. Aristotle’s habituation finds an unexpected physiological echo."
+   },
+   "prompt": "Choose one virtue you lack. What is the smallest repeated action that would practise it?"
+  },
+  "w-darwin": {
+   "t": "On the Origin of Species, Ch. III: Struggle for Existence",
+   "a": "Charles Darwin",
+   "y": "1859",
+   "kind": "Book chapter",
+   "p": "biology",
+   "ep": 1,
+   "len": "28 min read",
+   "sm": "I·001",
+   "concepts": [
+    "Natural selection",
+    "Adaptation"
+   ],
+   "mech": "More individuals are born than can survive; small heritable differences in how well they meet their conditions decide who leaves descendants. Adaptation is the accumulated result.",
+   "body": [
+    "Darwin’s third chapter supplies the engine for the whole argument: struggle, broadly understood — not only combat, but drought, frost and competition for light.",
+    "He insists on the metaphorical breadth of the word. A plant on the edge of a desert struggles for life against the drought. Endurance, in this frame, is what selection builds."
+   ],
+   "pair": {
+    "id": "w-hormesis",
+    "kind": "Counterpoint",
+    "note": "Selection builds endurance across generations; hormesis builds it within a single life."
+   },
+   "prompt": "Describe a “struggle for existence” in Darwin’s broad sense that you witnessed this month."
+  },
+  "w-noakes": {
+   "t": "Fatigue is a Brain-Derived Emotion",
+   "a": "Timothy D. Noakes",
+   "y": "2012",
+   "kind": "Paper",
+   "p": "biology",
+   "ep": 4,
+   "len": "18 min read",
+   "sm": "I·031",
+   "concepts": [
+    "Central governor",
+    "Fatigue"
+   ],
+   "mech": "Proposes that the brain regulates exercise intensity to protect the body, producing fatigue as a sensation before physiological failure. Influential and still disputed.",
+   "body": [
+    "Noakes argues that athletes rarely reach true physiological limits; instead, a “central governor” reads signals from the body and generates fatigue to keep a reserve.",
+    "Critics point to studies where peripheral factors clearly dominate. We include it as contested: a productive hypothesis, not a settled mechanism."
+   ],
+   "pair": {
+    "id": "w-frankl",
+    "kind": "Counterpoint",
+    "note": "If fatigue is partly an emotion, then meaning — Frankl’s variable — may shift where the limit lies."
+   },
+   "prompt": "When did you last stop before you had to? What told you to?"
+  },
+  "w-marshmallow": {
+   "t": "Revisiting the Marshmallow Test",
+   "a": "Watts, Duncan & Quan",
+   "y": "2018",
+   "kind": "Paper",
+   "p": "psychology",
+   "ep": 4,
+   "len": "20 min read",
+   "sm": "III·019",
+   "concepts": [
+    "Delay of gratification",
+    "Replication"
+   ],
+   "mech": "A larger, more diverse replication found the link between childhood delay and later achievement was much smaller than first reported, and largely explained by family background.",
+   "body": [
+    "The original studies suggested that a four-year-old’s ability to wait for a second treat predicted adolescent success. This replication drew on nearly a thousand children and controlled for family and early environment.",
+    "The association shrank substantially. We place both studies side by side: a famous finding, and what happened when it was tested again."
+   ],
+   "pair": {
+    "id": "w-aristotle",
+    "kind": "Counterpoint",
+    "note": "If self-control is shaped by circumstance, Aristotle’s point stands: habits grow in conditions, not in a vacuum."
+   },
+   "prompt": "What did you once believe about willpower that this changes?"
+  }
+ },
+ "DISC": {
+  "f-glymph": {
+   "t": "The brain rinses itself during sleep",
+   "p": "medicine",
+   "ep": 3,
+   "filed": "Filed 4 Nov 2026",
+   "sm": "VI·041",
+   "what": "A network of fluid channels around blood vessels — the glymphatic system — clears metabolic waste from the brain, and runs markedly faster during sleep.",
+   "how": "During sleep, the space between brain cells expands. Cerebrospinal fluid flows along arteries and through tissue, carrying proteins such as amyloid-β toward drainage routes. Waking contracts that space and slows clearance.",
+   "why": "It gives sleep a concrete physical job beyond memory: maintenance. It may help explain why chronic poor sleep is associated with neurodegenerative disease.",
+   "status": "Strong in rodents; human evidence emerging from imaging studies. Mechanistic details remain actively debated.",
+   "src": "Xie et al., Science, 2013; subsequent human MRI studies 2020–2025.",
+   "prov": "Primary paper read in full by two editors; human-imaging claims checked against the original datasets’ stated limitations.",
+   "root": {
+    "id": "w-selye",
+    "kind": "Root",
+    "note": "Selye warned that adaptation draws on a reserve. Sleep, it now seems, is one of the ways the reserve is refilled."
+   },
+   "path": "p-endurance",
+   "prompt": "Keep a week of sleep notes beside your reading. Does understanding come more easily after rest?"
+  },
+  "f-plague": {
+   "t": "Ancient genomes identify the Justinianic Plague",
+   "p": "history",
+   "ep": 1,
+   "filed": "Filed 28 Oct 2026",
+   "sm": "VI·038",
+   "what": "DNA recovered from 6th-century burials across Europe confirms Yersinia pestis — the plague bacterium — as the cause of the first pandemic, and reveals multiple distinct strains.",
+   "how": "Researchers extract DNA from the dental pulp of skeletons, where blood-borne pathogens leave traces. Sequencing fragments and comparing them with modern strains reconstructs the pathogen’s family tree.",
+   "why": "It turns ancient textual accounts into testable history, and shows plague returning in waves rather than as a single catastrophe — reshaping how we read recovery in late antiquity.",
+   "status": "Established for the pathogen’s identity; the pandemic’s demographic scale remains debated among historians.",
+   "src": "Keller et al., PNAS, 2019; related ancient-DNA studies 2014–2025.",
+   "prov": "Genomic claims reviewed against supplementary data; demographic interpretation flagged as contested.",
+   "root": {
+    "id": "w-thucydides",
+    "kind": "Root",
+    "note": "Thucydides wrote so that a plague might be recognised if it returned. Genomics, at last, can recognise it."
+   },
+   "path": "p-contagion",
+   "prompt": "Read Thucydides beside this. What can testimony tell you that a genome cannot?"
+  },
+  "f-myo": {
+   "t": "Muscle keeps a memory of training in its nuclei",
+   "p": "biology",
+   "ep": 3,
+   "filed": "Filed 12 Nov 2026",
+   "sm": "VI·043",
+   "what": "Muscle fibres gain extra nuclei when trained. In animal studies these nuclei persist long after the muscle shrinks from disuse, making retraining faster.",
+   "how": "Muscle cells are enormous and need many nuclei to produce protein. Overload recruits satellite cells that fuse with fibres, donating nuclei. When training stops, the fibre shrinks — but the nuclei, in these studies, remain.",
+   "why": "It offers a physical basis for the familiar experience that fitness returns faster the second time, and suggests early-life training may pay dividends later.",
+   "status": "Strong in rodents; human evidence mixed. Epigenetic “memory” is an active alternative explanation.",
+   "src": "Bruusgaard et al., PNAS, 2010; human biopsy studies 2016–2024.",
+   "prov": "Animal findings verified; human claims softened after review by a consulting physiologist.",
+   "root": {
+    "id": "w-aristotle",
+    "kind": "Root",
+    "note": "We become what we repeatedly do — and, it seems, so do our muscles."
+   },
+   "path": "p-habit",
+   "prompt": "What skill have you lost and regained? Did it come back faster? Describe how."
+  },
+  "f-amazon": {
+   "t": "Lidar reveals ancient garden cities in the Amazon",
+   "p": "history",
+   "ep": 2,
+   "filed": "Filed 20 Oct 2026",
+   "sm": "VI·036",
+   "what": "Airborne laser scanning of Ecuador’s Upano Valley has revealed a dense network of platforms, roads and fields built more than two thousand years ago.",
+   "how": "Lidar pulses penetrate the forest canopy and map the ground beneath. Removing the vegetation layer exposes earthworks invisible from the air or on foot.",
+   "why": "It overturns the picture of the Amazon as untouched wilderness, and shows a durable urbanism built with — not against — a tropical ecology.",
+   "status": "Strong for the existence and extent of the settlements; population estimates remain open.",
+   "src": "Rostain et al., Science, 2024.",
+   "prov": "Survey maps and excavation dates checked against the published dataset.",
+   "root": {
+    "id": "w-mcneill",
+    "kind": "Root",
+    "note": "McNeill made ecology a historical actor. Upano shows a civilisation that negotiated with its ecology for a thousand years."
+   },
+   "path": "p-contagion",
+   "prompt": "Sketch the place you live as a future archaeologist would find it."
+  }
+ },
+ "PATHS": [
+  {
+   "id": "p-endurance",
+   "t": "The Architecture of Endurance",
+   "sub": "How cells, minds and cities survive what should break them.",
+   "curator": "Ana Lindqvist",
+   "time": "Five sittings · about four hours",
+   "stages": [
+    {
+     "p": "biology",
+     "ref": "w-hormesis",
+     "h": "The dose that strengthens",
+     "note": "Begin at the cell. Endurance is not the absence of damage but a response to it — repair that overshoots.",
+     "hidden": "f-myo",
+     "hn": "Training leaves nuclei behind: endurance stored in tissue."
+    },
+    {
+     "p": "psychology",
+     "ref": "w-frankl",
+     "h": "A reason to continue",
+     "note": "Move from mechanism to meaning. What the cell does with heat, a mind may do with purpose.",
+     "hidden": "w-noakes",
+     "hn": "If fatigue is partly emotion, meaning may move the limit."
+    },
+    {
+     "p": "philosophy",
+     "ref": "w-seneca",
+     "h": "Rehearsing misfortune",
+     "note": "The Stoics trained for hardship deliberately. Read Seneca as a practitioner, not a moralist.",
+     "hidden": "w-aristotle",
+     "hn": "Habit, not heroism, is how character is built."
+    },
+    {
+     "p": "history",
+     "ref": "w-thucydides",
+     "h": "When a city endures a plague",
+     "note": "Scale up. A society, like a body, has reserves — and customs that fail first under fear.",
+     "hidden": "f-plague",
+     "hn": "Genomes now confirm what the chroniclers described."
+    },
+    {
+     "p": "medicine",
+     "ref": "w-selye",
+     "h": "The cost of adaptation",
+     "note": "Return to the body with a warning. Every adaptation draws on a reserve; recovery is not optional.",
+     "hidden": "f-glymph",
+     "hn": "Sleep as maintenance: how the reserve is refilled."
+    }
+   ]
+  },
+  {
+   "id": "p-contagion",
+   "t": "Contagion & Civilisation",
+   "sub": "How disease wrote history, and how history learned to read disease.",
+   "curator": "Idris Mahmood",
+   "time": "Four sittings · about three hours",
+   "stages": [
+    {
+     "p": "history",
+     "ref": "w-thucydides",
+     "h": "The first case history",
+     "note": "An eyewitness with a fever.",
+     "hidden": "f-plague",
+     "hn": "Ancient DNA confirms the chroniclers."
+    },
+    {
+     "p": "medicine",
+     "ref": "w-snow",
+     "h": "Counting the dead",
+     "note": "Evidence against consensus.",
+     "hidden": "w-mcneill",
+     "hn": "Disease as a historical actor."
+    },
+    {
+     "p": "history",
+     "ref": "w-mcneill",
+     "h": "Ecology as empire",
+     "note": "Germs travel ahead of armies.",
+     "hidden": "f-amazon",
+     "hn": "A durable urbanism in the rainforest."
+    },
+    {
+     "p": "philosophy",
+     "ref": "w-seneca",
+     "h": "Fear and the citizen",
+     "note": "What we owe one another under threat.",
+     "hidden": "w-frankl",
+     "hn": "Meaning under extremity."
+    }
+   ]
+  },
+  {
+   "id": "p-habit",
+   "t": "The Grammar of Habit",
+   "sub": "From Aristotle’s builder to the nuclei of a muscle fibre.",
+   "curator": "Ana Lindqvist",
+   "time": "Four sittings · about three hours",
+   "stages": [
+    {
+     "p": "philosophy",
+     "ref": "w-aristotle",
+     "h": "We become what we do",
+     "note": "Character as craft.",
+     "hidden": "w-marshmallow",
+     "hn": "A famous finding, retested."
+    },
+    {
+     "p": "biology",
+     "ref": "w-darwin",
+     "h": "What selection builds",
+     "note": "Adaptation across generations.",
+     "hidden": "w-hormesis",
+     "hn": "Adaptation within a single life."
+    },
+    {
+     "p": "psychology",
+     "ref": "w-marshmallow",
+     "h": "Willpower, reconsidered",
+     "note": "Circumstance and self-control.",
+     "hidden": "w-sapolsky",
+     "hn": "Control as a condition of coping."
+    },
+    {
+     "p": "frontier",
+     "ref": "f-myo",
+     "h": "Memory in the muscle",
+     "note": "Habit made physical.",
+     "hidden": "w-noakes",
+     "hn": "Where the limit lives."
+    }
+   ]
+  }
+ ],
+ "FOLIOS": [
+  {
+   "id": "fo-recovery",
+   "t": "Notes Toward a Theory of Recovery",
+   "by": "Mira Okonkwo-Hale",
+   "role": "Physiotherapist, Lagos",
+   "medium": "Essay",
+   "date": "12 Nov 2026",
+   "stand": "What a decade of rehabilitating runners taught me about the difference between rest and retreat.",
+   "body": [
+    "Every patient who comes to me after an injury wants to know when they can train again. Almost none ask how they should rest. We have a vocabulary for effort and almost none for recovery, and so recovery is experienced as absence — the thing you endure between the real work.",
+    "Calabrese’s curve changed how I explain it. The adaptation does not happen during the stress; it happens afterwards, in the repair. Rest is not the gap between sessions. It is the second half of every session.",
+    "Selye would add the warning I now give every runner: the reserve is real, and it is finite. A body in the resistance stage looks strong right up until it doesn’t."
+   ],
+   "passages": [
+    "Rest is not the gap between sessions. It is the second half of every session.",
+    "We have a vocabulary for effort and almost none for recovery.",
+    "A body in the resistance stage looks strong right up until it doesn’t."
+   ],
+   "sources": [
+    "w-hormesis",
+    "w-selye"
+   ]
+  },
+  {
+   "id": "fo-plague",
+   "t": "Plague Year, Second Sight",
+   "by": "Tomás Ferreira",
+   "role": "Poet and archivist, Porto",
+   "medium": "Poetry",
+   "date": "5 Nov 2026",
+   "stand": "Seven short poems written while reading Thucydides beside the genomic papers.",
+   "verse": "II. Dental Pulp\n\nThey found the fever in a tooth —\nfifteen centuries kept\nin the only room the body\nnever thought to sweep.\n\nThe chronicler had said:\nwrite it down, in case it comes again.\nIt came again. We wrote it\nin a different alphabet.\n\nIV. Those Who Had Recovered\n\nThey nursed the sick, believing\nthe sickness had no second door.\nThat is what surviving does —\nit makes a person brave, and wrong,\nand useful.",
+   "passages": [
+    "They found the fever in a tooth —",
+    "write it down, in case it comes again.",
+    "it makes a person brave, and wrong, / and useful."
+   ],
+   "sources": [
+    "w-thucydides",
+    "f-plague"
+   ]
+  },
+  {
+   "id": "fo-radiolaria",
+   "t": "Radiolaria, after Haeckel",
+   "by": "Ines Varga",
+   "role": "Scientific illustrator, Vienna",
+   "medium": "Illustration",
+   "date": "30 Oct 2026",
+   "stand": "Six ink plates re-drawing Haeckel’s single-celled organisms from modern electron micrographs, with notes on what he got wrong.",
+   "plates": [
+    "Plate I — Aulacantha scolymantha, ink and wash",
+    "Plate II — Haeckel’s symmetry corrected",
+    "Plate III — Skeletal lattice, 400× SEM reference"
+   ],
+   "body": [
+    "Haeckel drew what he expected to see as much as what he saw. His radiolarians are more symmetrical than the organisms. Re-drawing them from micrographs, the irregularities turned out to be the interesting part."
+   ],
+   "passages": [
+    "The irregularities turned out to be the interesting part."
+   ],
+   "sources": [
+    "w-darwin"
+   ]
+  },
+  {
+   "id": "fo-stairs",
+   "t": "Field Recording: The Stairs at Five",
+   "by": "Daniel Ashworth",
+   "role": "Nurse, Leeds",
+   "medium": "Audio marginalia",
+   "date": "26 Oct 2026",
+   "dur": 372,
+   "stand": "Six minutes recorded on the hospital stairwell after night shifts, responding to Frankl and Sapolsky.",
+   "body": [
+    "Transcript — 0:00. I take the stairs after nights because the lift is where people talk about the shift, and I don’t want to yet. Sapolsky says control and predictability blunt the stress response. Nights have neither. What they have is the stairs: nine flights I know exactly. Maybe that’s the point. A small predictable thing I choose, at the end of twelve hours I didn’t."
+   ],
+   "passages": [
+    "A small predictable thing I choose, at the end of twelve hours I didn’t."
+   ],
+   "sources": [
+    "w-sapolsky",
+    "w-frankl"
+   ]
+  },
+  {
+   "id": "fo-wall",
+   "t": "The Weight of a Stone Wall",
+   "by": "Hana Mori",
+   "role": "Architect, Kyoto",
+   "medium": "Mixed media",
+   "date": "18 Oct 2026",
+   "stand": "Photographs, section drawings and an essay on dry-stone walls that have stood for centuries without mortar.",
+   "plates": [
+    "Photograph — terraced wall, Shikoku",
+    "Section drawing — batter and hearting"
+   ],
+   "body": [
+    "A dry-stone wall endures because it is allowed to move. Each stone is held by friction and weight, not glue; when the ground shifts, the wall settles rather than cracks. The masons call the inward lean the batter. I have started to think of it as humility made structural."
+   ],
+   "passages": [
+    "A dry-stone wall endures because it is allowed to move.",
+    "Humility made structural."
+   ],
+   "sources": [
+    "w-mcneill"
+   ]
+  },
+  {
+   "id": "fo-hands",
+   "t": "Sketchbook: Hands of the Anatomists",
+   "by": "Ravi Menon",
+   "role": "Medical student, Chennai",
+   "medium": "Sketches",
+   "date": "9 Oct 2026",
+   "stand": "Pencil studies made in the dissection lab, annotated with the history of each structure’s naming.",
+   "plates": [
+    "Sketch — flexor tendons, graphite",
+    "Sketch — the anatomical snuffbox",
+    "Sketch — Vesalius’s hand, copied"
+   ],
+   "body": [
+    "Every structure in the hand is named after someone, or after something someone thought it looked like. Drawing them, I started keeping a second column: who named it, and what they believed about the body at the time."
+   ],
+   "passages": [
+    "Who named it, and what they believed about the body at the time."
+   ],
+   "sources": [
+    "w-snow"
+   ]
+  }
+ ],
+ "ENTRIES": [
+  {
+   "id": "e1",
+   "type": "Prose",
+   "title": "Dose, not dosage",
+   "text": "The word I keep missing is “dose”. Not how much discomfort, but how much in relation to recovery. Calabrese’s curve only bends upward if the repair has room to happen.\n\nThis is the thing I got wrong in the spring: I added load and subtracted sleep, and called it discipline.",
+   "src": "w-hormesis",
+   "date": "24 Nov 2026",
+   "folio": "fl-winter"
+  },
+  {
+   "id": "e2",
+   "type": "Verse",
+   "title": "After Letter XVIII",
+   "text": "Three days of bread and water,\nnot to suffer — to survey.\nI walked the border of the thing I feared\nand found it was a field.",
+   "src": "w-seneca",
+   "date": "21 Nov 2026",
+   "folio": "fl-winter"
+  },
+  {
+   "id": "e3",
+   "type": "Art Plate",
+   "title": "The biphasic curve, redrawn",
+   "text": "Pencil in the margin of Calabrese. The turn of the curve is the whole argument.",
+   "src": "w-hormesis",
+   "date": "19 Nov 2026",
+   "folio": "fl-winter"
+  },
+  {
+   "id": "e4",
+   "type": "Audio",
+   "title": "Walking back from the river",
+   "dur": "2:41",
+   "text": "",
+   "transcript": "Recorded on the walk home. The thing I keep returning to in Frankl is that he doesn’t say meaning makes suffering smaller. He says it makes it bearable — which is a different claim. Smaller is about the weight. Bearable is about the one carrying it.",
+   "src": "w-frankl",
+   "date": "15 Nov 2026",
+   "folio": null
+  },
+  {
+   "id": "e5",
+   "type": "Prose",
+   "title": "On voluntary hardship",
+   "text": "The discomfort is the instruction; the recovery is the lesson. I keep relearning this in the wrong order.",
+   "src": "w-seneca",
+   "date": "2 Oct 2026",
+   "folio": "fl-hardship"
+  }
+ ],
+ "UFOLIOS": [
+  {
+   "id": "fl-hardship",
+   "t": "On Voluntary Hardship",
+   "state": "open",
+   "date": "Published 3 Oct 2026",
+   "stand": "A short sequence of notes on chosen discomfort, written alongside Seneca."
+  },
+  {
+   "id": "fl-winter",
+   "t": "A Winter Commonplace",
+   "state": "private",
+   "date": "Begun 19 Nov 2026",
+   "stand": "Notes, verse and a plate from The Architecture of Endurance."
+  }
+ ],
+ "LEDGER": [
+  {
+   "who": "Tomás Ferreira",
+   "where": "in his Commonplace Book",
+   "passage": "The discomfort is the instruction; the recovery is the lesson.",
+   "folio": "On Voluntary Hardship",
+   "date": "22 Nov 2026"
+  },
+  {
+   "who": "Mira Okonkwo-Hale",
+   "where": "in her Open Folio “Notes Toward a Theory of Recovery”",
+   "passage": "I keep relearning this in the wrong order.",
+   "folio": "On Voluntary Hardship",
+   "date": "10 Nov 2026"
+  },
+  {
+   "who": "A member",
+   "where": "in a private Commonplace Book",
+   "passage": "The discomfort is the instruction.",
+   "folio": "On Voluntary Hardship",
+   "date": "14 Oct 2026"
+  }
+ ],
+ "NODES": {
+  "w-darwin": [
+   110,
+   95
+  ],
+  "f-myo": [
+   330,
+   80
+  ],
+  "w-hormesis": [
+   215,
+   190
+  ],
+  "w-noakes": [
+   120,
+   330
+  ],
+  "w-selye": [
+   330,
+   320
+  ],
+  "w-snow": [
+   230,
+   480
+  ],
+  "f-glymph": [
+   420,
+   450
+  ],
+  "w-sapolsky": [
+   500,
+   270
+  ],
+  "w-frankl": [
+   580,
+   150
+  ],
+  "w-marshmallow": [
+   620,
+   380
+  ],
+  "w-seneca": [
+   760,
+   110
+  ],
+  "w-aristotle": [
+   880,
+   230
+  ],
+  "w-thucydides": [
+   790,
+   400
+  ],
+  "w-mcneill": [
+   640,
+   520
+  ],
+  "f-plague": [
+   910,
+   470
+  ],
+  "f-amazon": [
+   870,
+   560
+  ]
+ },
+ "EDGES": [
+  [
+   "w-hormesis",
+   "w-seneca"
+  ],
+  [
+   "w-hormesis",
+   "w-selye"
+  ],
+  [
+   "w-selye",
+   "w-sapolsky"
+  ],
+  [
+   "w-sapolsky",
+   "w-frankl"
+  ],
+  [
+   "w-frankl",
+   "w-seneca"
+  ],
+  [
+   "w-seneca",
+   "w-aristotle"
+  ],
+  [
+   "w-aristotle",
+   "f-myo"
+  ],
+  [
+   "f-myo",
+   "w-hormesis"
+  ],
+  [
+   "w-darwin",
+   "w-hormesis"
+  ],
+  [
+   "w-noakes",
+   "w-selye"
+  ],
+  [
+   "w-noakes",
+   "w-frankl"
+  ],
+  [
+   "w-thucydides",
+   "w-mcneill"
+  ],
+  [
+   "w-mcneill",
+   "w-snow"
+  ],
+  [
+   "w-snow",
+   "w-selye"
+  ],
+  [
+   "f-plague",
+   "w-thucydides"
+  ],
+  [
+   "w-mcneill",
+   "f-amazon"
+  ],
+  [
+   "f-glymph",
+   "w-selye"
+  ],
+  [
+   "f-glymph",
+   "w-sapolsky"
+  ],
+  [
+   "w-marshmallow",
+   "w-sapolsky"
+  ],
+  [
+   "w-marshmallow",
+   "w-aristotle"
+  ],
+  [
+   "w-thucydides",
+   "w-seneca"
+  ]
+ ]
+}

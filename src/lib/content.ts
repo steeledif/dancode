@@ -1,0 +1,366 @@
+// Sample content for the first build. Text comes from the second Claude Design version (sample-source.json),
+// reshaped to the architecture in docs/ARCHITECTURE.md. Everything here is sample content, not real editorials.
+import src from "./sample-source.json";
+
+/* ---------- Pillars, tags, evidence ---------- */
+
+export type PillarId = "body" | "medicine" | "psychology" | "philosophy" | "history" | "frontier";
+export type Glyph = "circle" | "square" | "triangle" | "diamond" | "half" | "ring";
+
+export type Pillar = {
+  id: PillarId; n: string; name: string; short: string; colour: string; tint: string; glyph: Glyph;
+  line: string; intro: string; epi: string; epiBy: string; questions: string[]; tags: string[];
+};
+
+const OLD: Record<PillarId, string> = { body: "biology", medicine: "medicine", psychology: "psychology", philosophy: "philosophy", history: "history", frontier: "frontier" };
+type SrcPillar = { id: string; c: string; tint: string; g: Glyph; line: string; intro: string; epi: string; epiBy: string; q: string[] };
+const srcPillar = (id: PillarId) => (src.PILLARS as SrcPillar[]).find((p) => p.id === OLD[id])!;
+
+const PILLAR_BASE: { id: PillarId; n: string; name: string; short: string; tags: string[]; line?: string; intro?: string }[] = [
+  { id: "body", n: "I", name: "The Body", short: "Body", tags: ["Bodily Mechanisms", "Bodily Mechanics"],
+    line: "How the body works, and how we keep it.",
+    intro: "Two strands. Bodily Mechanisms: how cells repair, how bodies adapt, and why evolution makes sense of both. Bodily Mechanics: movement, strength and the daily maintenance of a body across a lifetime." },
+  { id: "medicine", n: "II", name: "Medicine & Clinical Upkeep", short: "Medicine", tags: [] },
+  { id: "psychology", n: "III", name: "Psychology & Behavioural Science", short: "Psychology", tags: [] },
+  { id: "philosophy", n: "IV", name: "Philosophy & Applied Ethics", short: "Philosophy", tags: [] },
+  { id: "history", n: "V", name: "History & Civilisation", short: "History", tags: ["The Record", "The Path to Civilisation"],
+    line: "Where we have been, and the path towards civilisation." },
+  { id: "frontier", n: "VI", name: "The Frontier", short: "Frontier", tags: [] },
+];
+
+export const PILLARS: Pillar[] = PILLAR_BASE.map((b) => {
+  const s = srcPillar(b.id);
+  return {
+    id: b.id, n: b.n, name: b.name, short: b.short, tags: b.tags,
+    colour: s.c, tint: s.tint, glyph: s.g,
+    line: b.line ?? s.line, intro: b.intro ?? s.intro, epi: s.epi, epiBy: s.epiBy, questions: s.q,
+  };
+});
+export const pillarOf = (id: PillarId) => PILLARS.find((p) => p.id === id)!;
+export const pillarOrder = (id: PillarId) => PILLARS.findIndex((p) => p.id === id);
+
+export type Evidence = 1 | 2 | 3 | 4 | 5;
+export const EVIDENCE: Record<Evidence, { k: string; m: string; d: string }> = src.EP as never;
+
+const KIND: Record<PillarId, string> = {
+  body: "Verified Science", medicine: "Clinical Practice", psychology: "Verified Science",
+  philosophy: "Interpretive", history: "Historical Record", frontier: "New Discovery",
+};
+
+/* ---------- Editorials (topics) and works ---------- */
+
+export type Passage = { at: number; text: string };
+export type Frontier = { what: string; how: string; why: string; status: string; src: string; prov: string; filed: string };
+
+export type Work = {
+  id: string; topicId: string; pillar: PillarId; tag?: string;
+  title: string; by: string; year: string; kindLabel: string; form: string; length: string;
+  ev: Evidence; mechanism: string; body: string[]; prompt: string;
+  pairing?: { id: string; kind: "Root" | "Counterpoint"; note: string };
+  video?: { mins: number; doorway: [number, number] }; transcript?: Passage[];
+  frontier?: Frontier; provenance: string;
+};
+
+type SrcWork = { t: string; a: string; y: string; kind: string; ep: Evidence; len: string; dur?: number; mech: string; body: string[]; pair: { id: string; kind: "Root" | "Counterpoint"; note: string }; prompt: string };
+type SrcDisc = { t: string; ep: Evidence; filed: string; what: string; how: string; why: string; status: string; src: string; prov: string; root: { id: string; kind: "Root" | "Counterpoint"; note: string }; prompt: string };
+const W = src.WORKS as unknown as Record<string, SrcWork>;
+const D = src.DISC as unknown as Record<string, SrcDisc>;
+
+const PROV = "Sample entry from the design. Chosen by the editor; evidence level set from the source's own claims.";
+
+const KEY_PASSAGES: Record<string, [number, string][]> = {
+  "w-sapolsky": [
+    [130, "The zebra: a sprint, a survival, and then the stress response switches off."],
+    [1120, "Humans can switch the same response on with a thought, and leave it running for years."],
+    [2410, "What long-running stress hormones do to memory, immunity and the heart."],
+    [3900, "Predictability, control and support: the conditions that blunt the response."],
+  ],
+};
+
+function work(id: string, topicId: string, pillar: PillarId, tag?: string): Work {
+  if (pillar === "frontier") {
+    const d = D[id];
+    return {
+      id, topicId, pillar, title: d.t, by: d.src.split(";")[0], year: d.filed.replace("Filed ", ""),
+      kindLabel: KIND.frontier, form: "Frontier discovery", length: "8 min read", ev: d.ep,
+      mechanism: d.how, body: [], prompt: d.prompt, pairing: d.root,
+      frontier: { what: d.what, how: d.how, why: d.why, status: d.status, src: d.src, prov: d.prov, filed: d.filed },
+      provenance: d.prov,
+    };
+  }
+  const w = W[id];
+  const out: Work = {
+    id, topicId, pillar, tag, title: w.t, by: w.a, year: w.y, kindLabel: KIND[pillar], form: w.kind, length: w.len,
+    ev: w.ep, mechanism: w.mech, body: w.body, prompt: w.prompt, pairing: w.pair, provenance: PROV,
+  };
+  if (w.dur) {
+    out.video = { mins: Math.round(w.dur / 60), doorway: [0, 180] };
+    // Key passages in our own words (never invented quotes in a real person's name).
+    out.transcript = (KEY_PASSAGES[id] ?? []).map(([at, text]) => ({ at, text }));
+  }
+  return out;
+}
+
+export type Chapter = { n: number; title: string; weeks: string; desc: string; works: string[] };
+export type Editorial = {
+  id: string; issue: number; title: string; question: string; subtitle: string; intro: string;
+  start: string; weeks: number; status: "running" | "archived" | "planned"; curator: string;
+  chapters: Chapter[]; works: string[];
+};
+
+export const EDITORIALS: Editorial[] = [
+  {
+    id: "endurance", issue: 3, title: "The Architecture of Endurance", question: "What lets a thing endure?",
+    subtitle: "How cells, minds and cities survive what should break them.",
+    intro: "A cell exposed to mild heat emerges stronger. A Stoic eats plain bread for three days and stops fearing poverty. A city survives a plague, though not unchanged. This issue follows one question across six pillars, and asks you to write your own answer.",
+    start: "2026-11-02", weeks: 8, status: "running", curator: "The editor",
+    chapters: [
+      { n: 1, title: "The dose that strengthens", weeks: "Weeks 1–2", desc: "Begin at the cell. Endurance is not the absence of damage but a response to it: repair that overshoots.", works: ["w-hormesis", "w-selye"] },
+      { n: 2, title: "A mind under load", weeks: "Weeks 3–4", desc: "From hormones to behaviour. Predictability, control and support each change what stress does to us.", works: ["w-sapolsky"] },
+      { n: 3, title: "Rehearsing misfortune", weeks: "Weeks 5–6", desc: "The Stoics trained for hardship on purpose, and a city learned what fails first under fear.", works: ["w-seneca", "w-thucydides"] },
+      { n: 4, title: "What endures next", weeks: "Weeks 7–8", desc: "Sleep as maintenance: how the reserve is refilled.", works: ["f-glymph"] },
+    ],
+    works: ["w-hormesis", "w-selye", "w-sapolsky", "w-seneca", "w-thucydides", "f-glymph"],
+  },
+  {
+    id: "contagion", issue: 2, title: "Contagion & Civilisation", question: "How do we live with disease?",
+    subtitle: "How disease wrote history, and how history learned to read disease.",
+    intro: "From an eyewitness with a fever to a map of a water pump, and on to genomes recovered from teeth.",
+    start: "2026-09-07", weeks: 8, status: "archived", curator: "The editor",
+    chapters: [], works: ["w-mcneill", "w-snow", "w-frankl", "f-plague"],
+  },
+  {
+    id: "habit", issue: 1, title: "The Grammar of Habit", question: "How do we become what we do?",
+    subtitle: "From Aristotle’s builder to the nuclei of a muscle fibre.",
+    intro: "Character as craft, selection as a builder, willpower retested, and memory kept in muscle.",
+    start: "2026-07-13", weeks: 8, status: "archived", curator: "The editor",
+    chapters: [], works: ["w-aristotle", "w-darwin", "w-marshmallow", "f-myo"],
+  },
+];
+
+export const NEXT_EDITORIAL = {
+  issue: 4, title: "Sleep & Restoration", start: "2026-12-28", weeks: 8,
+  line: "Rest as an active, intelligent process, not the absence of effort.",
+};
+
+const WORK_LIST: Work[] = [
+  work("w-hormesis", "endurance", "body", "Bodily Mechanisms"),
+  work("w-selye", "endurance", "medicine"),
+  work("w-sapolsky", "endurance", "psychology"),
+  work("w-seneca", "endurance", "philosophy"),
+  work("w-thucydides", "endurance", "history", "The Record"),
+  work("f-glymph", "endurance", "frontier"),
+  work("w-snow", "contagion", "medicine"),
+  work("w-frankl", "contagion", "psychology"),
+  work("w-mcneill", "contagion", "history", "The Path to Civilisation"),
+  work("f-plague", "contagion", "frontier"),
+  work("w-darwin", "habit", "body", "Bodily Mechanisms"),
+  work("w-marshmallow", "habit", "psychology"),
+  work("w-aristotle", "habit", "philosophy"),
+  work("f-myo", "habit", "frontier"),
+];
+export const WORKS: Record<string, Work> = Object.fromEntries(WORK_LIST.map((w) => [w.id, w]));
+export const editorialOf = (id: string) => EDITORIALS.find((e) => e.id === id)!;
+/** A topic's works in pillar order (I → VI). */
+export const worksOfEditorial = (e: Editorial) =>
+  e.works.map((id) => WORKS[id]).sort((a, b) => pillarOrder(a.pillar) - pillarOrder(b.pillar));
+export const RUNNING = EDITORIALS.find((e) => e.status === "running")!;
+
+/* ---------- Dates ---------- */
+
+export const TODAY = new Date("2026-11-28T12:00:00Z");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const dayMonth = (iso: string, long = false) => {
+  const d = new Date(iso + "T12:00:00Z");
+  return `${d.getUTCDate()} ${(long ? LONG_MONTHS : MONTHS)[d.getUTCMonth()]}`;
+};
+export const fullDate = (iso: string) => `${dayMonth(iso, true)} ${new Date(iso + "T12:00:00Z").getUTCFullYear()}`;
+export const endOf = (e: { start: string; weeks: number }) => {
+  const d = new Date(e.start + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + e.weeks * 7 - 1);
+  return d.toISOString().slice(0, 10);
+};
+export const currentWeek = (e: Editorial) =>
+  Math.min(e.weeks, Math.max(1, Math.floor((TODAY.getTime() - new Date(e.start + "T12:00:00Z").getTime()) / (7 * 864e5)) + 1));
+export const currentChapter = (e: Editorial) => {
+  const per = e.weeks / Math.max(1, e.chapters.length);
+  return e.chapters[Math.min(e.chapters.length - 1, Math.floor((currentWeek(e) - 1) / per))];
+};
+
+/* ---------- The Classroom ---------- */
+
+export type ClassTopic = { id: string; title: string; subtitle: string; date: string; owner: string; seriesId?: string };
+export type Series = { id: string; title: string; fellow: string; topics: string[]; pillars: PillarId[] };
+export type ClassItem = {
+  id: string; topicId: string; seriesId?: string; pillar: PillarId; tag?: string;
+  title: string; by: string; role: string; mins: number; ev: Evidence;
+  mechanism: string; body: string[]; prompt: string; date: string; comingSoon?: boolean;
+  credit?: { channel: string; platform: string }; transcript: Passage[]; transcriptKind: "full" | "key";
+};
+
+export const SERIES: Series[] = [
+  { id: "s-strength", title: "Strength Across a Lifetime", fellow: "m-mira", topics: ["ct-strength"], pillars: ["body", "medicine"] },
+  { id: "s-walls", title: "Building to Last", fellow: "m-hana", topics: ["ct-walls"], pillars: ["history", "philosophy"] },
+];
+
+export const CLASS_TOPICS: ClassTopic[] = [
+  { id: "ct-strength", title: "Strength across a lifetime", subtitle: "Why muscle is the organ of ageing well, and how to keep it safely.", date: "2026-10-12", owner: "A series by Mira Okonkwo-Hale", seriesId: "s-strength" },
+  { id: "ct-walls", title: "Building to last", subtitle: "What dry-stone walls and old cities teach about endurance.", date: "2026-11-09", owner: "A series by Hana Mori", seriesId: "s-walls" },
+  { id: "ct-limits", title: "What limits us?", subtitle: "Fatigue, effort and the brain: lectures curated from elsewhere.", date: "2026-10-20", owner: "Imported lectures, chosen by the editor" },
+];
+
+const noakes = W["w-noakes"];
+
+export const CLASSES: ClassItem[] = [
+  {
+    id: "c-muscle", topicId: "ct-strength", seriesId: "s-strength", pillar: "body", tag: "Bodily Mechanics",
+    title: "Why muscle is the organ of ageing well", by: "Mira Okonkwo-Hale", role: "Physiotherapist", mins: 34, ev: 2,
+    mechanism: "Muscle keeps blood sugar steady, protects joints and keeps us upright. After about forty, strength fades unless it is asked for, but resistance training rebuilds it at any age.",
+    body: ["Most of my patients think of muscle as something for athletes. I think of it as the organ that decides how independent you are at eighty.", "The good news is that muscle answers when it is asked. Two or three short strength sessions a week, done with care, change what a body can do within months."],
+    prompt: "What is one everyday movement you want to still do easily at eighty? What would practising it look like this week?",
+    date: "2026-10-12", transcript: [{ at: 40, text: "Most of my patients think of muscle as something for athletes. I think of it as the organ that decides how independent you are at eighty." }, { at: 610, text: "Muscle answers when it is asked. Two or three short strength sessions a week, done with care, change what a body can do within months." }], transcriptKind: "full",
+  },
+  {
+    id: "c-tendons", topicId: "ct-strength", seriesId: "s-strength", pillar: "medicine",
+    title: "Loading tendons safely", by: "Mira Okonkwo-Hale", role: "Physiotherapist", mins: 28, ev: 2,
+    mechanism: "Tendons adapt more slowly than muscle. Gradual, steady loading lets them strengthen; sudden jumps in load are when they complain.",
+    body: ["The most common injury I see after someone starts training is not a muscle tear. It is a tendon that was asked for too much, too soon.", "Adapt this to your body; check with a professional if you have a condition."],
+    prompt: "Where have you rushed a change in your own training or work? What would a gentler ramp have looked like?",
+    date: "2026-10-26", transcript: [{ at: 25, text: "The most common injury I see after someone starts training is not a muscle tear. It is a tendon that was asked for too much, too soon." }], transcriptKind: "full",
+  },
+  {
+    id: "c-balance", topicId: "ct-strength", seriesId: "s-strength", pillar: "body", tag: "Bodily Mechanics",
+    title: "Balance as a trainable skill", by: "Mira Okonkwo-Hale", role: "Physiotherapist", mins: 31, ev: 2,
+    mechanism: "", body: [], prompt: "", date: "2026-12-07", comingSoon: true, transcript: [], transcriptKind: "full",
+  },
+  {
+    id: "c-drystone", topicId: "ct-walls", seriesId: "s-walls", pillar: "history", tag: "The Record",
+    title: "The dry-stone wall: endurance by movement", by: "Hana Mori", role: "Architect", mins: 26, ev: 5,
+    mechanism: "A dry-stone wall is held by friction and weight, not mortar. When the ground shifts, the wall settles rather than cracks.",
+    body: ["A dry-stone wall endures because it is allowed to move. Each stone is held by friction and weight, not glue.", "The masons call the inward lean the batter. I have started to think of it as humility made structural."],
+    prompt: "What in your life holds because it is allowed to move a little?",
+    date: "2026-11-09", transcript: [{ at: 90, text: "A dry-stone wall endures because it is allowed to move. Each stone is held by friction and weight, not glue." }, { at: 840, text: "The masons call the inward lean the batter. I have started to think of it as humility made structural." }], transcriptKind: "full",
+  },
+  {
+    id: "c-humility", topicId: "ct-walls", seriesId: "s-walls", pillar: "philosophy",
+    title: "Humility made structural", by: "Hana Mori", role: "Architect", mins: 22, ev: 5,
+    mechanism: "", body: [], prompt: "", date: "2026-12-14", comingSoon: true, transcript: [], transcriptKind: "full",
+  },
+  {
+    id: "c-fatigue", topicId: "ct-limits", pillar: "body", tag: "Bodily Mechanics",
+    title: noakes.t, by: noakes.a, role: "Exercise physiologist", mins: 52, ev: noakes.ep,
+    mechanism: noakes.mech, body: noakes.body, prompt: noakes.prompt, date: "2026-10-20",
+    credit: { channel: "Westbrook Sports Science (sample)", platform: "YouTube" },
+    transcript: [{ at: 300, text: "Athletes rarely reach true physiological limits." }, { at: 1500, text: "A productive hypothesis, not a settled mechanism." }], transcriptKind: "key",
+  },
+  {
+    id: "c-pump", topicId: "ct-limits", pillar: "psychology",
+    title: "Effort, reward and the decision to stop", by: "Northfield University Lectures", role: "University lecture (sample)", mins: 61, ev: 3,
+    mechanism: "The brain weighs the cost of continuing against the expected reward. When the reward feels distant, effort feels heavier, even when the body has more to give.",
+    body: ["A sample imported lecture, shown through its owner's official player, with key passages summarised in our own words."],
+    prompt: "When did you last stop before you had to? What would have made continuing feel worth it?",
+    date: "2026-10-24", credit: { channel: "Northfield University Lectures (sample)", platform: "YouTube" },
+    transcript: [{ at: 420, text: "Effort is weighed against expected reward." }, { at: 2100, text: "Distant rewards make the same effort feel heavier." }], transcriptKind: "key",
+  },
+];
+export const classTopicOf = (id: string) => CLASS_TOPICS.find((t) => t.id === id)!;
+export const seriesOf = (id?: string) => SERIES.find((s) => s.id === id);
+
+export const LIVE_NOW = {
+  title: "What Makes a Thing Last?", editorialId: "endurance",
+  blurb: "A seminar, not a stream. Listen, think, and offer one considered question. The hosts gather questions and answer the strongest together in the final twenty minutes.",
+  hosts: [
+    { name: "The editor", kind: "Host", badge: "Best in Class", cam: "seminar camera — host", bio: "Introduces the issue and keeps the session to its arc." },
+    { name: "Mira Okonkwo-Hale", kind: "Fellow & Host", badge: "Physiotherapist · Fellow", cam: "seminar camera — fellow", bio: "A physiotherapist who has rehabilitated runners for a decade, and the author of the series Strength Across a Lifetime." },
+  ],
+  arc: [
+    ["0:00", "Opening reflection", "Two minutes of quiet with tonight’s prompt", "Done"],
+    ["0:10", "The dose that strengthens", "Hormesis and the cost of adaptation", "Done"],
+    ["0:35", "Rest as the second half of training", "A Fellow’s view from the clinic", "Now"],
+    ["1:10", "Your questions", "The hosts answer a handful together", "Next"],
+  ] as [string, string, string, string][],
+  reflection: "Think of something in your life you've kept going for more than a year. What is actually holding it up?",
+  table: [
+    { text: "If adaptation draws on a reserve, how do I know when mine is running low?", who: "Asked by a member studying Medicine" },
+    { text: "Is there a difference between enduring something and maintaining it?", who: "Asked by a member studying Philosophy" },
+  ],
+};
+
+export const SCHEDULE = [
+  { when: "Thu 3 Dec · 19:00", title: "Ask a physio: strength after sixty", host: "Mira Okonkwo-Hale", series: "Strength Across a Lifetime", pillar: "body" as PillarId },
+  { when: "Thu 10 Dec · 19:00", title: "Walls that move", host: "Hana Mori", series: "Building to Last", pillar: "history" as PillarId },
+  { when: "Thu 17 Dec · 19:00", title: "Rehearsing misfortune, with Seneca", host: "The editor", series: "This Issue's Editorial", pillar: "philosophy" as PillarId },
+];
+
+/* ---------- Members and The Commons ---------- */
+
+export type Member = { id: string; name: string; role: string; bio: string; tier: "Classmate" | "Fellow" | "Host"; letters: boolean };
+export const MEMBERS: Member[] = [
+  { id: "m-mira", name: "Mira Okonkwo-Hale", role: "Physiotherapist, Lagos", bio: "Rehabilitates runners and writes about recovery.", tier: "Host", letters: true },
+  { id: "m-hana", name: "Hana Mori", role: "Architect, Kyoto", bio: "Draws and photographs structures that last.", tier: "Fellow", letters: true },
+  { id: "m-tomas", name: "Tomás Ferreira", role: "Poet and archivist, Porto", bio: "Writes poems beside primary sources.", tier: "Classmate", letters: true },
+  { id: "m-ines", name: "Ines Varga", role: "Scientific illustrator, Vienna", bio: "Redraws old scientific plates from new evidence.", tier: "Classmate", letters: false },
+  { id: "m-daniel", name: "Daniel Ashworth", role: "Nurse, Leeds", bio: "Records voice notes on the walk home from night shifts.", tier: "Classmate", letters: true },
+  { id: "m-ravi", name: "Ravi Menon", role: "Medical student, Chennai", bio: "Keeps a sketchbook in the dissection lab.", tier: "Classmate", letters: true },
+];
+export const memberOf = (id: string) => MEMBERS.find((m) => m.id === id);
+
+export type Format = "Write" | "Poem" | "Sketch" | "Voice Note";
+export const FORMATS: Format[] = ["Write", "Poem", "Sketch", "Voice Note"];
+
+export type SharedNote = {
+  id: string; by: string; format: Format; title: string; stand: string; date: string;
+  pillar: PillarId; topicId: string; workId: string; body: string; plates?: string[]; dur?: string;
+};
+
+type SrcFolio = { id: string; t: string; by: string; medium: string; date: string; stand: string; body?: string[]; verse?: string; plates?: string[]; dur?: number; sources: string[] };
+const MEMBER_BY_NAME: Record<string, string> = {
+  "Mira Okonkwo-Hale": "m-mira", "Tomás Ferreira": "m-tomas", "Ines Varga": "m-ines",
+  "Daniel Ashworth": "m-daniel", "Hana Mori": "m-hana", "Ravi Menon": "m-ravi",
+};
+const FORMAT_OF: Record<string, Format> = { Essay: "Write", Poetry: "Poem", Illustration: "Sketch", "Audio marginalia": "Voice Note", "Mixed media": "Sketch", Sketches: "Sketch" };
+const isoOf = (d: string) => {
+  const [day, mon, year] = d.split(" ");
+  return `${year}-${String(MONTHS.indexOf(mon) + 1).padStart(2, "0")}-${day.padStart(2, "0")}`;
+};
+
+export const SHARED: SharedNote[] = (src.FOLIOS as SrcFolio[]).map((f) => {
+  const w = WORKS[f.sources[0]];
+  return {
+    id: f.id, by: MEMBER_BY_NAME[f.by], format: FORMAT_OF[f.medium] ?? "Write", title: f.t, stand: f.stand,
+    date: isoOf(f.date), pillar: w.pillar, topicId: w.topicId, workId: w.id,
+    body: f.verse ?? (f.body ?? []).join("\n\n"), plates: f.plates,
+    dur: f.dur ? `${Math.floor(f.dur / 60)}:${String(f.dur % 60).padStart(2, "0")}` : undefined,
+  };
+});
+
+/* ---------- The member's own Studio (sample start) ---------- */
+
+export type Note = {
+  id: string; format: Format; title: string; body: string; workId: string; date: string;
+  stamp?: string; img?: string; dur?: string; shared?: boolean;
+};
+type SrcEntry = { id: string; type: string; title: string; text: string; transcript?: string; src: string; date: string; dur?: string };
+const ENTRY_FORMAT: Record<string, Format> = { Prose: "Write", Verse: "Poem", "Art Plate": "Sketch", Audio: "Voice Note" };
+export const SEED_NOTES: Note[] = (src.ENTRIES as SrcEntry[]).map((e) => ({
+  id: e.id, format: ENTRY_FORMAT[e.type], title: e.title, body: e.transcript || e.text,
+  workId: e.src, date: isoOf(e.date), dur: e.dur,
+}));
+
+export const LEDGER = src.LEDGER as { who: string; where: string; passage: string; folio: string; date: string }[];
+
+/* ---------- Tiers ---------- */
+
+export const CLASSMATE = { notes: 6, pillars: 3, formats: 2 };
+
+/** The title of an editorial topic or a Classes topic. */
+export const topicTitle = (id: string) => EDITORIALS.find((e) => e.id === id)?.title ?? CLASS_TOPICS.find((t) => t.id === id)?.title ?? "";
+export const topicDate = (id: string) => EDITORIALS.find((e) => e.id === id)?.start ?? CLASS_TOPICS.find((t) => t.id === id)?.date ?? "";
+/** Where a note's work or class lives, for links and labels. */
+export const sourceOf = (id: string) => {
+  const w = WORKS[id];
+  if (w) return { title: w.title, href: `/work/${id}`, pillar: w.pillar, topicId: w.topicId };
+  const c = CLASSES.find((x) => x.id === id);
+  return c ? { title: c.title, href: `/class/${id}`, pillar: c.pillar, topicId: c.topicId } : undefined;
+};

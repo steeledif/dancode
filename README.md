@@ -1,15 +1,30 @@
 # Best in Class
 
-A working build of the "Best in Class" design: a monthly learning magazine with six screens.
+A free living library and thinking studio for modern Renaissance thinkers. Effort over attention.
 
-- **Home → This Month's Editorial**: the issue, the 3-minute Doorway video, four weekly chapters, the Classroom banner and the Community Margin.
-- **Home → The Living Library**: every lecture in a 4 topics × 6 pillars grid, with topic and pillar filters.
-- **Lecture**: player (3-min intro or full lecture), "Before anything else" reflection at the end, and the notebook beside it (write, poem, sketch photo, voice note).
-- **The Classroom**: the live seminar, its running order, and "Submit a Thoughtful Question".
-- **Open Folios**: members' shared work, filter by format, cite a piece.
-- **My Notebook**: everything you've kept and the works you've cited.
+The plan of record is **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
-Videos are striped stand-ins, as in the design. Nothing is saved yet: a page refresh starts fresh.
+## This build (Phase 1, first part)
+
+The main pages with **sample content** (from the second Claude Design version, marked as sample on the site):
+
+| Page | Address |
+|---|---|
+| This Issue's Editorial (home) | `/` |
+| The Living Library ("By pillar" / "By topic", pillar filter, date sort, search) | `/library` |
+| A work's page (player, mechanism, evidence, key passages, pairing, prompt, previous/next, My Studio beside it) | `/work/[id]` |
+| The Classroom: Live classes and Classes | `/classroom` |
+| A class's page | `/class/[id]` |
+| The Commons (shared notes, pillar tints, flagging) | `/commons` |
+| A member's page | `/members/[id]` |
+| My Studio (notes, sharing, Mind Map, citations, Citation Ledger) | `/studio` |
+| Become a patron, Editorial Standard | `/patron`, `/standard` |
+
+**Highlight to cite** works on any citable text: select a passage and choose Cite.
+Saving happens only in the viewer's own browser for now (accounts come in Phase 2).
+Not in this part yet: the proper phone design, the Curator's Bench, Letters, real video hosting.
+
+Testing tip: add `?speed=60` to a work's address to play its video 60 times faster.
 
 ## Run it
 
@@ -18,8 +33,4 @@ npm install
 npm run dev
 ```
 
-Testing settings from the design, in the address: `?speed=60` plays lectures 60× faster; `?publish=2` lowers the number of entries needed before Open Folios unlocks (default 5).
-
-## Code
-
-React + TypeScript + Vite. `src/data.ts` holds all the content, `src/store.ts` the state and actions, `src/components/` one file per screen, `src/styles.css` the colours and shared looks.
+Next.js 15, React 19, TypeScript, Tailwind CSS 4.
