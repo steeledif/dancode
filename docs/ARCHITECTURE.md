@@ -402,7 +402,11 @@ Rules:
 | Pipeline and scheduled jobs | **TypeScript**, run on a schedule | One language for the whole project. |
 | AI | Gemini free tier, behind a switch | £0. |
 
-The house style stays as the live prototype (paper `#F8F7F4`, ink `#18181B`, forest green `#1B4332`, a serif for reading, a clean sans-serif for controls), plus the pillar tints and glyphs, and sienna `#9A3412` for prompts and pairings.
+The house style stays as the live prototype (paper `#F8F7F4`, ink `#18181B`, forest green `#1B4332`, a serif for reading, a clean sans-serif for controls), plus the pillar colours, tints and glyphs, and sienna `#9A3412` for prompts and pairings.
+
+**Pillar colours:** The Body `#3F7330` (moss green, kept apart from the action green), Medicine `#24506A`, Psychology `#4B3A63`, Philosophy `#6E3157` (plum), History `#9A3412`, The Frontier `#7A5A14`. All are dark enough for white text and readable as text on the page.
+
+**Solid colour only in small hints:** chips, glyphs, numbers, thin lines and explored places on the Mind Map. Never large blocks or bands; pillar headers stay pastel.
 
 ## 21. Data (what the database stores)
 
@@ -478,5 +482,6 @@ Each phase ends with something the owner can open on the preview link and check.
 | 28 Nov 2026 | Letters: Classmates and above start them; requests first; minimum 50 words (first) and 20 (reply); block and report; no read ticks; off for under-18s. |
 | 28 Nov 2026 | Minimum age 13. The owner is the editor. AI: Gemini free tier for public material only; browser speech recognition for voice notes; £0 cap. |
 | 28 Nov 2026 | Launch before the first editorial, with Classes filled; web address stays on Vercel for now. |
+| 28 Nov 2026 | The Body's colour changed to moss green and Philosophy's to plum. Solid colour only in small hints (chips, glyphs, thin lines), never big blocks. A selected pillar chip wears its pillar's colour. |
 | 28 Nov 2026 | The map is called **Mind Map**; **Mind Gaps** (suggestions of where to go next) to be planned. |
 | 28 Nov 2026 | Option B Doorways narrated by a person or an AI voice, chosen per video. Email by Resend. Donations taken directly on our own page (Stripe suggested), not through Patreon. |

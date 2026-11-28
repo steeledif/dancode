@@ -41,7 +41,8 @@ export function BrowseControls({ b, set, search = false, extra }: {
         )}
         {PILLARS.map((p) => (
           <button key={p.id} type="button" aria-pressed={b.pillar === p.id} onClick={() => set({ ...b, pillar: p.id })}
-            className={`${chipClass(b.pillar === p.id)} inline-flex items-center gap-1.5`}>
+            className={`${chipClass(b.pillar === p.id)} inline-flex items-center gap-1.5`}
+            style={b.pillar === p.id ? { background: p.colour, borderColor: p.colour } : undefined}>
             <GlyphMark glyph={p.glyph} colour={b.pillar === p.id ? "#F8F7F4" : p.colour} size={9} />{p.short}
           </button>
         ))}

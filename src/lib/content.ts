@@ -16,13 +16,13 @@ const OLD: Record<PillarId, string> = { body: "biology", medicine: "medicine", p
 type SrcPillar = { id: string; c: string; tint: string; g: Glyph; line: string; intro: string; epi: string; epiBy: string; q: string[] };
 const srcPillar = (id: PillarId) => (src.PILLARS as SrcPillar[]).find((p) => p.id === OLD[id])!;
 
-const PILLAR_BASE: { id: PillarId; n: string; name: string; short: string; tags: string[]; line?: string; intro?: string }[] = [
-  { id: "body", n: "I", name: "The Body", short: "Body", tags: ["Bodily Mechanisms", "Bodily Mechanics"],
+const PILLAR_BASE: { id: PillarId; n: string; name: string; short: string; tags: string[]; line?: string; intro?: string; colour?: string; tint?: string }[] = [
+  { id: "body", n: "I", name: "The Body", short: "Body", tags: ["Bodily Mechanisms", "Bodily Mechanics"], colour: "#3F7330", tint: "#EAF0E4",
     line: "How the body works, and how we keep it.",
     intro: "Two strands. Bodily Mechanisms: how cells repair, how bodies adapt, and why evolution makes sense of both. Bodily Mechanics: movement, strength and the daily maintenance of a body across a lifetime." },
   { id: "medicine", n: "II", name: "Medicine & Clinical Upkeep", short: "Medicine", tags: [] },
   { id: "psychology", n: "III", name: "Psychology & Behavioural Science", short: "Psychology", tags: [] },
-  { id: "philosophy", n: "IV", name: "Philosophy & Applied Ethics", short: "Philosophy", tags: [] },
+  { id: "philosophy", n: "IV", name: "Philosophy & Applied Ethics", short: "Philosophy", tags: [], colour: "#6E3157", tint: "#F2E8EE" },
   { id: "history", n: "V", name: "History & Civilisation", short: "History", tags: ["The Record", "The Path to Civilisation"],
     line: "Where we have been, and the path towards civilisation." },
   { id: "frontier", n: "VI", name: "The Frontier", short: "Frontier", tags: [] },
@@ -32,7 +32,7 @@ export const PILLARS: Pillar[] = PILLAR_BASE.map((b) => {
   const s = srcPillar(b.id);
   return {
     id: b.id, n: b.n, name: b.name, short: b.short, tags: b.tags,
-    colour: s.c, tint: s.tint, glyph: s.g,
+    colour: b.colour ?? s.c, tint: b.tint ?? s.tint, glyph: s.g,
     line: b.line ?? s.line, intro: b.intro ?? s.intro, epi: s.epi, epiBy: s.epiBy, questions: s.q,
   };
 });
