@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Motif } from "@/components/Motifs";
-import { Kicker, btn } from "@/components/ui";
+import { Kicker, SectionBar, btn } from "@/components/ui";
 import { CLASSMATE, PILLARS } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Join" };
@@ -47,6 +47,7 @@ export default function JoinPage() {
       </div>
 
       <section aria-labelledby="journey">
+        <SectionBar colour={PILLARS[3].colour} />
         <h2 id="journey" className="kicker mb-6 border-b border-ink pb-2.5">The growth journey</h2>
         <ol className="grid gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-4">
           {TIERS.map((t) => (

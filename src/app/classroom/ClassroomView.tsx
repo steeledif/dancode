@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { BrowseControls, PillarHeader, START_BROWSE } from "@/components/Browse";
-import { EvidenceMark, Kicker, PageTitle, PillarGlyph, btn } from "@/components/ui";
+import { EvidenceMark, Kicker, PageTitle, PillarGlyph, SectionBar, btn } from "@/components/ui";
+import { Card } from "@/components/Card";
 import { HeroMotifs } from "@/components/Motifs";
-import { CLASSES, CLASS_TOPICS, LIVE_NOW, SCHEDULE, dayMonth, fullDate, pillarOf, type ClassItem } from "@/lib/content";
+import { PILLARS, CLASSES, CLASS_TOPICS, LIVE_NOW, SCHEDULE, dayMonth, fullDate, pillarOf, type ClassItem } from "@/lib/content";
 
 type Tab = "live" | "classes";
+const PILLAR_CYCLE = PILLARS.map((p) => p.id);
 
 export default function ClassroomView({ start }: { start: Tab }) {
   const [tab, setTab] = useState<Tab>(start);
@@ -67,6 +69,7 @@ function Live() {
             ))}
           </div>
           <div>
+            <SectionBar colour={pillarOf("history").colour} />
             <Kicker className="border-b border-ink pb-2.5">Tonight’s arc · 90 minutes</Kicker>
             {LIVE_NOW.arc.map(([time, title, note, state]) => (
               <div key={time} className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-baseline gap-4 border-b border-line py-4">
@@ -77,16 +80,13 @@ function Live() {
             ))}
           </div>
           <section>
-            <Kicker className="mb-3 border-b border-ink pb-2.5">Coming up live</Kicker>
-            {SCHEDULE.map((s) => (
-              <div key={s.title} className="grid gap-x-6 gap-y-1 border-b border-line py-4 sm:grid-cols-[150px_minmax(0,1fr)]">
-                <span className="text-[13px] tabular-nums text-ink2">{s.when}</span>
-                <div>
-                  <div className="flex items-center gap-2 font-serif text-lg"><PillarGlyph id={s.pillar} />{s.title}</div>
-                  <div className="text-[13px] text-muted">{s.host} · {s.series}</div>
-                </div>
-              </div>
-            ))}
+            <SectionBar colour={pillarOf("frontier").colour} />
+            <Kicker className="mb-5 border-b border-ink pb-2.5">Coming up live</Kicker>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {SCHEDULE.map((s) => (
+                <Card key={s.title} pillar={s.pillar} kicker={s.when} title={s.title} meta={`${s.host} · ${s.series}`} />
+              ))}
+            </div>
             <p className="mt-3 text-[13px] text-muted">When nothing is live, this page shows what’s coming up.</p>
           </section>
         </div>
@@ -137,8 +137,9 @@ function Classes() {
       </PageTitle>
       <BrowseControls b={b} set={setB} search />
       {b.view === "topic" ? (
-        topics.map((t) => (
+        topics.map((t, i) => (
           <section key={t.id} className="border-b border-ink py-9 first:pt-2">
+            <SectionBar colour={pillarOf(inTopic(t.id)[0]?.pillar ?? PILLAR_CYCLE[i % 6]).colour} />
             <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
               <h2 className="font-serif text-[clamp(26px,3.5vw,38px)] font-normal leading-tight">{t.title}</h2>
               <span className="text-[11px] uppercase tracking-[0.12em] text-muted">{t.owner} · {dayMonth(t.date)}</span>

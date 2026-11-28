@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { EDITORIALS, endOf, dayMonth, fullDate, worksOfEditorial, WORKS, pillarOf, type Work } from "@/lib/content";
+import { PILLARS, EDITORIALS, endOf, dayMonth, fullDate, worksOfEditorial, WORKS, pillarOf, type Work } from "@/lib/content";
 import { BrowseControls, PillarHeader, START_BROWSE } from "@/components/Browse";
-import { EvidenceMark, PageTitle, PillarGlyph } from "@/components/ui";
+import { EvidenceMark, PageTitle, PillarGlyph, SectionBar } from "@/components/ui";
 import { HeroMotifs } from "@/components/Motifs";
 
 export default function LibraryView() {
@@ -32,6 +32,7 @@ export default function LibraryView() {
           {topics.length === 0 && <p className="font-serif italic text-muted">No topics match. Try another pillar or clear the search.</p>}
           {topics.map((e) => (
             <section key={e.id} className="border-b border-ink py-9 first:pt-2">
+              <SectionBar colour={PILLARS[(e.issue + 2) % 6].colour} />
               <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
                 <h2 className="font-serif text-[clamp(28px,4vw,42px)] font-normal leading-tight">{e.title}</h2>
                 <span className="text-[11px] uppercase tracking-[0.12em] text-muted">

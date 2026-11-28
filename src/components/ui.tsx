@@ -69,3 +69,8 @@ export const PageTitle = ({ kicker, title, children, motifs }: { kicker: ReactNo
     {motifs}
   </div>
 );
+
+/** A short coloured bar above a section heading (a small hint of colour). */
+export function SectionBar({ colour, className = "" }: { colour: string; className?: string }) {
+  return <span aria-hidden="true" className={`mb-3 block h-1.5 w-12 ${className}`} style={{ background: colour }} />;
+}

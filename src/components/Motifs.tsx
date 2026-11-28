@@ -208,13 +208,13 @@ const DRAW: Record<MotifName, (p: P) => ReactNode> = {
   cell: Cell, helix: Helix, neuron: Neuron, circuit: Circuit, heartbeat: Heartbeat, orbits: Orbits, path: Path,
 };
 
-export function Motif({ name, accent = "body", className = "", style }: {
-  name: MotifName; accent?: PillarId; className?: string; style?: React.CSSProperties;
+export function Motif({ name, accent = "body", className = "", style, strength = 1 }: {
+  name: MotifName; accent?: PillarId; className?: string; style?: React.CSSProperties; strength?: number;
 }) {
   const Draw = DRAW[name];
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" className={`pointer-events-none select-none ${className}`} style={style}
-      fill="none" stroke={INK} strokeOpacity={INK_OPACITY} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round">
+      fill="none" stroke={INK} strokeOpacity={INK_OPACITY * strength} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round">
       <Draw a={pillarOf(accent).colour} />
     </svg>
   );

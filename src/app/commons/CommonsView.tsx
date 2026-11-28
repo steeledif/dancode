@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BrowseControls, START_BROWSE } from "@/components/Browse";
-import { PageTitle, PillarGlyph, chipClass } from "@/components/ui";
+import { PageTitle, PillarGlyph, SectionBar, chipClass } from "@/components/ui";
 import { FORMATS, MEMBERS, SHARED, dayMonth, fullDate, pillarOf, sourceOf, topicDate, topicTitle, type Format, type SharedNote } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
 import { HeroMotifs } from "@/components/Motifs";
@@ -56,7 +56,12 @@ export default function CommonsView({ start }: { start?: string }) {
           <div className="flex min-w-0 flex-col">
             {groups.map((g) => (
               <div key={g.key}>
-                {g.title && <div className="kicker border-b border-ink pb-2 pt-6 first:pt-0">{g.title}</div>}
+                {g.title && (
+                  <div className="pt-6 first:pt-0">
+                    <SectionBar colour={pillarOf(g.items[0].pillar).colour} />
+                    <div className="kicker border-b border-ink pb-2">{g.title}</div>
+                  </div>
+                )}
                 {g.items.map((n) => {
                   const on = n.id === cur?.id;
                   const p = pillarOf(n.pillar);

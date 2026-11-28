@@ -1,7 +1,8 @@
 import Link from "next/link";
 import HomeTabs from "@/components/HomeTabs";
 import { HeroMotifs } from "@/components/Motifs";
-import { Kicker, PillarGlyph, PillarLabel, btn } from "@/components/ui";
+import { Kicker, PillarLabel, SectionBar, btn } from "@/components/ui";
+import { Card } from "@/components/Card";
 import {
   LIVE_NOW, MEMBERS, NEXT_EDITORIAL, RUNNING, SHARED, WORKS, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf,
 } from "@/lib/content";
@@ -55,7 +56,7 @@ export default function EditorialPage() {
 
             <section>
               <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 border-b border-ink pb-3">
-                <h3 className="font-serif text-[26px] font-normal">{e.chapters.length} chapters</h3>
+                <div><SectionBar colour={pillarOf("body").colour} /><h3 className="font-serif text-[26px] font-normal">{e.chapters.length} chapters</h3></div>
                 <span className="text-[13px] text-muted">{pillars} pillars, one question</span>
               </div>
               {e.chapters.map((c) => {
@@ -70,14 +71,12 @@ export default function EditorialPage() {
                     <div>
                       <h4 className="mb-2 font-serif text-2xl font-normal leading-tight">{c.title}</h4>
                       <p className="pretty mb-4 max-w-[620px] text-ink2">{c.desc}</p>
-                      <div className="flex flex-wrap gap-2.5">
+                      <div className="grid gap-4 sm:grid-cols-2">
                         {c.works.map((id) => {
                           const w = WORKS[id];
                           return (
-                            <Link key={id} href={`/work/${id}?via=topic`} className="flex flex-col gap-0.5 rounded-[2px] border border-line bg-card px-3.5 py-2.5 hover:border-green">
-                              <span className="flex items-center gap-2 font-serif text-base"><PillarGlyph id={w.pillar} />{w.title}</span>
-                              <span className="text-xs text-muted">{pillarOf(w.pillar).short} · {w.by} · {w.video ? `${w.video.mins} min` : w.length}</span>
-                            </Link>
+                            <Card key={id} href={`/work/${id}?via=topic`} pillar={w.pillar} kicker={pillarOf(w.pillar).short}
+                              title={w.title} meta={`${w.by} · ${w.video ? `${w.video.mins} min` : w.length}`} />
                           );
                         })}
                       </div>
@@ -99,6 +98,7 @@ export default function EditorialPage() {
             </Link>
 
             <section className="border border-line bg-sheet p-6 sm:p-8">
+              <SectionBar colour={pillarOf("frontier").colour} />
               <Kicker className="mb-2">Coming next · Issue {NEXT_EDITORIAL.issue}</Kicker>
               <div className="font-serif text-[28px] leading-tight">{NEXT_EDITORIAL.title}</div>
               <p className="mt-1 font-serif text-lg italic text-ink2">{NEXT_EDITORIAL.line}</p>
@@ -107,6 +107,7 @@ export default function EditorialPage() {
           </div>
 
           <aside className="min-w-0 border-t border-line pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <SectionBar colour={pillarOf("medicine").colour} />
             <Kicker className="mb-2">The Community Margin</Kicker>
             <p className="mb-7 font-serif text-[17px] italic leading-snug text-ink2">Shared notes members made in response to this issue, chosen by the editor. Highlight any passage to cite it.</p>
             <div className="flex flex-col gap-8">

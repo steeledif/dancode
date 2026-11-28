@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Kicker, PillarGlyph, btn } from "@/components/ui";
+import { Kicker, SectionBar, btn } from "@/components/ui";
+import { Card } from "@/components/Card";
 import { CLASSES, MEMBERS, SERIES, SHARED, dayMonth, pillarOf } from "@/lib/content";
 
 type Props = { params: Promise<{ id: string }> };
@@ -42,6 +43,7 @@ export default async function MemberPage({ params }: Props) {
 
       {series.length > 0 && (
         <section className="mb-12">
+          <SectionBar colour={pillarOf(series[0].pillars[0]).colour} />
           <Kicker className="mb-1 border-b border-ink pb-2.5">Classroom series</Kicker>
           {series.map((s) => (
             <div key={s.id} className="border-b border-line py-4">
@@ -57,19 +59,17 @@ export default async function MemberPage({ params }: Props) {
       )}
 
       <section>
-        <Kicker className="mb-1 border-b border-ink pb-2.5">Shared notes</Kicker>
+        <SectionBar colour={pillarOf(notes[0]?.pillar ?? "medicine").colour} />
+        <Kicker className="mb-5 border-b border-ink pb-2.5">Shared notes</Kicker>
         {notes.length === 0 && <p className="py-4 font-serif italic text-muted">Nothing shared yet.</p>}
-        {notes.map((n) => {
-          const p = pillarOf(n.pillar);
-          return (
-            <Link key={n.id} href={`/commons?note=${n.id}`} className="block border-b border-line py-5 hover:bg-hover sm:px-2">
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: p.colour }}><PillarGlyph id={n.pillar} />{n.format} · {p.short}</span>
-              <span className="mt-1 block font-serif text-[22px] leading-tight">{n.title}</span>
-              <span className="mt-1 block text-sm text-ink2">{n.stand}</span>
-              <span className="mt-1 block text-xs text-muted">{dayMonth(n.date)}</span>
-            </Link>
-          );
-        })}
+        <div className="grid gap-4 sm:grid-cols-2">
+          {notes.map((n) => (
+            <Card key={n.id} href={`/commons?note=${n.id}`} pillar={n.pillar} kicker={`${n.format} · ${pillarOf(n.pillar).short}`}
+              title={n.title} meta={dayMonth(n.date)}>
+              <span className="text-sm text-ink2">{n.stand}</span>
+            </Card>
+          ))}
+        </div>
       </section>
     </main>
   );
