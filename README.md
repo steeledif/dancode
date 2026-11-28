@@ -18,6 +18,7 @@ The main pages with **sample content** (from the second Claude Design version, m
 | The Commons (shared notes, pillar tints, flagging) | `/commons` |
 | A member's page | `/members/[id]` |
 | My Studio (notes, sharing, Mind Map, citations, Citation Ledger) | `/studio` |
+| Join: the four-tier growth journey (sign-up form switched off until accounts exist) | `/join` |
 | Become a patron, Editorial Standard | `/patron`, `/standard` |
 
 **Highlight to cite** works on any citable text: select a passage and choose Cite.

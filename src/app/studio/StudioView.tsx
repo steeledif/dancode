@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import MindMap from "@/components/MindMap";
+import { HeroMotifs } from "@/components/Motifs";
 import { Kicker, PillarGlyph, btn } from "@/components/ui";
 import { LEDGER, dayMonth, pillarOf, sourceOf } from "@/lib/content";
 import { pillarOfNote, useStudio } from "@/lib/studio";
@@ -15,7 +16,8 @@ export default function StudioView() {
 
   return (
     <main className="mx-auto max-w-[1100px] px-4 pb-24 pt-12 sm:px-8">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
+      <div className="relative isolate mb-8 flex flex-wrap items-end justify-between gap-6">
+        <HeroMotifs a="quill" b="sundial" accentA="history" accentB="frontier" />
         <div className="max-w-[620px]">
           <Kicker className="mb-3.5">Private · only you can see this room</Kicker>
           <h1 className="mb-3.5 font-serif text-[clamp(36px,5vw,56px)] font-normal leading-[1.05] tracking-[-0.015em]">Your Commonplace Studio</h1>

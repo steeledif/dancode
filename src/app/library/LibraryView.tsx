@@ -4,6 +4,7 @@ import { useState } from "react";
 import { EDITORIALS, endOf, dayMonth, fullDate, worksOfEditorial, WORKS, pillarOf, type Work } from "@/lib/content";
 import { BrowseControls, PillarHeader, START_BROWSE } from "@/components/Browse";
 import { EvidenceMark, PageTitle, PillarGlyph } from "@/components/ui";
+import { HeroMotifs } from "@/components/Motifs";
 
 export default function LibraryView() {
   const [b, setB] = useState(START_BROWSE);
@@ -21,7 +22,7 @@ export default function LibraryView() {
 
   return (
     <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-12 sm:px-8">
-      <PageTitle kicker="Every editorial, past and present" title="The Living Library">
+      <PageTitle kicker="Every editorial, past and present" title="The Living Library" motifs={<HeroMotifs a="column" b="helix" accentA="philosophy" accentB="body" />}>
         Each editorial becomes a Synthesis Path once its run ends. Read across a topic to see one question from several angles, or down a pillar to follow a single field.
       </PageTitle>
       <BrowseControls b={b} set={setB} search />

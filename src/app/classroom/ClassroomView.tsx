@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BrowseControls, PillarHeader, START_BROWSE } from "@/components/Browse";
 import { EvidenceMark, Kicker, PageTitle, PillarGlyph, btn } from "@/components/ui";
+import { HeroMotifs } from "@/components/Motifs";
 import { CLASSES, CLASS_TOPICS, LIVE_NOW, SCHEDULE, dayMonth, fullDate, pillarOf, type ClassItem } from "@/lib/content";
 
 type Tab = "live" | "classes";
@@ -37,12 +38,15 @@ function Live() {
   };
   return (
     <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-12 sm:px-8">
-      <div className="mb-10 max-w-[760px]">
+      <div className="relative isolate mb-10">
+        <HeroMotifs a="amphitheatre" b="laurel" accentA="history" accentB="body" />
+        <div className="max-w-[760px]">
         <div className="mb-3.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-green">
           <span className="pulse h-[7px] w-[7px] rounded-full bg-[#2d6a4f]" />Live now · Featured · This issue’s live class
         </div>
         <h1 className="mb-3.5 font-serif text-[clamp(36px,5vw,56px)] font-normal leading-[1.05] tracking-[-0.015em]">{LIVE_NOW.title}</h1>
         <p className="pretty font-serif text-[19px] text-ink2">{LIVE_NOW.blurb}</p>
+        </div>
       </div>
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-7">
@@ -128,7 +132,7 @@ function Classes() {
 
   return (
     <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-12 sm:px-8">
-      <PageTitle kicker="The Classroom archive" title="Classes">
+      <PageTitle kicker="The Classroom archive" title="Classes" motifs={<HeroMotifs a="amphitheatre" b="circuit" accentA="history" accentB="frontier" />}>
         Series made by Fellows, recordings of past live classes, and lectures from elsewhere that the editor has chosen, always credited to their creators.
       </PageTitle>
       <BrowseControls b={b} set={setB} search />

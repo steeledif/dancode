@@ -5,6 +5,7 @@ import { BrowseControls, START_BROWSE } from "@/components/Browse";
 import { PageTitle, PillarGlyph, chipClass } from "@/components/ui";
 import { FORMATS, MEMBERS, SHARED, dayMonth, fullDate, pillarOf, sourceOf, topicDate, topicTitle, type Format, type SharedNote } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
+import { HeroMotifs } from "@/components/Motifs";
 
 const PLURAL: Record<Format, string> = { Write: "Writing", Poem: "Poems", Sketch: "Sketches", "Voice Note": "Voice notes" };
 
@@ -38,7 +39,7 @@ export default function CommonsView({ start }: { start?: string }) {
 
   return (
     <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-12 sm:px-8">
-      <PageTitle kicker="Shared notes from members" title="The Commons">
+      <PageTitle kicker="Shared notes from members" title="The Commons" motifs={<HeroMotifs a="laurel" b="neuron" accentA="philosophy" accentB="psychology" />}>
         Notes members have chosen to share: writing, poems, sketches and spoken reflections. Ordered by date, never by popularity. There are no likes or comments here. If something moves you, highlight it and cite it.
       </PageTitle>
       <BrowseControls b={b} set={setB} search

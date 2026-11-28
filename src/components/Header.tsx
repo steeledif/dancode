@@ -26,10 +26,16 @@ export default function Header() {
             );
           })}
         </nav>
+        <div className="col-start-2 row-start-1 flex items-center gap-2 justify-self-end md:col-start-3">
+        <Link href="/join" aria-current={path.startsWith("/join") ? "page" : undefined}
+          className={`whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium ${path.startsWith("/join") ? "text-green underline underline-offset-4" : "text-ink hover:text-green"}`}>
+          Join
+        </Link>
         <Link href="/studio" aria-current={studio ? "page" : undefined}
-          className={`col-start-2 row-start-1 justify-self-end whitespace-nowrap md:col-start-3 rounded-full border px-4 py-2 text-sm font-medium ${studio ? "border-green bg-green text-paper" : "border-chip text-ink hover:border-ink"}`}>
+          className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium ${studio ? "border-green bg-green text-paper" : "border-chip text-ink hover:border-ink"}`}>
           My Studio
         </Link>
+        </div>
       </div>
     </header>
   );

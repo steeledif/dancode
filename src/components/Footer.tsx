@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { GreekKey } from "./Motifs";
 
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-line">
+    <footer className="mt-auto">
+      <GreekKey />
       <div className="mx-auto grid max-w-[1240px] gap-8 px-4 py-10 sm:px-8 md:grid-cols-3">
         <div>
           <div className="text-[13px] font-semibold tracking-[0.2em]">BEST IN CLASS</div>

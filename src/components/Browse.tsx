@@ -2,6 +2,7 @@
 // One browsing pattern for the Living Library, The Commons and Classes (docs/ARCHITECTURE.md §9.2).
 import { PILLARS, type PillarId } from "@/lib/content";
 import { GlyphMark, chipClass } from "./ui";
+import { Motif, PILLAR_MOTIF } from "./Motifs";
 
 export type View = "pillar" | "topic";
 export type Browse = { view: View; pillar: PillarId | "all"; newest: boolean; q: string };
@@ -56,7 +57,8 @@ export function BrowseControls({ b, set, search = false, extra }: {
 export function PillarHeader({ id }: { id: PillarId }) {
   const p = PILLARS.find((x) => x.id === id)!;
   return (
-    <div className="mb-8 border-t-4 px-5 py-6 sm:px-8" style={{ borderColor: p.colour, background: p.tint }}>
+    <div className="relative isolate mb-8 border-t-4 px-5 py-6 sm:px-8 lg:pr-56" style={{ borderColor: p.colour, background: p.tint }}>
+      <Motif name={PILLAR_MOTIF[p.id]} accent={p.id} className="absolute bottom-3 right-6 -z-10 hidden h-44 w-44 lg:block" />
       <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: p.colour }}>
         <GlyphMark glyph={p.glyph} colour={p.colour} size={11} /> Pillar {p.n} of VI
       </div>

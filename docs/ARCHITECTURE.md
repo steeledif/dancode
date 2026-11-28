@@ -483,5 +483,6 @@ Each phase ends with something the owner can open on the preview link and check.
 | 28 Nov 2026 | Minimum age 13. The owner is the editor. AI: Gemini free tier for public material only; browser speech recognition for voice notes; £0 cap. |
 | 28 Nov 2026 | Launch before the first editorial, with Classes filled; web address stays on Vercel for now. |
 | 28 Nov 2026 | The Body's colour changed to moss green and Philosophy's to plum. Solid colour only in small hints (chips, glyphs, thin lines), never big blocks. A selected pillar chip wears its pillar's colour. |
+| 28 Nov 2026 | **Join page** (`/join`) shows the four-tier growth journey, with a Join link in the header. **Faint line motifs**: Stoic and classical (column, laurel, arch, sundial, amphitheatre, quill, Greek key in the footer) and digital-biological (cell, helix, neuron, circuit, heartbeat, orbits), one small accent in a pillar colour each, kept in page headers and margins, never behind reading text, hidden on phones. |
 | 28 Nov 2026 | The map is called **Mind Map**; **Mind Gaps** (suggestions of where to go next) to be planned. |
 | 28 Nov 2026 | Option B Doorways narrated by a person or an AI voice, chosen per video. Email by Resend. Donations taken directly on our own page (Stripe suggested), not through Patreon. |

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HomeTabs from "@/components/HomeTabs";
+import { HeroMotifs } from "@/components/Motifs";
 import { Kicker, PillarGlyph, PillarLabel, btn } from "@/components/ui";
 import {
   LIVE_NOW, MEMBERS, NEXT_EDITORIAL, RUNNING, SHARED, WORKS, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf,
@@ -17,7 +18,9 @@ export default function EditorialPage() {
     <>
       <HomeTabs active="editorial" />
       <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-12 sm:px-8">
-        <div className="mb-12 max-w-[780px]">
+        <div className="relative isolate mb-12">
+        <HeroMotifs a="arch" b="cell" accentA="history" accentB="body" />
+        <div className="max-w-[780px]">
           <Kicker className="mb-2">Issue {e.issue} · This Issue’s Editorial</Kicker>
           <p className="mb-5 text-[13px] text-ink2">
             Running {dayMonth(e.start, true)} – {fullDate(endOf(e))} · {e.weeks} weeks · now in week {currentWeek(e)}, chapter {ch.n} of {e.chapters.length}
@@ -25,6 +28,7 @@ export default function EditorialPage() {
           <h1 className="mb-3 font-serif text-[clamp(40px,6vw,68px)] font-normal leading-[1.02] tracking-[-0.02em]">{e.title}</h1>
           <p className="mb-4 font-serif text-[clamp(22px,3vw,28px)] italic text-green">{e.question}</p>
           <p className="pretty font-serif text-[20px] leading-[1.5] text-ink2">{e.intro}</p>
+        </div>
         </div>
 
         <div className="grid gap-14 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">

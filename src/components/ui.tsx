@@ -59,10 +59,13 @@ export function chipClass(on: boolean) {
   return `min-h-9 rounded-full border px-3.5 text-[13px] ${on ? "border-green bg-green text-paper" : "border-chip bg-transparent text-ink hover:border-ink"}`;
 }
 
-export const PageTitle = ({ kicker, title, children }: { kicker: ReactNode; title: string; children?: ReactNode }) => (
-  <div className="mb-9 max-w-[720px]">
-    <Kicker className="mb-3.5">{kicker}</Kicker>
-    <h1 className="mb-3.5 font-serif text-[clamp(36px,5vw,56px)] font-normal leading-[1.05] tracking-[-0.015em]">{title}</h1>
-    {children && <p className="pretty font-serif text-[19px] text-ink2">{children}</p>}
+export const PageTitle = ({ kicker, title, children, motifs }: { kicker: ReactNode; title: string; children?: ReactNode; motifs?: ReactNode }) => (
+  <div className="relative isolate mb-9">
+    <div className="max-w-[720px]">
+      <Kicker className="mb-3.5">{kicker}</Kicker>
+      <h1 className="mb-3.5 font-serif text-[clamp(36px,5vw,56px)] font-normal leading-[1.05] tracking-[-0.015em]">{title}</h1>
+      {children && <p className="pretty font-serif text-[19px] text-ink2">{children}</p>}
+    </div>
+    {motifs}
   </div>
 );
