@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Toaster from "@/components/Toaster";
 import CiteLayer from "@/components/CiteLayer";
+import StudioDrawer, { StudioButton } from "@/components/StudioDrawer";
 import { StudioProvider } from "@/lib/studio";
 import { BenchProvider } from "@/lib/bench";
 
@@ -31,6 +32,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Footer />
           </div>
           <CiteLayer />
+          <StudioButton />
+          <StudioDrawer />
           <Toaster />
         </StudioProvider>
         </BenchProvider>

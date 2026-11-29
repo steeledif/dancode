@@ -406,7 +406,7 @@ function Fellows() {
 
 function Moderation() {
   const b = useBench();
-  const { flagged } = useStudio();
+  const { flagged, reports } = useStudio();
   const waiting = flagged.filter((id) => !b.hidden.includes(id) && !b.kept.includes(id));
   const row = (id: string, actions: React.ReactNode) => {
     const n = SHARED.find((x) => x.id === id);
@@ -414,7 +414,7 @@ function Moderation() {
     const m = MEMBERS.find((x) => x.id === n.by);
     return (
       <div key={id} className="flex flex-wrap items-start justify-between gap-4 border-b border-line py-4">
-        <span className="max-w-2xl"><span className="block font-serif text-lg">{n.title}</span><span className="text-[13px] text-muted">{n.format} by {m?.name}</span>
+        <span className="max-w-2xl"><span className="block font-serif text-lg">{n.title}</span><span className="text-[13px] text-muted">{n.format} by {m?.name}{reports[id] ? ` · reported: ${reports[id].reason}` : ""}</span>
           <span className="mt-1 block font-serif text-[15px] text-ink2">{n.body.slice(0, 220)}{n.body.length > 220 ? "…" : ""}</span></span>
         <span className="flex gap-3">{actions}</span>
       </div>

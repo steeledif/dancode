@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { pillarOf, type PillarId } from "@/lib/content";
+import { useStudio } from "@/lib/studio";
 
 // Each menu item has its own pillar colour, shown as a thin brush stroke under the word
 // on hover, and kept under the page you're on (owner, 28 Nov 2026).
@@ -37,6 +38,7 @@ function MenuLink({ href, label, colour, on, className = "" }: { href: string; l
 export default function Header() {
   const path = usePathname() || "/";
   const studio = path.startsWith("/studio");
+  const { openStudio } = useStudio();
   const join = path.startsWith("/join");
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
@@ -47,10 +49,10 @@ export default function Header() {
         </nav>
         <div className="col-start-2 row-start-1 flex items-center gap-4 justify-self-end md:col-start-3">
           <MenuLink href="/join" label="Join" colour="philosophy" on={join} className="py-2" />
-          <Link href="/studio" aria-current={studio ? "page" : undefined}
+          <button type="button" onClick={openStudio} aria-haspopup="dialog"
             className="group relative whitespace-nowrap rounded-full border border-chip px-4 py-2 text-sm font-medium text-ink hover:border-ink">
             <span className="relative">My Studio<Brush colour={pillarOf("psychology").colour} on={studio} /></span>
-          </Link>
+          </button>
         </div>
       </div>
     </header>

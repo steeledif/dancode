@@ -5,7 +5,7 @@ import { pillarOf } from "@/lib/content";
 import type { Item } from "@/lib/items";
 import { useBench } from "@/lib/bench";
 import Player, { clock, type Mode } from "./Player";
-import StudioPanel from "./StudioPanel";
+import DockedStudio from "./DockedStudio";
 import { EvidenceMark, PillarGlyph, PillarLabel, btn } from "./ui";
 
 function PrevNext({ nav, bottom = false }: { nav: Item["nav"]; bottom?: boolean }) {
@@ -47,6 +47,11 @@ export default function ItemView({ item }: { item: Item }) {
   }, [playing, mode, item.video]);
 
   const jump = (at: number) => { setMode("full"); setT(at); setPlaying(false); };
+  // "Go to 12:30 in the lecture" from a note: ?t= in seconds opens the full video at that moment.
+  useEffect(() => {
+    const at = Number(new URLSearchParams(window.location.search).get("t"));
+    if (item.video && at > 0) { setMode("full"); setT(Math.min(at, item.video.mins * 60)); }
+  }, [item.video]);
 
   return (
     <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-7 sm:px-8">
@@ -153,7 +158,7 @@ export default function ItemView({ item }: { item: Item }) {
           <PrevNext nav={item.nav} bottom />
         </article>
 
-        <StudioPanel itemId={item.id} pillar={item.pillar} pillarName={p.name} t={t} mark={mark} focus={focus} />
+        <DockedStudio itemId={item.id} title={item.title} pillar={item.pillar} t={t} mark={mark} focus={focus} />
       </div>
     </main>
   );

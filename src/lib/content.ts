@@ -363,5 +363,7 @@ export const sourceOf = (id: string) => {
   const w = WORKS[id];
   if (w) return { title: w.title, href: `/work/${id}`, pillar: w.pillar, topicId: w.topicId };
   const c = CLASSES.find((x) => x.id === id);
-  return c ? { title: c.title, href: `/class/${id}`, pillar: c.pillar, topicId: c.topicId } : undefined;
+  if (c) return { title: c.title, href: `/class/${id}`, pillar: c.pillar, topicId: c.topicId };
+  const n = SHARED.find((x) => x.id === id);
+  return n ? { title: n.title, href: `/commons?note=${id}`, pillar: n.pillar, topicId: n.topicId } : undefined;
 };

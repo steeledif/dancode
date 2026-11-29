@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import MindMap from "@/components/MindMap";
+import NotesBrowser from "@/components/NotesBrowser";
 import FellowClassroom from "@/components/FellowClassroom";
 import { HeroMotifs } from "@/components/Motifs";
 import { Kicker, PillarGlyph, btn } from "@/components/ui";
@@ -11,7 +12,7 @@ import { pillarOfNote, useStudio } from "@/lib/studio";
 type Tab = "notes" | "map" | "cited" | "ledger" | "classroom";
 
 export default function StudioView() {
-  const { notes, citations, classmate, checks, toggleShare, removeNote, say } = useStudio();
+  const { notes, citations, classmate, checks, setOpen } = useStudio();
   const [tab, setTab] = useState<Tab>("notes");
   const tabs: [Tab, string, number?][] = [["notes", "Notes", notes.length], ["map", "Mind Map"], ["cited", "Passages you’ve cited", citations.length], ["ledger", "Citation Ledger"], ["classroom", "Classroom"]];
 
@@ -52,38 +53,12 @@ export default function StudioView() {
       </div>
 
       {tab === "notes" && (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5">
-          {notes.length === 0 && <p className="font-serif italic text-muted">No notes yet. Open any work and write beside it.</p>}
-          {notes.map((n) => {
-            const pid = pillarOfNote(n);
-            const p = pid && pillarOf(pid);
-            const src = sourceOf(n.workId);
-            return (
-              <div key={n.id} className="flex flex-col gap-3 border border-line bg-card p-6">
-                <div className="flex justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.12em]">
-                  <span className="flex items-center gap-1.5" style={{ color: p?.colour }}>{pid && <PillarGlyph id={pid} size={9} />}{n.format}{p ? ` · ${p.short}` : ""}</span>
-                  <span className={n.shared ? "text-green" : "font-medium text-muted"}>{n.shared ? "Shared" : "Private"}</span>
-                </div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {n.img && <img src={n.img} alt={n.body} className="max-h-52 w-full border border-line bg-sheet object-contain p-2" />}
-                {n.format === "Voice Note" && <div className="text-xs text-muted">Voice note{n.dur ? ` · ${n.dur}` : ""} · transcript</div>}
-                <div className={`whitespace-pre-line font-serif text-[17px] leading-relaxed ${n.format === "Poem" ? "text-center" : ""} ${n.format === "Sketch" ? "italic" : ""}`}>{n.body}</div>
-                <div className="mt-auto border-t border-line2 pt-2.5 text-xs text-muted">
-                  {src ? <Link href={src.href} className="hover:text-ink">“{src.title}”</Link> : null}{n.stamp ? ` · at ${n.stamp}` : ""} · {dayMonth(n.date)}
-                </div>
-                <div className="flex flex-wrap gap-3 text-xs">
-                  {classmate ? (
-                    <button type="button" className="text-green underline underline-offset-4 hover:text-ink"
-                      onClick={() => { toggleShare(n.id); say(n.shared ? "Back to private. It’s no longer in The Commons." : "Shared in The Commons."); }}>
-                      {n.shared ? "Make private again" : "Share in The Commons"}
-                    </button>
-                  ) : <span className="text-muted">Sharing opens at Classmate</span>}
-                  <button type="button" className="text-muted underline underline-offset-4 hover:text-ink"
-                    onClick={() => { if (window.confirm("Remove this note? This can’t be undone.")) removeNote(n.id); }}>Remove</button>
-                </div>
-              </div>
-            );
-          })}
+        <div>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[13px] text-muted">Click any note to open it in full: read, edit, share or delete it.</p>
+            <button type="button" className={btn.primary} onClick={() => setOpen(true)}>New note</button>
+          </div>
+          <NotesBrowser />
         </div>
       )}
 

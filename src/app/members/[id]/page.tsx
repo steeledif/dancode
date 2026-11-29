@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Kicker, SectionBar, btn } from "@/components/ui";
-import { Card } from "@/components/Card";
+import MemberRoom from "./MemberRoom";
 import { CLASSES, MEMBERS, SERIES, SHARED, dayMonth, pillarOf } from "@/lib/content";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ note?: string }> };
 
 export function generateStaticParams() {
   return MEMBERS.map((m) => ({ id: m.id }));
@@ -15,15 +15,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: MEMBERS.find((m) => m.id === id)?.name ?? "Not found" };
 }
 
-export default async function MemberPage({ params }: Props) {
+export default async function MemberPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const { note } = (await searchParams) ?? {};
   const m = MEMBERS.find((x) => x.id === id);
   if (!m) notFound();
-  const notes = SHARED.filter((n) => n.by === id).sort((a, b) => b.date.localeCompare(a.date));
   const series = SERIES.filter((s) => s.fellow === id);
   const first = m.name.split(" ")[0];
   return (
-    <main className="mx-auto max-w-[900px] px-4 pb-24 pt-12 sm:px-8">
+    <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-12 sm:px-8">
       <Link href="/commons" className="text-[13px] text-muted hover:text-ink">← The Commons</Link>
       <div className="mb-10 mt-6 flex flex-wrap items-end justify-between gap-6">
         <div>
@@ -58,19 +58,7 @@ export default async function MemberPage({ params }: Props) {
         </section>
       )}
 
-      <section>
-        <SectionBar colour={pillarOf(notes[0]?.pillar ?? "medicine").colour} />
-        <Kicker className="mb-5 border-b border-ink pb-2.5">Shared notes</Kicker>
-        {notes.length === 0 && <p className="py-4 font-serif italic text-muted">Nothing shared yet.</p>}
-        <div className="grid gap-4 sm:grid-cols-2">
-          {notes.map((n) => (
-            <Card key={n.id} href={`/commons?note=${n.id}`} pillar={n.pillar} kicker={`${n.format} · ${pillarOf(n.pillar).short}`}
-              title={n.title} meta={dayMonth(n.date)}>
-              <span className="text-sm text-ink2">{n.stand}</span>
-            </Card>
-          ))}
-        </div>
-      </section>
+      <MemberRoom memberId={m.id} start={note} />
     </main>
   );
 }
