@@ -43,6 +43,8 @@ type Ctx = Saved & {
   report: (id: string, reason: string) => void;
   setDraft: (patch: Partial<Draft>) => void;
   clearDraft: () => void;
+  /** Delete everything in this Studio (notes, citations, reports, draft). */
+  wipe: () => void;
   toast: string;
   say: (m: string) => void;
   classmate: boolean;
@@ -91,6 +93,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     const { checks, classmate } = progressOf(saved.notes);
     return {
       ...saved, ready, toast, say, checks, classmate, open, setOpen, here, setHere, focusTick,
+      wipe: () => setSaved({ notes: [], citations: [], flagged: [], reports: {}, draft: EMPTY_DRAFT }),
       openStudio: () => (here?.docked ? setFocusTick((t) => t + 1) : setOpen(true)),
       addNote: (n) => {
         const note: Note = { ...n, id: "n" + Date.now(), date: today() };

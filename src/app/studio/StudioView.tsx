@@ -93,6 +93,55 @@ export default function StudioView({ note }: { note?: string }) {
           ))}
         </div>
       )}
+
+      <YourData />
     </main>
+  );
+}
+
+/** Download and delete my data (docs/ARCHITECTURE.md §18). For now it is everything this browser keeps. */
+function YourData() {
+  const { wipe, say } = useStudio();
+  const [asking, setAsking] = useState(false);
+  const [typed, setTyped] = useState("");
+  const download = () => {
+    const out: Record<string, unknown> = { site: "Best in Class", exported: new Date().toISOString(), note: "Everything this browser keeps for Best in Class." };
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i)!;
+        if (!k.startsWith("bic-") || k === "bic-bench-v1") continue; // the Bench is the editor’s, not member data
+        const v = localStorage.getItem(k) ?? "";
+        try { out[k] = JSON.parse(v); } catch { out[k] = v; }
+      }
+    } catch { /* storage blocked */ }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a"); a.href = url; a.download = `best-in-class-my-data-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const erase = () => {
+    wipe();
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith("bic-") && k !== "bic-studio-v1" && k !== "bic-bench-v1") localStorage.removeItem(k); } catch { /* fine */ }
+    setAsking(false); setTyped(""); say("Everything in your Studio has been deleted.");
+  };
+  return (
+    <section aria-labelledby="your-data" className="mt-16 border-t border-line pt-8">
+      <h2 id="your-data" className="mb-2 font-serif text-2xl font-normal">Your data</h2>
+      <p className="mb-5 max-w-2xl text-[15px] text-ink2">Everything you make here is yours. Take a copy whenever you like, or delete it all. For now it is kept only in this browser; once accounts arrive, the same buttons will cover everything we hold. <Link href="/privacy" className="text-green underline underline-offset-4">Privacy</Link></p>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className={btn.outline} onClick={download}>Download my data</button>
+        <button type="button" className="min-h-11 border border-sienna px-5 text-sm font-medium text-sienna hover:bg-sienna hover:text-white" onClick={() => setAsking(true)}>Delete my data</button>
+      </div>
+      {asking && (
+        <div role="alertdialog" aria-labelledby="del-h" className="mt-5 max-w-xl border border-sienna bg-sheet p-5">
+          <p id="del-h" className="mb-2 font-serif text-lg">Delete everything in your Studio?</p>
+          <p className="mb-3 text-[14px] text-ink2">Your notes, sketches, voice notes, citations and settings will be gone for good. Consider downloading a copy first. Type <strong>DELETE</strong> to confirm.</p>
+          <input value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Type DELETE to confirm" className="mb-3 min-h-11 w-full border border-line bg-card px-3" autoFocus />
+          <div className="flex gap-3">
+            <button type="button" disabled={typed.trim() !== "DELETE"} onClick={erase} className="min-h-11 bg-sienna px-5 text-sm font-medium text-white disabled:opacity-40">Delete for good</button>
+            <button type="button" className={btn.outline} onClick={() => { setAsking(false); setTyped(""); }}>Keep it</button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
