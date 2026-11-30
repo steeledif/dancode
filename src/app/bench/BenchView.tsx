@@ -7,6 +7,7 @@ import { YOU, edLiveLarge, newId, useBench, type PlannedEditorial } from "@/lib/
 import {
   CLASSES, EDITORIALS, EVIDENCE, MEMBERS, PILLARS, SHARED, WORKS, dayMonth, endOf, fullDate, pillarOf,
   type ClassItem, type Evidence, type PillarId,
+  done,
 } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
 
@@ -224,7 +225,7 @@ function Margin() {
               <label className="flex cursor-pointer items-start gap-3 py-4">
                 <input type="checkbox" className="mt-1.5 h-4 w-4" checked={on} disabled={!on && b.margin.length >= 3} onChange={() => toggle(n.id)} />
                 <span>
-                  <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: pillarOf(n.pillar).colour }}><PillarGlyph id={n.pillar} />{n.format} · {pillarOf(n.pillar).short}</span>
+                  <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: pillarOf(n.pillar).colour }}><PillarGlyph id={n.pillar} />{done(n.format)} · {pillarOf(n.pillar).short}</span>
                   <span className="block font-serif text-lg">{n.title}</span>
                   <span className="text-[13px] text-muted">{m?.name} · {dayMonth(n.date)}</span>
                 </span>
@@ -424,7 +425,7 @@ function Moderation() {
     const m = MEMBERS.find((x) => x.id === n.by);
     return (
       <div key={id} className="flex flex-wrap items-start justify-between gap-4 border-b border-line py-4">
-        <span className="max-w-2xl"><span className="block font-serif text-lg">{n.title}</span><span className="text-[13px] text-muted">{n.format} by {m?.name}{reports[id] ? ` · reported: ${reports[id].reason}` : ""}</span>
+        <span className="max-w-2xl"><span className="block font-serif text-lg">{n.title}</span><span className="text-[13px] text-muted">{done(n.format)} by {m?.name}{reports[id] ? ` · reported: ${reports[id].reason}` : ""}</span>
           <span className="mt-1 block font-serif text-[15px] text-ink2">{n.body.slice(0, 220)}{n.body.length > 220 ? "…" : ""}</span></span>
         <span className="flex gap-3">{actions}</span>
       </div>

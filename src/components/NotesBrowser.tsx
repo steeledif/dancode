@@ -3,7 +3,7 @@
 // Compact in the pop-up (the list, then one note); side by side on the full Studio page.
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FORMATS, PILLARS, dayMonth, pillarOf, sourceOf, type Format, type Note, type PillarId } from "@/lib/content";
+import { FORMATS, PILLARS, dayMonth, pillarOf, sourceOf, type Format, type Note, type PillarId, done } from "@/lib/content";
 import { pillarOfNote, useStudio } from "@/lib/studio";
 import { titleOf } from "./Composer";
 import { VideoPlayer, useMedia } from "./Embed";
@@ -57,7 +57,7 @@ export default function NotesBrowser({ compact = false, start }: { compact?: boo
         className="min-h-10 w-full border border-line bg-card px-3 text-sm" />
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Kind of note">
         <button type="button" className={chipClass(fmt === "all")} aria-pressed={fmt === "all"} onClick={() => setFmt("all")}>All kinds</button>
-        {FORMATS.map((f) => <button key={f} type="button" className={chipClass(fmt === f)} aria-pressed={fmt === f} onClick={() => setFmt(f)}>{f}</button>)}
+        {FORMATS.map((f) => <button key={f} type="button" className={chipClass(fmt === f)} aria-pressed={fmt === f} onClick={() => setFmt(f)}>{done(f)}</button>)}
       </div>
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
         <select aria-label="Pillar" className="min-h-9 border border-line bg-card px-2" value={pillar} onChange={(e) => setPillar(e.target.value as PillarId | "all")}>
@@ -108,7 +108,7 @@ function NoteRow({ n, on, onOpen }: { n: Note; on: boolean; onOpen: () => void }
       className={`flex w-full flex-col gap-1 border-b border-l-2 border-b-line px-4 py-3.5 text-left hover:bg-[#f2f0ea] ${on ? "bg-sheet" : "border-l-transparent"}`}
       style={on && p ? { borderLeftColor: p.colour } : undefined}>
       <span className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.12em]">
-        <span className="flex items-center gap-1.5" style={{ color: p?.colour ?? "#6E6D68" }}>{pid && <PillarGlyph id={pid} size={9} />}{n.format}{p ? ` · ${p.short}` : ""}</span>
+        <span className="flex items-center gap-1.5" style={{ color: p?.colour ?? "#6E6D68" }}>{pid && <PillarGlyph id={pid} size={9} />}{done(n.format)}{p ? ` · ${p.short}` : ""}</span>
         <span className={n.shared ? "text-green" : "font-medium text-muted"}>{n.shared ? "Shared" : "Private"}</span>
       </span>
       <span className="font-serif text-lg leading-snug">{n.title}</span>
@@ -137,7 +137,7 @@ function NoteView({ n, classmate, compact, onBack, prev, next, onGo, onGone }: {
           <button type="button" disabled={!next} onClick={() => next && onGo(next.id)} className="min-h-8 border border-line bg-card px-2.5 disabled:opacity-40">Next ›</button>
         </span>
       </div>
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: p?.colour ?? "#6E6D68" }}>{pid && <PillarGlyph id={pid} />}{n.format}{p ? ` · ${p.name}` : ""} · {n.shared ? "Shared in The Commons" : "Private"}</div>
+      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: p?.colour ?? "#6E6D68" }}>{pid && <PillarGlyph id={pid} />}{done(n.format)}{p ? ` · ${p.name}` : ""} · {n.shared ? "Shared in The Commons" : "Private"}</div>
       <h3 className="font-serif text-[26px] font-normal leading-tight">{n.title}</h3>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {n.img && <img src={n.img} alt={n.body} className="max-h-80 w-full border border-line bg-card object-contain p-3" />}

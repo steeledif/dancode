@@ -1,5 +1,6 @@
 "use client";
 // My Studio open beside a work or class: the same writing panel as the pop-up, linked to this page.
+import { done } from "@/lib/content";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { PillarId } from "@/lib/content";
@@ -30,7 +31,7 @@ export default function DockedStudio({ itemId, title, pillar, t, mark, focus }: 
         {mine.length === 0 && <p className="text-[13px] text-muted">Nothing yet. Notes stay private unless you choose to share them.</p>}
         {mine.map((n) => (
           <Link key={n.id} href={`/studio?note=${encodeURIComponent(n.id)}`} className="group flex min-h-11 items-baseline gap-3 border-b border-line2 py-2.5 hover:bg-hover">
-            <span className="min-w-[72px] text-[11px] font-semibold text-green">{n.format}</span>
+            <span className="min-w-[72px] text-[11px] font-semibold text-green">{done(n.format)}</span>
             <span className="flex-1 truncate font-serif text-[15px] group-hover:underline group-hover:underline-offset-4">{n.title}</span>
             <span className="text-[11px] text-muted">{n.stamp ?? ""} →</span>
           </Link>

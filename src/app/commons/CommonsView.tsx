@@ -3,13 +3,12 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BrowseControls, START_BROWSE } from "@/components/Browse";
 import { PageTitle, PillarGlyph, SectionBar, chipClass } from "@/components/ui";
-import { FORMATS, MEMBERS, SHARED, dayMonth, fullDate, pillarOf, sourceOf, topicDate, topicTitle, type Format, type SharedNote } from "@/lib/content";
+import { FORMATS, MEMBERS, SHARED, dayMonth, fullDate, pillarOf, sourceOf, topicDate, topicTitle, type Format, type SharedNote, done } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
 import NoteReader from "@/components/NoteReader";
 import { HeroMotifs } from "@/components/Motifs";
 import { useBench } from "@/lib/bench";
 
-const PLURAL: Record<Format, string> = { Write: "Writing", Poem: "Poems", Sketch: "Sketches", "Voice Note": "Voice notes" };
 
 export default function CommonsView({ start }: { start?: string }) {
   const { notes } = useStudio();
@@ -50,7 +49,7 @@ export default function CommonsView({ start }: { start?: string }) {
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Format">
             <span className="w-full text-xs text-muted sm:w-auto sm:pr-2">Format</span>
             <button type="button" className={chipClass(fmt === "all")} aria-pressed={fmt === "all"} onClick={() => setFmt("all")}>All formats</button>
-            {FORMATS.map((f) => <button key={f} type="button" className={chipClass(fmt === f)} aria-pressed={fmt === f} onClick={() => setFmt(f)}>{PLURAL[f]}</button>)}
+            {FORMATS.map((f) => <button key={f} type="button" className={chipClass(fmt === f)} aria-pressed={fmt === f} onClick={() => setFmt(f)}>{done(f)}</button>)}
           </div>
         } />
 
@@ -72,7 +71,7 @@ export default function CommonsView({ start }: { start?: string }) {
                     <button key={n.id} type="button" onClick={() => setSel(n.id)} aria-current={on ? "true" : undefined}
                       className={`flex w-full flex-col gap-1.5 border-b border-l-2 border-b-line px-5 py-5 text-left hover:bg-[#f2f0ea] ${on ? "bg-sheet" : "border-l-transparent"}`}
                       style={on ? { borderLeftColor: p.colour } : undefined}>
-                      <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: p.colour }}><PillarGlyph id={n.pillar} />{n.format} · {p.short}</span>
+                      <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: p.colour }}><PillarGlyph id={n.pillar} />{done(n.format)} · {p.short}</span>
                       <span className="font-serif text-[22px] leading-tight">{n.title}</span>
                       {n.stand && <span className="vib-only text-sm leading-normal text-ink2">{n.stand}</span>}
                       <span className="text-xs text-muted">{n.self ? "You" : MEMBERS.find((m) => m.id === n.by)?.name} · {dayMonth(n.date)}</span>

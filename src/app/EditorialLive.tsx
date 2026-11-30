@@ -8,7 +8,7 @@ import { Kicker, SectionBar } from "@/components/ui";
 import { useBench } from "@/lib/bench";
 import { InlineMedia, PreviewButton, useMedia, VideoPlayer } from "@/components/Embed";
 import { Card } from "@/components/Card";
-import { MEMBERS, RUNNING, SHARED, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf, worksOfEditorial, WORKS } from "@/lib/content";
+import { MEMBERS, RUNNING, SHARED, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf, worksOfEditorial, WORKS, done } from "@/lib/content";
 
 export function DatesLine({ issue }: { issue: number }) {
   const b = useBench();
@@ -46,7 +46,7 @@ export function MarginList() {
         const m = MEMBERS.find((x) => x.id === n!.by)!;
         return (
           <div key={n!.id} className="flex flex-col gap-3 border-b border-line pb-8">
-            <div className="text-xs font-medium text-green">{n!.format} · {pillarOf(n!.pillar).short}</div>
+            <div className="text-xs font-medium text-green">{done(n!.format)} · {pillarOf(n!.pillar).short}</div>
             <div className="font-serif text-[21px] leading-tight">{n!.title}</div>
             {n!.format === "Voice Note" && <div className="flex items-center gap-3 text-xs text-muted"><span className="flex h-8 w-8 items-center justify-center rounded-full border border-ink pl-0.5 text-[10px] text-ink" aria-hidden="true">▶</span><span className="h-0.5 flex-1 bg-line" />{n!.dur}</div>}
             <div data-cite="" data-cite-source={n!.title} data-cite-author={m.name} data-cite-href={`/commons?note=${n!.id}`}

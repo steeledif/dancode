@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { MEMBERS, fullDate, pillarOf, sourceOf, type SharedNote } from "@/lib/content";
+import { MEMBERS, fullDate, pillarOf, sourceOf, type SharedNote, done } from "@/lib/content";
 import { useHere, useStudio } from "@/lib/studio";
 import { PillarGlyph, btn, tint } from "./ui";
 
@@ -66,7 +66,7 @@ export default function NoteReader({ n, prev, next, onGo, showVisit = true }: {
   return (
     <article className="tint-bg flex min-w-0 flex-col gap-4 border border-line border-t-4 p-6 sm:p-10 lg:sticky lg:top-24" style={{ ...tint(p), borderTopColor: p.colour }}>
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: p.colour }}><PillarGlyph id={n.pillar} />{n.format} · {p.name}</div>
+        <div className="flex items-center gap-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: p.colour }}><PillarGlyph id={n.pillar} />{done(n.format)} · {p.name}</div>
         {!n.self && <ReportFlag id={n.id} title={n.title} />}
       </div>
       <h2 className="font-serif text-[clamp(28px,3vw,38px)] font-normal leading-[1.1]">{n.title}</h2>

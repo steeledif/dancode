@@ -326,6 +326,9 @@ export const memberOf = (id: string) => MEMBERS.find((m) => m.id === id);
 
 export type Format = "Write" | "Poem" | "Sketch" | "Voice Note";
 export const FORMATS: Format[] = ["Write", "Poem", "Sketch", "Voice Note"];
+/** How a finished note's format is labelled (owner, 30 Nov 2026). New notes keep the plain words. */
+export const DONE: Record<Format, string> = { Write: "Written", Poem: "Poetic", Sketch: "Sketched", "Voice Note": "Voiced" };
+export const done = (f: string) => DONE[f as Format] ?? f;
 
 export type SharedNote = {
   id: string; by: string; format: Format; title: string; stand: string; date: string;

@@ -4,7 +4,7 @@ import { useState } from "react";
 import NoteReader from "@/components/NoteReader";
 import { Kicker, PillarGlyph, SectionBar } from "@/components/ui";
 import { useBench } from "@/lib/bench";
-import { SHARED, dayMonth, pillarOf } from "@/lib/content";
+import { SHARED, dayMonth, pillarOf, done } from "@/lib/content";
 
 export default function MemberRoom({ memberId, start }: { memberId: string; start?: string }) {
   const bench = useBench();
@@ -24,7 +24,7 @@ export default function MemberRoom({ memberId, start }: { memberId: string; star
               <button key={n.id} type="button" onClick={() => setSel(n.id)} aria-current={on ? "true" : undefined}
                 className={`flex w-full flex-col gap-1 border-b border-l-2 border-b-line px-4 py-4 text-left hover:bg-[#f2f0ea] ${on ? "bg-sheet" : "border-l-transparent"}`}
                 style={on ? { borderLeftColor: p.colour } : undefined}>
-                <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: p.colour }}><PillarGlyph id={n.pillar} />{n.format} · {p.short}</span>
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: p.colour }}><PillarGlyph id={n.pillar} />{done(n.format)} · {p.short}</span>
                 <span className="font-serif text-xl leading-tight">{n.title}</span>
                 <span className="text-xs text-muted">{dayMonth(n.date)}</span>
               </button>
