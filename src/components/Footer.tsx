@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GreekKey } from "./Motifs";
+import { Logo } from "./Logo";
 
 export default function Footer() {
   return (
@@ -7,8 +8,7 @@ export default function Footer() {
       <GreekKey />
       <div className="mx-auto grid max-w-[1240px] gap-8 px-4 py-10 sm:px-8 md:grid-cols-3">
         <div>
-          <div className="text-[13px] font-semibold tracking-[0.2em]">BEST IN CLASS</div>
-          <div className="mt-1 font-serif text-[15px] italic text-green">A civil medium</div>
+          <Logo tagline size={30} />
           <p className="mt-3 max-w-xs font-serif text-[15px] text-ink2">A living library and thinking studio. No feeds, no counts, no autoplay. Read slowly; make something.</p>
         </div>
         <nav aria-label="Footer" className="flex flex-col gap-2 text-sm">

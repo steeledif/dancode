@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Logo } from "./Logo";
 import { usePathname } from "next/navigation";
 import { pillarOf, type PillarId } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
@@ -32,9 +33,10 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
       <div className="mx-auto grid max-w-[1240px] grid-cols-[1fr_auto] items-center gap-x-3 px-4 pt-2 sm:px-8 md:h-16 md:grid-cols-[1fr_auto_1fr] md:gap-6 md:pt-0">
-        <Link href="/" className="justify-self-start text-[13px] font-semibold tracking-[0.2em] text-ink no-underline md:col-start-1">BEST IN CLASS<span className="ml-2.5 hidden font-serif text-[13px] font-normal italic tracking-normal text-muted lg:inline">A civil medium</span></Link>
-        <nav aria-label="Main" className="col-span-2 row-start-2 flex gap-6 overflow-x-auto md:col-span-1 md:col-start-2 md:row-start-1 md:gap-8">
-          {NAV.map((n) => <MenuLink key={n.href} href={n.href} label={n.label} colour={n.colour} on={n.match(path)} className="py-3 md:py-5" />)}
+        <Link href="/" aria-label="Best in Class, home" className="inline-flex items-center gap-3 justify-self-start no-underline md:col-start-1"><Logo size={24} /><span className="hidden font-serif text-[13px] italic text-muted xl:inline">A civil medium</span></Link>
+        <nav aria-label="Main" className="col-span-2 row-start-2 flex items-center gap-6 overflow-x-auto md:col-span-1 md:col-start-2 md:row-start-1 md:gap-8">
+          {NAV.map((n) => <MenuLink key={n.href} href={n.href} label={n.label} colour={n.colour} on={n.match(path)}
+            className={n.href === "/" ? `my-1.5 rounded-full border px-4 py-1.5 md:my-0 md:py-2 ${n.match(path) ? "border-ink" : "border-chip hover:border-ink"}` : "py-3 md:py-5"} />)}
         </nav>
         <div className="col-start-2 row-start-1 flex items-center gap-4 justify-self-end md:col-start-3">
           <ModeIcon />
