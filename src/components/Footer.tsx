@@ -13,7 +13,7 @@ export default function Footer() {
         </div>
         <nav aria-label="Footer" className="flex flex-col gap-2 text-sm">
           <Link href="/patron" className="text-green hover:text-ink">Become a patron</Link>
-          <Link href="/standard" className="text-green hover:text-ink">Editorial Standard</Link>
+          <Link href="/standard" className="text-green hover:text-ink">Civil Standards</Link>
           <span className="text-muted">RSS feed · coming soon</span>
           <Link href="/bench" className="text-green hover:text-ink">Curator’s Bench (editors)</Link>
         </nav>
