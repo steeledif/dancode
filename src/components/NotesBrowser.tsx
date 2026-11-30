@@ -2,7 +2,7 @@
 // Your notes: search, filter, sort, group, and open one in full to read, edit, share or delete.
 // Compact in the pop-up (the list, then one note); side by side on the full Studio page.
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FORMATS, PILLARS, dayMonth, pillarOf, sourceOf, type Format, type Note, type PillarId } from "@/lib/content";
 import { pillarOfNote, useStudio } from "@/lib/studio";
 import { titleOf } from "./Composer";
@@ -15,15 +15,25 @@ const secsOf = (stamp?: string) => {
   return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : (p[0] || 0) * 60 + (p[1] || 0);
 };
 
-export default function NotesBrowser({ compact = false }: { compact?: boolean }) {
-  const { notes, classmate } = useStudio();
+export default function NotesBrowser({ compact = false, start }: { compact?: boolean; /** A note to open first (from its address). */ start?: string }) {
+  const { notes, classmate, ready } = useStudio();
   const [q, setQ] = useState("");
   const [fmt, setFmt] = useState<Format | "all">("all");
   const [pillar, setPillar] = useState<PillarId | "all">("all");
   const [vis, setVis] = useState<"all" | "shared" | "private">("all");
   const [newest, setNewest] = useState(true);
   const [grouped, setGrouped] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpen] = useState<string | null>(start ?? null);
+  const viewBox = useRef<HTMLDivElement>(null);
+  // In the full Studio each open note has its own address (/studio?note=<id>), so it can be bookmarked or linked to.
+  const setOpenId = (id: string | null) => {
+    setOpen(id);
+    if (!compact) try { window.history.replaceState(null, "", id ? `/studio?note=${encodeURIComponent(id)}` : "/studio"); } catch { /* fine */ }
+  };
+  const arrived = notes.some((n) => n.id === start);
+  useEffect(() => {
+    if (!compact && start && arrived && window.innerWidth < 1024) viewBox.current?.scrollIntoView({ block: "start" });
+  }, [compact, start, arrived]);
 
   const shown = useMemo(() => {
     const words = q.toLowerCase().trim();
@@ -85,7 +95,7 @@ export default function NotesBrowser({ compact = false }: { compact?: boolean })
       {filters}
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         {list}
-        <div className="lg:sticky lg:top-24">{view ?? null}</div>
+        <div ref={viewBox} className="scroll-mt-28 lg:sticky lg:top-24">{ready && start && !arrived && openId === start && <p className="mb-3 border border-line bg-card px-4 py-3 text-[13px] text-ink2">That note isn’t in this browser’s Studio. Until accounts arrive, notes are kept on the device they were written on.</p>}{view ?? null}</div>
       </div>
     </div>
   );
@@ -111,7 +121,7 @@ function NoteRow({ n, on, onOpen }: { n: Note; on: boolean; onOpen: () => void }
 function NoteView({ n, classmate, compact, onBack, prev, next, onGo, onGone }: {
   n: Note; classmate: boolean; compact: boolean; onBack?: () => void; prev?: Note; next?: Note; onGo: (id: string) => void; onGone: () => void;
 }) {
-  const { updateNote, toggleShare, removeNote, say } = useStudio();
+  const { updateNote, toggleShare, removeNote, say, setOpen: setStudioOpen } = useStudio();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(n.body);
   const pid = pillarOfNote(n), p = pid && pillarOf(pid);
@@ -121,7 +131,7 @@ function NoteView({ n, classmate, compact, onBack, prev, next, onGo, onGone }: {
   return (
     <article className={`flex flex-col gap-4 border border-line border-t-4 ${compact ? "p-4" : "p-6"}`} style={{ borderTopColor: p?.colour ?? "#E4E2DD", background: p?.tint ?? "#FBF9F3" }}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        {onBack ? <button type="button" className="text-muted hover:text-ink" onClick={onBack}>← All notes</button> : <span />}
+        {onBack ? <span className="flex flex-wrap gap-x-4 gap-y-1"><button type="button" className="text-muted hover:text-ink" onClick={onBack}>← All notes</button><Link href={`/studio?note=${encodeURIComponent(n.id)}`} onClick={() => setStudioOpen(false)} className="text-green hover:text-ink">Open on its own page →</Link></span> : <span />}
         <span className="flex gap-2">
           <button type="button" disabled={!prev} onClick={() => prev && onGo(prev.id)} className="min-h-8 border border-line bg-card px-2.5 disabled:opacity-40">‹ Previous</button>
           <button type="button" disabled={!next} onClick={() => next && onGo(next.id)} className="min-h-8 border border-line bg-card px-2.5 disabled:opacity-40">Next ›</button>

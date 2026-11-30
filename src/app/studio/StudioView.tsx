@@ -12,7 +12,7 @@ import { pillarOfNote, useStudio } from "@/lib/studio";
 
 type Tab = "notes" | "map" | "cited" | "ledger" | "classroom";
 
-export default function StudioView() {
+export default function StudioView({ note }: { note?: string }) {
   const { notes, citations, classmate, checks, setOpen } = useStudio();
   const [tab, setTab] = useState<Tab>("notes");
   const tabs: [Tab, string, number?][] = [["notes", "Notes", notes.length], ["map", "Mind Map"], ["cited", "Passages you’ve cited", citations.length], ["ledger", "Citation Ledger"], ["classroom", "Classroom"]];
@@ -61,7 +61,7 @@ export default function StudioView() {
             <p className="text-[13px] text-muted">Click any note to open it in full: read, edit, share or delete it.</p>
             <button type="button" className={btn.primary} onClick={() => setOpen(true)}>New note</button>
           </div>
-          <NotesBrowser />
+          <NotesBrowser start={note} />
         </div>
       )}
 

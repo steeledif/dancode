@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { usePathname } from "next/navigation";
 import { pillarOf, type PillarId } from "@/lib/content";
-import { useStudio } from "@/lib/studio";
 import { ModeIcon } from "./ModeSwitch";
 
 // Menu items: plain words; the current page is shown in full ink (paint strokes removed, owner 30 Nov 2026)
@@ -28,7 +27,6 @@ function MenuLink({ href, label, colour, on, className = "" }: { href: string; l
 export default function Header() {
   const path = usePathname() || "/";
   const studio = path.startsWith("/studio");
-  const { openStudio } = useStudio();
   const join = path.startsWith("/join");
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
@@ -41,10 +39,11 @@ export default function Header() {
         <div className="col-start-2 row-start-1 flex items-center gap-4 justify-self-end md:col-start-3">
           <ModeIcon />
           <MenuLink href="/join" label="Join" colour="philosophy" on={join} className="py-2" />
-          <button type="button" onClick={openStudio} aria-haspopup="dialog"
-            className="group relative whitespace-nowrap rounded-full border border-chip px-4 py-2 text-sm font-medium text-ink hover:border-ink">
+          {/* The menu button goes to the My Studio page; the floating button opens the pop-up (owner, 30 Nov 2026). */}
+          <Link href="/studio" aria-current={studio ? "page" : undefined}
+            className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium text-ink no-underline ${studio ? "border-ink" : "border-chip hover:border-ink"}`}>
             My Studio
-          </button>
+          </Link>
         </div>
       </div>
     </header>
