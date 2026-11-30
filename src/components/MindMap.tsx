@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { WORKS, pillarOf, type PillarId, type Work, type Note } from "@/lib/content";
 import src from "@/lib/sample-source.json";
-import { PreviewButton, VideoPlayer, useMedia } from "./Embed";
+import { MediaSpot, useMedia } from "./Embed";
 
 type State = "ex" | "near" | "fog";
 
@@ -159,5 +159,5 @@ export default function MindMap({ notes }: { notes: Note[] }) {
 function MapMedia({ id }: { id: string }) {
   const m = useMedia(id);
   if (!m) return null;
-  return m.mins ? <VideoPlayer key={id} m={m} compact /> : <PreviewButton id={id} className="self-start" />;
+  return <MediaSpot key={id} id={id} />;
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import HomeTabs from "@/components/HomeTabs";
 import { ComingNext, DatesLine, DoorwayPlayer, MarginList } from "./EditorialLive";
-import { PreviewButton } from "@/components/Embed";
+import { InlineMedia, PreviewButton } from "@/components/Embed";
 import { HeroMotifs } from "@/components/Motifs";
 import { Kicker, PillarLabel, SectionBar, btn } from "@/components/ui";
 import { Card } from "@/components/Card";
@@ -70,7 +70,7 @@ export default function EditorialPage() {
                           const w = WORKS[id];
                           return (
                             <Card key={id} href={`/work/${id}?via=topic`} pillar={w.pillar} kicker={pillarOf(w.pillar).short}
-                              title={w.title} meta={`${w.by} · ${w.video ? `${w.video.mins} min` : w.length}`} overlay={<PreviewButton id={id} />} />
+                              title={w.title} meta={`${w.by} · ${w.video ? `${w.video.mins} min` : w.length}`} overlay={<PreviewButton id={id} />} picture={<InlineMedia id={id} />} summary={w.mechanism} />
                           );
                         })}
                       </div>

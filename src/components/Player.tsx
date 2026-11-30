@@ -70,8 +70,8 @@ export default function Player({ title, mins, doorway, mode, setMode, t, setT, p
         <div className="flex self-start rounded-[2px] border border-line" role="group" aria-label="Length">
           {(["intro", "full"] as Mode[]).map((m) => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => switchTo(m)}
-              className={`min-h-10 px-4 text-[13px] font-medium ${mode === m ? "bg-ink text-paper" : "bg-card text-ink hover:bg-hover"}`}>
-              {m === "intro" ? "3-Min Intro" : `${fullLabel} · ${mins} min`}
+              className={`min-h-10 whitespace-nowrap font-medium ${compact ? "px-3 text-xs" : "px-4 text-[13px]"} ${mode === m ? "bg-ink text-paper" : "bg-card text-ink hover:bg-hover"}`}>
+              {compact ? (m === "intro" ? "3-Min" : "Full") : m === "intro" ? "3-Min Intro" : `${fullLabel} · ${mins} min`}
             </button>
           ))}
         </div>

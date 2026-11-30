@@ -6,7 +6,7 @@ import type { Item } from "@/lib/items";
 import { useBench } from "@/lib/bench";
 import Player, { clock, type Mode } from "./Player";
 import DockedStudio from "./DockedStudio";
-import { PreviewButton, VideoPlayer, useMedia } from "./Embed";
+import { MediaSpot, useMedia } from "./Embed";
 import { EvidenceMark, PillarGlyph, PillarLabel, btn } from "./ui";
 
 function PrevNext({ nav, bottom = false }: { nav: Item["nav"]; bottom?: boolean }) {
@@ -175,7 +175,7 @@ function PairingCard({ pairing }: { pairing: NonNullable<Item["pairing"]> }) {
       <Link href={`/work/${pairing.id}`} className="flex items-center gap-2 font-serif text-xl hover:underline hover:underline-offset-4"><PillarGlyph id={pairing.pillar} />{pairing.title}</Link>
       <div className="-mt-2 text-[13px] text-muted">{pairing.by}</div>
       <p className="pretty font-serif text-[15px] text-ink2">{pairing.note}</p>
-      {m?.mins ? <VideoPlayer m={m} compact /> : <PreviewButton id={pairing.id} className="self-start" />}
+      {m && <MediaSpot id={pairing.id} />}
       <Link href={`/work/${pairing.id}`} className="text-[13px] text-green hover:text-ink">Follow the pairing →</Link>
     </div>
   );

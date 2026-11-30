@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MEMBERS, fullDate, pillarOf, sourceOf, type SharedNote } from "@/lib/content";
 import { useHere, useStudio } from "@/lib/studio";
-import { PillarGlyph, btn } from "./ui";
+import { PillarGlyph, btn, tint } from "./ui";
 
 export type ReaderNote = SharedNote & { self?: boolean; img?: string };
 const REASONS = ["Unkind or hurtful", "Inaccurate or misleading", "Not suitable for Best in Class", "Something else"];
@@ -64,7 +64,7 @@ export default function NoteReader({ n, prev, next, onGo, showVisit = true }: {
   const src = sourceOf(n.workId);
   useHere(n.self ? null : { id: n.id, title: n.title, pillar: n.pillar });
   return (
-    <article className="flex min-w-0 flex-col gap-4 border border-line border-t-4 p-6 sm:p-10 lg:sticky lg:top-24" style={{ borderTopColor: p.colour, background: p.tint }}>
+    <article className="tint-bg flex min-w-0 flex-col gap-4 border border-line border-t-4 p-6 sm:p-10 lg:sticky lg:top-24" style={{ ...tint(p), borderTopColor: p.colour }}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: p.colour }}><PillarGlyph id={n.pillar} />{n.format} · {p.name}</div>
         {!n.self && <ReportFlag id={n.id} title={n.title} />}

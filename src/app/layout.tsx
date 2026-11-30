@@ -16,8 +16,10 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" data-mode="quiet" suppressHydrationWarning>
       <head>
+        {/* Quiet | Vibrant: set before the page draws, so it never flickers. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var m=localStorage.getItem('bic-mode');if(m==='vibrant'||m==='quiet')document.documentElement.dataset.mode=m}catch(e){}" }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}

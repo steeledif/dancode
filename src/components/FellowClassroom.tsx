@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { YOU, completeChecks, doorwayOk, newId, pillarsOf, useBench, type FellowClass, type FellowSeries } from "@/lib/bench";
 import { EVIDENCE, PILLARS, fullDate, pillarOf, type Evidence, type PillarId } from "@/lib/content";
-import { Kicker, PillarGlyph, SectionBar, btn } from "./ui";
+import { Kicker, PillarGlyph, SectionBar, btn, tint } from "./ui";
 
 const input = "min-h-10 border border-line bg-card px-3 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
@@ -145,7 +145,7 @@ function SeriesEditor({ s, update, reviewsLeft, cap, onDelete }: {
           const canPublish = complete && (c.status === "draft" || c.status === "returned");
           const order = canPublish ? queued++ : 0;
           return (
-            <div key={c.id} className="border border-line p-4" style={{ background: pillarOf(c.pillar).tint }}>
+            <div key={c.id} className="tint-bg border border-line p-4" style={tint(pillarOf(c.pillar))}>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: pillarOf(c.pillar).colour }}><PillarGlyph id={c.pillar} />Class {n + 1} · {pillarOf(c.pillar).short}</span>
                 <span className={`text-xs font-medium ${c.status === "published" ? "text-green" : c.status === "returned" ? "text-sienna" : "text-muted"}`}>{complete && c.status === "draft" ? "Coming soon in Classes" : STATUS[c.status]}</span>

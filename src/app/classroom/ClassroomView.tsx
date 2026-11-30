@@ -4,7 +4,7 @@ import { useState } from "react";
 import { BrowseControls, PillarHeader, START_BROWSE } from "@/components/Browse";
 import { EvidenceMark, Kicker, PageTitle, PillarGlyph, SectionBar, btn } from "@/components/ui";
 import { Card } from "@/components/Card";
-import { PreviewButton } from "@/components/Embed";
+import { InlineMedia, PreviewButton } from "@/components/Embed";
 import { HeroMotifs } from "@/components/Motifs";
 import { useBench } from "@/lib/bench";
 import { PILLARS, MEMBERS, LIVE_NOW, SCHEDULE, dayMonth, fullDate, pillarOf, type ClassItem } from "@/lib/content";
@@ -158,7 +158,7 @@ function Classes() {
             <p className="mt-2 font-serif text-lg italic text-muted">{t.subtitle}</p>
             <ol className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-6 gap-y-5">
               {inTopic(t.id).map((c, i) => (
-                <li key={c.id} className={b.pillar !== "all" && c.pillar !== b.pillar ? "opacity-40" : ""}><ClassStep c={c} n={i + 1} />{!c.comingSoon && <PreviewButton id={c.id} className="mt-2" />}</li>
+                <li key={c.id} className={b.pillar !== "all" && c.pillar !== b.pillar ? "opacity-40" : ""}>{!c.comingSoon && <div className="vib-only mb-3"><InlineMedia id={c.id} /></div>}<ClassStep c={c} n={i + 1} />{!c.comingSoon && <><span className="vib-only mt-1 line-clamp-2 text-[13px] text-ink2">{c.mechanism}</span><div className="quiet-only"><PreviewButton id={c.id} className="mt-2" /></div></>}</li>
               ))}
             </ol>
           </section>
@@ -179,7 +179,8 @@ function Classes() {
                       <span className="text-[13px] text-muted">{c.by} · {c.mins} min{c.tag ? ` · ${c.tag}` : ""}{c.credit ? ` · from ${c.credit.channel}` : ""}</span></span>
                     <span className="self-center"><EvidenceMark ev={c.ev} /></span>
                   </Link>
-                  <PreviewButton id={c.id} className="mb-3 sm:mb-0" />
+                  <div className="quiet-only mb-3 sm:mb-0"><PreviewButton id={c.id} /></div>
+                  <div className="vib-only mb-4 w-full sm:mb-0 sm:w-72"><InlineMedia id={c.id} /></div>
                   </div>
                 )}
               </li>

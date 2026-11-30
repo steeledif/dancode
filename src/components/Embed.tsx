@@ -77,7 +77,7 @@ export function PreviewButton({ id, label, className = "" }: { id: string; label
   );
 }
 
-function PreviewModal({ m, onClose }: { m: Media; onClose: () => void }) {
+export function PreviewModal({ m, onClose }: { m: Media; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const { setDraft, setOpen } = useStudio();
   useEffect(() => {
@@ -124,5 +124,38 @@ export function FilmSpot({ title, note, className = "" }: { title: string; note:
       <span className="flex h-16 w-16 items-center justify-center rounded-full border-[1.5px] border-paper/40 pl-1 text-xl text-paper/40" aria-hidden="true">▶</span>
       <figcaption className="absolute bottom-3 left-4 right-4 font-mono text-[11px] text-[#8e8c84]">{title} — {note}</figcaption>
     </figure>
+  );
+}
+
+/** Vibe: the video (or a reading's opening) sitting in place, with ⤢ Pop out to the same pop-up. */
+export function InlineMedia({ id }: { id: string }) {
+  const m = useMedia(id);
+  const [open, setOpen] = useState(false);
+  if (!m) return null;
+  const pop = (
+    <button type="button" onClick={() => setOpen(true)} aria-label={`Pop out: ${m.title}`} title="Pop out"
+      className="inline-flex min-h-8 items-center gap-1 rounded-full border border-chip bg-card px-2.5 text-[11px] font-medium hover:border-ink">⤢ Pop out</button>
+  );
+  return (
+    <div className="flex flex-col gap-2">
+      {m.mins ? <VideoPlayer m={m} compact /> : (
+        <div className="border border-line bg-card px-4 py-3">
+          <div className="kicker mb-1">{m.reading ? `A reading · ${m.reading}` : "A reading"}</div>
+          <p className="line-clamp-4 font-serif text-[15px] leading-relaxed text-ink2">{m.opening}</p>
+        </div>
+      )}
+      <div className="flex justify-end">{pop}</div>
+      {open && <PreviewModal m={m} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+/** Quiet shows the Preview button; Vibe shows the video in place. */
+export function MediaSpot({ id, className = "" }: { id: string; className?: string }) {
+  return (
+    <>
+      <div className={`quiet-only ${className}`}><PreviewButton id={id} /></div>
+      <div className={`vib-only ${className}`}><InlineMedia id={id} /></div>
+    </>
   );
 }

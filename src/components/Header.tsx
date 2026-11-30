@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { pillarOf, type PillarId } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
+import { ModeIcon } from "./ModeSwitch";
 
 // Each menu item has its own pillar colour, shown as a thin brush stroke under the word
 // on hover, and kept under the page you're on (owner, 28 Nov 2026).
@@ -48,6 +49,7 @@ export default function Header() {
           {NAV.map((n) => <MenuLink key={n.href} href={n.href} label={n.label} colour={n.colour} on={n.match(path)} className="py-3 md:py-5" />)}
         </nav>
         <div className="col-start-2 row-start-1 flex items-center gap-4 justify-self-end md:col-start-3">
+          <ModeIcon />
           <MenuLink href="/join" label="Join" colour="philosophy" on={join} className="py-2" />
           <button type="button" onClick={openStudio} aria-haspopup="dialog"
             className="group relative whitespace-nowrap rounded-full border border-chip px-4 py-2 text-sm font-medium text-ink hover:border-ink">

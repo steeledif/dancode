@@ -72,5 +72,8 @@ export const PageTitle = ({ kicker, title, children, motifs }: { kicker: ReactNo
 
 /** A short coloured bar above a section heading (a small hint of colour). */
 export function SectionBar({ colour, className = "" }: { colour: string; className?: string }) {
-  return <span aria-hidden="true" className={`mb-3 block h-1.5 w-12 ${className}`} style={{ background: colour }} />;
+  return <span aria-hidden="true" className={`section-bar mb-3 block ${className}`} style={{ background: colour }} />;
 }
+
+/** Pillar tint as a background that follows Quiet | Vibrant (softer in Quiet, a little stronger in Vibrant). */
+export const tint = (p: { colour: string; tint: string }) => ({ "--t": p.tint, "--c": p.colour } as React.CSSProperties);

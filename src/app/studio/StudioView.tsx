@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import MindMap from "@/components/MindMap";
+import { ModeSwitch } from "@/components/ModeSwitch";
 import NotesBrowser from "@/components/NotesBrowser";
 import FellowClassroom from "@/components/FellowClassroom";
 import { HeroMotifs } from "@/components/Motifs";
@@ -42,6 +43,8 @@ export default function StudioView() {
           ))}
         </ul>
       </section>
+
+      <div className="mb-8"><ModeSwitch /></div>
 
       <div className="mb-8 flex gap-6 overflow-x-auto border-b border-line" role="tablist" aria-label="My Studio">
         {tabs.map(([k, label, n]) => (

@@ -208,12 +208,13 @@ const DRAW: Record<MotifName, (p: P) => ReactNode> = {
   cell: Cell, helix: Helix, neuron: Neuron, circuit: Circuit, heartbeat: Heartbeat, orbits: Orbits, path: Path,
 };
 
-export function Motif({ name, accent = "body", className = "", style, strength = 1 }: {
+export function Motif({ name, accent = "body", className = "", style, strength = 1, background = true }: {
   name: MotifName; accent?: PillarId; className?: string; style?: React.CSSProperties; strength?: number;
+  /** Background decoration (hidden in Quiet). False for a drawing that is a card's picture. */ background?: boolean;
 }) {
   const Draw = DRAW[name];
   return (
-    <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" className={`pointer-events-none select-none ${className}`} style={style}
+    <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" className={`${background ? "motif " : ""}pointer-events-none select-none ${className}`} style={style}
       fill="none" stroke={INK} strokeOpacity={INK_OPACITY * strength} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round">
       <Draw a={pillarOf(accent).colour} />
     </svg>
@@ -242,7 +243,7 @@ export function GreekKey({ className = "" }: { className?: string }) {
   const units = 60;
   return (
     <svg aria-hidden="true" focusable="false" viewBox={`0 0 ${units * 22} 20`} preserveAspectRatio="xMinYMid slice"
-      className={`pointer-events-none block h-4 w-full ${className}`} fill="none" strokeWidth={1.2} strokeLinecap="square">
+      className={`motif pointer-events-none block h-4 w-full ${className}`} fill="none" strokeWidth={1.2} strokeLinecap="square">
       {Array.from({ length: units }, (_, i) => {
         const x = i * 22;
         const accent = i % 10 === 4 ? PILLARS[(i / 10) % 6 | 0].colour : null;

@@ -1,7 +1,7 @@
 "use client";
 // One browsing pattern for the Living Library, The Commons and Classes (docs/ARCHITECTURE.md §9.2).
 import { PILLARS, type PillarId } from "@/lib/content";
-import { GlyphMark, chipClass } from "./ui";
+import { GlyphMark, chipClass, tint } from "./ui";
 import { Motif, PILLAR_MOTIF } from "./Motifs";
 import { useBench } from "@/lib/bench";
 import { FilmSpot } from "./Embed";
@@ -60,7 +60,7 @@ export function PillarHeader({ id }: { id: PillarId }) {
   const p = PILLARS.find((x) => x.id === id)!;
   const tags = useBench().tags[id] ?? [];
   return (
-    <div className="relative isolate mb-8 border-t-4 px-5 py-6 sm:px-8 lg:pr-56" style={{ borderColor: p.colour, background: p.tint }}>
+    <div className="tint-bg relative isolate mb-8 border-t-4 px-5 py-6 sm:px-8 lg:pr-56" style={{ ...tint(p), borderColor: p.colour }}>
       <Motif name={PILLAR_MOTIF[p.id]} accent={p.id} className="absolute bottom-3 right-6 -z-10 hidden h-44 w-44 lg:block" />
       <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: p.colour }}>
         <GlyphMark glyph={p.glyph} colour={p.colour} size={11} /> Pillar {p.n} of VI

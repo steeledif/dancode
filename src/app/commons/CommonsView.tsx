@@ -74,7 +74,7 @@ export default function CommonsView({ start }: { start?: string }) {
                       style={on ? { borderLeftColor: p.colour } : undefined}>
                       <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: p.colour }}><PillarGlyph id={n.pillar} />{n.format} · {p.short}</span>
                       <span className="font-serif text-[22px] leading-tight">{n.title}</span>
-                      {n.stand && <span className="text-sm leading-normal text-ink2">{n.stand}</span>}
+                      {n.stand && <span className="vib-only text-sm leading-normal text-ink2">{n.stand}</span>}
                       <span className="text-xs text-muted">{n.self ? "You" : MEMBERS.find((m) => m.id === n.by)?.name} · {dayMonth(n.date)}</span>
                     </button>
                   );

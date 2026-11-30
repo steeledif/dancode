@@ -40,3 +40,21 @@ textarea:focus, input:focus { outline: none; }
 .lined { background-image: repeating-linear-gradient(to bottom, transparent 0 31px, #e7e2d7 31px 32px); line-height: 32px; }
 .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500; color: var(--color-muted); }
 .pretty { text-wrap: pretty; }
+
+/* ---------- Quiet | Vibrant (owner, 30 Nov 2026) ----------
+   One switch for how visually stimulating the site is. Quiet is the default.
+   It never changes content, rules or readability. */
+html[data-mode="quiet"] .vib-only, html:not([data-mode]) .vib-only { display: none !important; }
+html[data-mode="vibrant"] .quiet-only { display: none !important; }
+/* Motifs: plain paper in Quiet. */
+html[data-mode="quiet"] .motif, html:not([data-mode]) .motif { display: none !important; }
+/* Colour: soft tints in Quiet, a little stronger in Vibrant. */
+.tint-bg { background: var(--t); }
+html[data-mode="vibrant"] .tint-bg { background: color-mix(in srgb, var(--c) 15%, #f8f7f4); }
+.section-bar { width: 2.5rem; height: 0.25rem; }
+html[data-mode="vibrant"] .section-bar { width: 3.5rem; height: 0.375rem; }
+/* Movement: none in Quiet, or whenever the device asks for reduced motion. */
+html[data-mode="quiet"] *, html[data-mode="quiet"] *::before, html[data-mode="quiet"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

@@ -2,7 +2,7 @@
 // The Curator's Bench (docs/ARCHITECTURE.md §9.11). Editors only once accounts exist; a preview until then.
 import Link from "next/link";
 import { useState } from "react";
-import { Kicker, PillarGlyph, SectionBar, btn, chipClass } from "@/components/ui";
+import { Kicker, PillarGlyph, SectionBar, btn, chipClass, tint } from "@/components/ui";
 import { YOU, newId, useBench, type PlannedEditorial } from "@/lib/bench";
 import {
   CLASSES, EDITORIALS, EVIDENCE, MEMBERS, PILLARS, SHARED, WORKS, dayMonth, endOf, fullDate, pillarOf,
@@ -152,7 +152,7 @@ function Tags() {
     <Section title="Pillars & tags" colour={pillarOf("philosophy").colour} note="The six pillars never change. Each pillar can have as many tags as it needs; a work or class has one at most. Renaming updates everywhere. Retiring a tag in use asks where its works go.">
       <div className="grid gap-5 md:grid-cols-2">
         {PILLARS.map((p) => (
-          <div key={p.id} className="border border-line p-5" style={{ background: p.tint }}>
+          <div key={p.id} className="tint-bg border border-line p-5" style={tint(p)}>
             <div className="mb-3 flex items-center gap-2 font-serif text-xl"><PillarGlyph id={p.id} size={12} />{p.name}</div>
             {(b.tags[p.id] ?? []).length === 0 && <p className="mb-3 text-[13px] text-muted">No tags yet.</p>}
             <ul className="mb-4 flex flex-col gap-2">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Player, { type Mode } from "@/components/Player";
-import { EvidenceMark, Kicker, PillarGlyph, PillarLabel, SectionBar, btn } from "@/components/ui";
+import { EvidenceMark, Kicker, PillarGlyph, PillarLabel, SectionBar, btn, tint } from "@/components/ui";
 import { useBench } from "@/lib/bench";
 import { LIVE_NOW, MEMBERS, SCHEDULE, fullDate, pillarOf, type ClassItem } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
@@ -104,7 +104,7 @@ function ClassPanel({ c, prev, next, onGo }: { c: ClassItem; prev?: ClassItem; n
     return () => window.clearInterval(iv);
   }, [playing, mode, c.mins, doorway]);
   return (
-    <article className="flex min-w-0 flex-col gap-4 border border-line border-t-4 p-5 sm:p-7 lg:sticky lg:top-24" style={{ borderTopColor: p.colour, background: p.tint }}>
+    <article className="tint-bg flex min-w-0 flex-col gap-4 border border-line border-t-4 p-5 sm:p-7 lg:sticky lg:top-24" style={{ ...tint(p), borderTopColor: p.colour }}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <PillarLabel id={c.pillar} tag={c.tag} long />
         <span className="flex gap-2 text-xs">
