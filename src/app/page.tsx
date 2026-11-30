@@ -1,6 +1,6 @@
 import Link from "next/link";
 import HomeTabs from "@/components/HomeTabs";
-import { ComingNext, DatesLine, DoorwayPlayer, MarginList } from "./EditorialLive";
+import { ComingNext, DatesLine, DoorwayPlayer, IssueStrip, MarginList } from "./EditorialLive";
 import { InlineMedia, PreviewButton } from "@/components/Embed";
 import { HeroMotifs } from "@/components/Motifs";
 import { Kicker, PillarLabel, SectionBar, btn } from "@/components/ui";
@@ -30,6 +30,8 @@ export default function EditorialPage() {
           <p className="pretty font-serif text-[20px] leading-[1.5] text-ink2">{e.intro}</p>
         </div>
         </div>
+
+        <IssueStrip />
 
         <div className="grid gap-14 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-14">
@@ -69,8 +71,10 @@ export default function EditorialPage() {
                         {c.works.map((id) => {
                           const w = WORKS[id];
                           return (
-                            <Card key={id} href={`/work/${id}?via=topic`} pillar={w.pillar} kicker={pillarOf(w.pillar).short}
-                              title={w.title} meta={`${w.by} · ${w.video ? `${w.video.mins} min` : w.length}`} overlay={<PreviewButton id={id} />} picture={<InlineMedia id={id} />} summary={w.mechanism} />
+                            <div key={id} id={`work-${id}`} className="scroll-mt-28 transition-shadow">
+                            <Card href={`/work/${id}?via=topic`} pillar={w.pillar} kicker={pillarOf(w.pillar).short}
+                              title={w.title} meta={`${w.by} · ${w.video ? `${w.video.mins} min` : w.length}`} overlay={<PreviewButton id={id} />} picture={<InlineMedia id={id} tile />} summary={w.mechanism} />
+                            </div>
                           );
                         })}
                       </div>

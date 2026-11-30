@@ -15,12 +15,13 @@ export const clock = (sec: number) => {
 };
 const COUNTDOWN = 5;
 
-export default function Player({ title, mins, doorway, mode, setMode, t, setT, playing, setPlaying, credit, prompt, onWrite, onMark, fullLabel = "Full Lecture", clip = false, compact = false }: {
+export default function Player({ title, mins, doorway, mode, setMode, t, setT, playing, setPlaying, credit, prompt, onWrite, onMark, fullLabel = "Full Lecture", clip = false, compact = false, tiny = false }: {
   title: string; mins: number; doorway: [number, number]; mode: Mode; setMode: (m: Mode) => void;
   t: number; setT: (t: number) => void; playing: boolean; setPlaying: (p: boolean) => void;
   credit?: { channel: string; platform: string }; prompt: string; onWrite: () => void; onMark: () => void; fullLabel?: string;
   /** A short clip (for example around a note's moment): no switch, no moving on, no prompt. */ clip?: boolean;
   compact?: boolean;
+  /** Everything inside the picture itself, to fill a fixed-size tile (lists in Vibe). */ tiny?: boolean;
 }) {
   const uid = useId();
   const [a, b] = mode === "intro" || clip ? doorway : [0, mins * 60];
@@ -63,6 +64,41 @@ export default function Player({ title, mins, doorway, mode, setMode, t, setT, p
     setT(a + Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * len);
   };
   const switchTo = (m: Mode) => { setMode(m); setPlaying(false); setT(m === "intro" ? doorway[0] : 0); };
+
+  if (tiny) {
+    return (
+      <div className="stripes relative h-full w-full overflow-hidden">
+        <div className="absolute left-2 top-2 z-10 flex" role="group" aria-label="Length">
+          {(["intro", "full"] as Mode[]).map((m) => (
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => switchTo(m)}
+              className={`min-h-7 px-2 text-[10px] font-medium ${mode === m ? "bg-paper text-ink" : "bg-ink/60 text-paper hover:bg-ink"}`}>{m === "intro" ? "3-Min" : "Full"}</button>
+          ))}
+        </div>
+        {!introOver && !(finished && mode === "full") && (
+          <button type="button" onClick={toggle} aria-label={playing ? "Pause" : `Play ${title}`} className="absolute inset-0 flex items-center justify-center">
+            {playing ? <span className="absolute right-2 top-2 font-mono text-[10px] text-green-pale">● playing</span>
+              : <span className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-paper pl-1 text-paper" aria-hidden="true">▶</span>}
+          </button>
+        )}
+        {introOver && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-ink/75 p-2 text-center text-[11px] text-paper" aria-live="polite">
+            {left !== null && !stayed ? <>{fullLabel} in {left}s
+              <span className="flex gap-2"><button type="button" className="min-h-8 bg-paper px-2 text-ink" onClick={() => { setStayed(true); setLeft(null); }}>Stay here</button><button type="button" className="min-h-8 border border-paper px-2" onClick={toFull}>Go now</button></span></>
+              : <button type="button" className="min-h-8 bg-paper px-2 text-ink" onClick={toFull}>Play the {fullLabel.toLowerCase()}</button>}
+          </div>
+        )}
+        {finished && mode === "full" && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-ink/75 p-3 text-center text-paper">
+            <span className="line-clamp-2 font-serif text-[13px] italic">{prompt}</span>
+            <button type="button" className="min-h-8 bg-paper px-2 text-[11px] text-ink" onClick={onWrite}>Write about it</button>
+          </div>
+        )}
+        <span className="pointer-events-none absolute bottom-2 right-2 bg-ink/60 px-1.5 text-[10px] tabular-nums text-paper">{clock(pos)} / {clock(len)}</span>
+        <div onClick={scrub} role="slider" tabIndex={0} aria-label="Position" aria-valuemin={0} aria-valuemax={Math.round(len)} aria-valuenow={Math.round(pos)} aria-valuetext={clock(pos)}
+          className="absolute inset-x-0 bottom-0 h-1.5 cursor-pointer bg-paper/20"><div className="h-full bg-green-pale" style={{ width: `${(pos / len) * 100}%` }} /></div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">

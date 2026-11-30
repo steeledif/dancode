@@ -34,7 +34,7 @@ export function useMedia(id?: string): Media | undefined {
 }
 
 /** A player that keeps its own time. `clip` plays only [from, to]. */
-export function VideoPlayer({ m, clip, compact }: { m: Media; clip?: [number, number]; compact?: boolean }) {
+export function VideoPlayer({ m, clip, compact, tiny }: { m: Media; clip?: [number, number]; compact?: boolean; tiny?: boolean }) {
   const { setDraft, setOpen, draft } = useStudio();
   const doorway = clip ?? m.doorway;
   const [mode, setMode] = useState<Mode>("intro");
@@ -56,7 +56,7 @@ export function VideoPlayer({ m, clip, compact }: { m: Media; clip?: [number, nu
   return (
     <Player title={m.title} mins={mins} doorway={doorway} mode={mode} setMode={setMode} t={t} setT={setT} playing={playing} setPlaying={setPlaying}
       credit={m.credit} prompt={m.prompt} onWrite={() => write()} onMark={() => write(true)} fullLabel={m.isClass && !m.credit ? "Full Class" : "Full Lecture"}
-      clip={!!clip} compact={compact} />
+      clip={!!clip} compact={compact} tiny={tiny} />
   );
 }
 
@@ -128,7 +128,7 @@ export function FilmSpot({ title, note, className = "" }: { title: string; note:
 }
 
 /** Vibe: the video (or a reading's opening) sitting in place, with ⤢ Pop out to the same pop-up. */
-export function InlineMedia({ id }: { id: string }) {
+export function InlineMedia({ id, tile = false }: { id: string; tile?: boolean }) {
   const m = useMedia(id);
   const [open, setOpen] = useState(false);
   if (!m) return null;
@@ -138,7 +138,17 @@ export function InlineMedia({ id }: { id: string }) {
   );
   return (
     <div className="flex flex-col gap-2">
-      {m.mins ? <VideoPlayer m={m} compact /> : (
+      {tile ? (
+        // Every tile the same height, video or reading, so rows line up.
+        <div className="h-44 overflow-hidden">
+          {m.mins ? <VideoPlayer m={m} tiny /> : (
+            <div className="flex h-full flex-col border border-line bg-card px-3.5 py-3">
+              <div className="kicker mb-1 truncate">{m.reading ? `A reading · ${m.reading}` : "A reading"}</div>
+              <p className="line-clamp-6 font-serif text-[14px] leading-snug text-ink2">{m.opening}</p>
+            </div>
+          )}
+        </div>
+      ) : m.mins ? <VideoPlayer m={m} compact /> : (
         <div className="border border-line bg-card px-4 py-3">
           <div className="kicker mb-1">{m.reading ? `A reading · ${m.reading}` : "A reading"}</div>
           <p className="line-clamp-4 font-serif text-[15px] leading-relaxed text-ink2">{m.opening}</p>

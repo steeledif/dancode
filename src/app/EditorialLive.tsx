@@ -1,10 +1,13 @@
 "use client";
 // Parts of the Editorial page that follow the Curator's Bench: the dates line, "Coming next" and the Community Margin.
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { Motif, PILLAR_MOTIF } from "@/components/Motifs";
+import { PillarGlyph } from "@/components/ui";
 import { Kicker, SectionBar } from "@/components/ui";
 import { useBench } from "@/lib/bench";
 import { useMedia, VideoPlayer } from "@/components/Embed";
-import { MEMBERS, RUNNING, SHARED, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf } from "@/lib/content";
+import { MEMBERS, RUNNING, SHARED, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf, worksOfEditorial } from "@/lib/content";
 
 export function DatesLine() {
   const b = useBench();
@@ -69,5 +72,69 @@ export function DoorwayPlayer({ id }: { id: string }) {
       <span className="pointer-events-none absolute left-4 top-14 z-10 bg-paper px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">The Doorway · 3 min</span>
       <VideoPlayer m={m} />
     </div>
+  );
+}
+
+/** The issue's works across the page: about four at a time, looping round with arrows or a swipe.
+ *  It never moves by itself and never loads more. A tile takes you down to that work in the chapters. */
+export function IssueStrip() {
+  const works = worksOfEditorial(RUNNING);
+  const n = works.length;
+  const [start, setStart] = useState(0);
+  const [per, setPer] = useState(4);
+  const touch = useRef<number | null>(null);
+  useEffect(() => {
+    const fit = () => setPer(window.innerWidth < 640 ? 2 : window.innerWidth < 1024 ? 3 : 4);
+    fit(); window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+  const loops = n > per;
+  const shown = loops ? Array.from({ length: per }, (_, k) => works[(start + k) % n]) : works;
+  const move = (d: number) => setStart((s) => (s + d + n) % n);
+  const go = (id: string) => {
+    const el = document.getElementById(`work-${id}`);
+    if (!el) return;
+    const calm = document.documentElement.dataset.mode !== "vibrant" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    el.style.boxShadow = `0 0 0 3px ${pillarOf(works.find((w) => w.id === id)!.pillar).colour}`;
+    window.setTimeout(() => { el.style.boxShadow = ""; }, 1800);
+  };
+  return (
+    <section aria-label="This issue’s works" className="mb-14 -mt-4">
+      <div className="mb-2.5 flex items-center justify-between gap-3">
+        <span className="text-xs text-muted">{new Set(works.map((w) => w.pillar)).size} pillars, one topic</span>
+        {loops && (
+          <span className="flex gap-2">
+            <button type="button" onClick={() => move(-1)} aria-label="Previous works" className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card hover:border-ink">‹</button>
+            <button type="button" onClick={() => move(1)} aria-label="Next works" className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card hover:border-ink">›</button>
+          </span>
+        )}
+      </div>
+      <ul className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(per, n)}, minmax(0, 1fr))` }}
+        onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
+        onTouchEnd={(e) => { if (touch.current === null) return; const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 40 && loops) move(dx < 0 ? 1 : -1); touch.current = null; }}>
+        {shown.map((w) => {
+          const p = pillarOf(w.pillar);
+          return (
+            <li key={w.id}>
+              <button type="button" onClick={() => go(w.id)} className="group flex w-full flex-col overflow-hidden border border-line text-left hover:border-ink"
+                aria-label={`${p.name}: ${w.title}. Go to it in the chapters.`}>
+                <span className="plate relative flex aspect-[16/10] w-full items-center justify-center" style={{ backgroundColor: "#FBF9F3" }}>
+                  {w.video ? (
+                    <span className="stripes absolute inset-0 flex items-center justify-center">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-paper pl-1 text-paper" aria-hidden="true">▶</span>
+                    </span>
+                  ) : <Motif name={PILLAR_MOTIF[w.pillar]} accent={w.pillar} strength={2.6} background={false} className="h-[78%] w-auto" />}
+                </span>
+                <span className="tint-bg flex flex-1 flex-col gap-1 px-3 pb-3 pt-2.5" style={{ ["--t" as string]: p.tint, ["--c" as string]: p.colour }}>
+                  <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em]" style={{ color: p.colour }}><PillarGlyph id={w.pillar} size={9} />{p.short}</span>
+                  <span className="line-clamp-2 font-serif text-[16px] leading-snug group-hover:underline group-hover:underline-offset-4">{w.title}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
