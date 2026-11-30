@@ -17,6 +17,7 @@ export default function Footer() {
           <Link href="/standard" className="text-green hover:text-ink">Civil Standards</Link>
           <a href="/feed.xml" className="text-green hover:text-ink">RSS feed</a>
           <Link href="/bench" className="text-green hover:text-ink">Curator’s Bench (editors)</Link>
+          <span className="flex gap-4"><Link href="/privacy" className="text-green hover:text-ink">Privacy</Link><Link href="/terms" className="text-green hover:text-ink">Terms</Link></span>
         </nav>
         <p className="text-[13px] text-muted md:text-right">Effort over attention.<br />Preview build · all content shown is sample content.</p>
       </div>
