@@ -102,23 +102,23 @@ export default function Player({ title, mins, doorway, mode, setMode, t, setT, p
 
   return (
     <div className="flex flex-col gap-3">
-      {!clip && (
-        <div className="flex self-start rounded-[2px] border border-line" role="group" aria-label="Length">
-          {(["intro", "full"] as Mode[]).map((m) => (
-            <button key={m} type="button" aria-pressed={mode === m} onClick={() => switchTo(m)}
-              className={`min-h-10 whitespace-nowrap font-medium ${compact ? "px-3 text-xs" : "px-4 text-[13px]"} ${mode === m ? "bg-ink text-paper" : "bg-card text-ink hover:bg-hover"}`}>
-              {compact ? (m === "intro" ? "3-Min" : "Full") : m === "intro" ? "3-Min Intro" : `${fullLabel} · ${mins} min`}
-            </button>
-          ))}
-        </div>
-      )}
-
       <div className="stripes relative aspect-video overflow-hidden">
-        <div className="absolute bottom-4 left-4 right-4 font-mono text-xs text-[#8e8c84]">
+        {/* The length switch sits inside the picture, as on the Classes tiles (owner, 30 Nov 2026). */}
+        {!clip && (
+          <div className="absolute left-3 top-3 z-20 flex sm:left-4 sm:top-4" role="group" aria-label="Length">
+            {(["intro", "full"] as Mode[]).map((m) => (
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => switchTo(m)}
+                className={`min-h-9 whitespace-nowrap font-medium ${compact ? "px-2.5 text-xs" : "px-3 text-xs sm:min-h-10 sm:px-4 sm:text-[13px]"} ${mode === m ? "bg-paper text-ink" : "bg-ink/60 text-paper hover:bg-ink"}`}>
+                {compact ? (m === "intro" ? "3-Min" : "Full") : m === "intro" ? "3-Min Intro" : `${fullLabel} · ${mins} min`}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="absolute bottom-4 left-4 right-28 truncate font-mono text-xs text-[#8e8c84]">
           {(clip ? `clip ${clock(doorway[0])}–${clock(doorway[1])}` : mode === "intro" ? "3-min intro" : "full video") + " — " + title.toLowerCase()}
         </div>
         {credit && !playing && pos === 0 && (
-          <div className="absolute left-4 top-4 max-w-[80%] bg-paper px-2.5 py-1.5 text-[11px] text-ink">
+          <div className="absolute left-3 top-14 max-w-[80%] bg-paper/90 px-2.5 py-1.5 text-[11px] text-ink sm:left-4 sm:top-16">
             Plays through {credit.platform}’s own player · nothing loads until you press play
           </div>
         )}
@@ -128,7 +128,7 @@ export default function Player({ title, mins, doorway, mode, setMode, t, setT, p
           </button>
         )}
         {playing && (
-          <button type="button" onClick={toggle} aria-label="Pause" className="absolute inset-0 flex items-start justify-end p-4">
+          <button type="button" onClick={toggle} aria-label="Pause" className="absolute inset-0 flex items-end justify-end p-4">
             <span className="font-mono text-xs text-green-pale">● playing</span>
           </button>
         )}

@@ -70,7 +70,7 @@ export function DoorwayPlayer({ id }: { id: string }) {
   if (!m) return null;
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute left-4 top-14 z-10 bg-paper px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">The Doorway · 3 min</span>
+      <span className="pointer-events-none absolute right-3 top-3 z-10 hidden bg-green px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-paper sm:right-4 sm:top-4 sm:block">The Doorway · 3 min</span>
       <VideoPlayer m={m} />
     </div>
   );
@@ -153,7 +153,7 @@ export function ChapterWorks({ ids }: { ids: string[] }) {
   const card = (id: string, large = false) => {
     const w = WORKS[id];
     return (
-      <div id={`work-${id}`} className="h-full scroll-mt-28 transition-shadow">
+      <div id={`work-${id}`} className={`${large ? "" : "h-full "}scroll-mt-28 transition-shadow`}>
         <Card href={`/work/${id}?via=topic`} pillar={w.pillar} kicker={pillarOf(w.pillar).short} large={large}
           title={w.title} meta={`${w.by} · ${w.video ? `${w.video.mins} min` : w.length}`} overlay={<PreviewButton id={id} />}
           picture={<InlineMedia id={id} tile={!large} />} summary={w.mechanism} />
