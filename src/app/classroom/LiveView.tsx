@@ -3,9 +3,11 @@
 // 1. This issue's live class: large on the day (or by the Bench setting), otherwise a slim bar.
 // 2. Live now: Fellows' series classes on at this moment.  3. Coming up: everything booked.
 import Link from "next/link";
+import { useState } from "react";
+import { BrowseControls, START_BROWSE, type Browse } from "@/components/Browse";
 import { Kicker, PillarGlyph, PillarLabel, SectionBar, btn } from "@/components/ui";
 import { calendarFile, edLiveLarge, edLiveStart, liveState, useBench } from "@/lib/bench";
-import { LIVE_FELLOW, LIVE_NOW, MEMBERS, RUNNING, SCHEDULE, pillarOf, type Booked } from "@/lib/content";
+import { LIVE_FELLOW, LIVE_NOW, MEMBERS, RUNNING, SCHEDULE, pillarOf, type PillarId } from "@/lib/content";
 
 const timeText = (d: Date) => d.toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
 
@@ -22,12 +24,24 @@ export default function LiveView() {
   const now = new Date();
   const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const weekEnd = day(now) + 7 * 864e5;
-  const upcoming = SCHEDULE.map((s) => ({ ...s, start: new Date(s.at) })).filter((s) => liveState(s.start, s.mins) === "upcoming").sort((x, y) => x.start.getTime() - y.start.getTime());
-  const groups: [string, (Booked & { start: Date })[]][] = [
-    ["Today", upcoming.filter((s) => day(s.start) === day(now))],
-    ["This week", upcoming.filter((s) => day(s.start) > day(now) && day(s.start) < weekEnd)],
-    ["Later", upcoming.filter((s) => day(s.start) >= weekEnd)],
-  ];
+  const [f, setF] = useState<Browse>(START_BROWSE);
+  const filtered = f.pillar !== "all" || !!f.q.trim();
+  const q = f.view === "topic" ? f.q.trim().toLowerCase() : "";
+  const keep = (x: { pillar: PillarId; title: string; series: string; host: string }) =>
+    (f.pillar === "all" || x.pillar === f.pillar) && (!q || `${x.title} ${x.series} ${x.host}`.toLowerCase().includes(q));
+  const liveNow = LIVE_FELLOW.map((c) => ({ ...c, host: c.hosts.map((h) => h.name).join(" ") })).filter(keep)
+    .sort((x, y) => (f.newest ? 1 : -1) * x.title.localeCompare(y.title));
+  const upcoming = SCHEDULE.map((s) => ({ ...s, start: new Date(s.at) })).filter((s) => liveState(s.start, s.mins) === "upcoming").filter(keep)
+    .sort((x, y) => (f.newest ? 1 : -1) * (x.start.getTime() - y.start.getTime()));
+  /** By topic: grouped by series. By pillar: Live now in one list, Coming up by Today / This week / Later. */
+  function groupsOf<T extends { series: string; start?: Date }>(items: T[], byDay = false): [string, T[]][] {
+    const keys = f.view === "topic" ? [...new Set(items.map((x) => x.series))]
+      : byDay ? ["Today", "This week", "Later"] : [""];
+    const keyOf = (x: T) => f.view === "topic" ? x.series : !byDay ? ""
+      : day(x.start!) === day(now) ? "Today" : day(x.start!) < weekEnd ? "This week" : "Later";
+    const out = keys.map((k) => [k, items.filter((x) => keyOf(x) === k)] as [string, T[]]).filter(([, v]) => v.length);
+    return f.view === "pillar" && byDay && !f.newest ? out.reverse() : out;
+  }
 
   return (
     <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-10 sm:px-8">
@@ -67,34 +81,27 @@ export default function LiveView() {
         </section>
       )}
 
+      {/* Search and filters for Live now and Coming up (owner, 30 Nov 2026): one set for both. */}
+      <BrowseControls b={f} set={setF} search order={["Soonest first ↓", "Latest first ↑"]} searchLabel="Search classes, hosts or series…" />
+
       {/* 2. Live now */}
       <section className="mb-12" aria-labelledby="live-now">
         <SectionBar colour={pillarOf("history").colour} />
-        <h2 id="live-now" className="mb-5 border-b border-ink pb-2.5 font-serif text-2xl font-normal">Live now <span className="text-base text-muted">· {LIVE_FELLOW.length}</span></h2>
-        {LIVE_FELLOW.length === 0 ? <p className="font-serif italic text-muted">Nothing else is live right now. See what’s coming up below.</p> : (
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {LIVE_FELLOW.map((c) => (
-              <li key={c.id} className="flex flex-col overflow-hidden border border-line">
-                <Link href={`/classroom/live/${c.id}`} className="stripes relative block aspect-video" aria-label={`Join: ${c.title}`}>
-                  <span className="absolute left-3 top-3 bg-sienna px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white">● Live</span>
-                </Link>
-                <div className="tint-bg flex flex-1 flex-col gap-1.5 p-4" style={{ ["--t" as string]: pillarOf(c.pillar).tint, ["--c" as string]: pillarOf(c.pillar).colour }}>
-                  <PillarLabel id={c.pillar} />
-                  <Link href={`/classroom/live/${c.id}`} className="font-serif text-xl leading-snug hover:underline hover:underline-offset-4">{c.title}</Link>
-                  <span className="text-[13px] text-muted"><Person name={c.hosts[0].name} /> · {c.series}</span>
-                  <Link href={`/classroom/live/${c.id}`} className={`${btn.primary} mt-2 self-start`}>Join</Link>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <h2 id="live-now" className="mb-5 border-b border-ink pb-2.5 font-serif text-2xl font-normal">Live now <span className="text-base text-muted">· {liveNow.length}</span></h2>
+        {liveNow.length === 0 ? <p className="font-serif italic text-muted">{filtered ? "Nothing live matches what you picked." : "Nothing else is live right now. See what’s coming up below."}</p>
+          : groupsOf(liveNow).map(([g, items]) => (
+            <div key={g} className="mb-6">
+              {g && <Kicker className="mb-3">{g}</Kicker>}
+              <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{items.map((c) => <LiveCard key={c.id} c={c} />)}</ul>
+            </div>
+          ))}
       </section>
 
       {/* 3. Coming up */}
       <section aria-labelledby="coming-up">
         <SectionBar colour={pillarOf("frontier").colour} />
-        <h2 id="coming-up" className="mb-2 border-b border-ink pb-2.5 font-serif text-2xl font-normal">Coming up</h2>
-        {groups.map(([label, items]) => items.length > 0 && (
+        <h2 id="coming-up" className="mb-2 border-b border-ink pb-2.5 font-serif text-2xl font-normal">Coming up <span className="text-base text-muted">· {upcoming.length}</span></h2>
+        {groupsOf(upcoming, true).map(([label, items]) => (
           <div key={label} className="mt-5">
             <Kicker className="mb-1">{label}</Kicker>
             {items.map((s) => (
@@ -109,9 +116,25 @@ export default function LiveView() {
             ))}
           </div>
         ))}
-        {upcoming.length === 0 && <p className="mt-4 font-serif italic text-muted">Nothing booked yet.</p>}
+        {upcoming.length === 0 && <p className="mt-4 font-serif italic text-muted">{filtered ? "Nothing coming up matches what you picked." : "Nothing booked yet."}</p>}
         <p className="mt-6 text-[13px] text-muted">Missed one? Recordings of past live classes are in <Link href="/classroom?tab=classes" className="text-green underline underline-offset-4">Classes</Link>.</p>
       </section>
     </main>
+  );
+}
+
+function LiveCard({ c }: { c: (typeof LIVE_FELLOW)[number] }) {
+  return (
+    <li className="flex flex-col overflow-hidden border border-line">
+      <Link href={`/classroom/live/${c.id}`} className="stripes relative block aspect-video" aria-label={`Join: ${c.title}`}>
+        <span className="absolute left-3 top-3 bg-sienna px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white">● Live</span>
+      </Link>
+      <div className="tint-bg flex flex-1 flex-col gap-1.5 p-4" style={{ ["--t" as string]: pillarOf(c.pillar).tint, ["--c" as string]: pillarOf(c.pillar).colour }}>
+        <PillarLabel id={c.pillar} />
+        <Link href={`/classroom/live/${c.id}`} className="font-serif text-xl leading-snug hover:underline hover:underline-offset-4">{c.title}</Link>
+        <span className="text-[13px] text-muted"><Person name={c.hosts[0].name} /> · {c.series}</span>
+        <Link href={`/classroom/live/${c.id}`} className={`${btn.primary} mt-2 self-start`}>Join</Link>
+      </div>
+    </li>
   );
 }

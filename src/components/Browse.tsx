@@ -10,8 +10,9 @@ export type View = "pillar" | "topic";
 export type Browse = { view: View; pillar: PillarId | "all"; newest: boolean; q: string };
 export const START_BROWSE: Browse = { view: "topic", pillar: "all", newest: true, q: "" };
 
-export function BrowseControls({ b, set, search = false, extra }: {
+export function BrowseControls({ b, set, search = false, extra, order = ["Newest first ↓", "Oldest first ↑"], searchLabel = "Search topics…" }: {
   b: Browse; set: (b: Browse) => void; search?: boolean; extra?: React.ReactNode;
+  /** Words for the order button: [first way, other way]. */ order?: [string, string]; searchLabel?: string;
 }) {
   const pillarView = b.view === "pillar";
   return (
@@ -28,12 +29,12 @@ export function BrowseControls({ b, set, search = false, extra }: {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {search && b.view === "topic" && (
-            <input type="search" value={b.q} onChange={(e) => set({ ...b, q: e.target.value })} aria-label="Search topics"
-              placeholder="Search topics…" className="min-h-10 w-48 border border-line bg-card px-3 text-sm" />
+            <input type="search" value={b.q} onChange={(e) => set({ ...b, q: e.target.value })} aria-label={searchLabel.replace("…", "")}
+              placeholder={searchLabel} className="min-h-10 w-48 border border-line bg-card px-3 text-sm" />
           )}
           <button type="button" onClick={() => set({ ...b, newest: !b.newest })}
-            className="min-h-10 border-b border-ink px-1 text-[13px]" aria-label={`Sorted ${b.newest ? "newest" : "oldest"} first. Change order`}>
-            {b.newest ? "Newest first ↓" : "Oldest first ↑"}
+            className="min-h-10 border-b border-ink px-1 text-[13px]" aria-label={`${b.newest ? order[0] : order[1]}. Change order`}>
+            {b.newest ? order[0] : order[1]}
           </button>
         </div>
       </div>
