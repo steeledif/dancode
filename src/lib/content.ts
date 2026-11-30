@@ -288,10 +288,27 @@ export const LIVE_NOW = {
   ],
 };
 
-export const SCHEDULE = [
-  { when: "Thu 3 Dec · 19:00", title: "Ask a physio: strength after sixty", host: "Mira Okonkwo-Hale", series: "Strength Across a Lifetime", pillar: "body" as PillarId },
-  { when: "Thu 10 Dec · 19:00", title: "Walls that move", host: "Hana Mori", series: "Building to Last", pillar: "history" as PillarId },
-  { when: "Thu 17 Dec · 19:00", title: "Rehearsing misfortune, with Seneca", host: "The editor", series: "This Issue's Editorial", pillar: "philosophy" as PillarId },
+export type Booked = { id: string; when: string; at: string; mins: number; title: string; host: string; series: string; pillar: PillarId };
+export const SCHEDULE: Booked[] = [
+  { id: "physio", when: "Thu 3 Dec · 19:00", at: "2026-12-03T19:00", mins: 60, title: "Ask a physio: strength after sixty", host: "Mira Okonkwo-Hale", series: "Strength Across a Lifetime", pillar: "body" },
+  { id: "walls", when: "Thu 10 Dec · 19:00", at: "2026-12-10T19:00", mins: 60, title: "Walls that move", host: "Hana Mori", series: "Building to Last", pillar: "history" },
+  { id: "seneca", when: "Thu 17 Dec · 19:00", at: "2026-12-17T19:00", mins: 90, title: "Rehearsing misfortune, with Seneca", host: "The editor", series: "This Issue's Editorial", pillar: "philosophy" },
+];
+
+/** A Fellow's series class that is live right now (sample: always "now" in this preview). */
+export const LIVE_FELLOW = [
+  {
+    id: "stone-now", title: "Reading a stone wall", series: "Building to Last", pillar: "history" as PillarId, mins: 60,
+    blurb: "A live walk-through of a dry-stone wall: what holds it, where it moves, and what that teaches about endurance.",
+    hosts: [{ name: "Hana Mori", kind: "Fellow & Host", badge: "Architect · Fellow", cam: "camera — fellow", bio: "Draws and photographs structures that last. Author of the series Building to Last." }],
+    arc: [
+      ["0:00", "What you’re looking at", "The batter, the hearting and the through-stones", "Done"],
+      ["0:20", "Where a wall moves", "Settling without cracking", "Now"],
+      ["0:45", "Your questions", "The host answers a handful", "Next"],
+    ] as [string, string, string, string][],
+    reflection: "What in your life holds because it is allowed to move a little?",
+    table: [{ text: "Do dry-stone walls need any upkeep at all?", who: "Asked by a member studying History" }],
+  },
 ];
 
 /* ---------- Members and The Commons ---------- */
@@ -299,7 +316,7 @@ export const SCHEDULE = [
 export type Member = { id: string; name: string; role: string; bio: string; tier: "Classmate" | "Fellow" | "Host"; letters: boolean };
 export const MEMBERS: Member[] = [
   { id: "m-mira", name: "Mira Okonkwo-Hale", role: "Physiotherapist, Lagos", bio: "Rehabilitates runners and writes about recovery.", tier: "Host", letters: true },
-  { id: "m-hana", name: "Hana Mori", role: "Architect, Kyoto", bio: "Draws and photographs structures that last.", tier: "Fellow", letters: true },
+  { id: "m-hana", name: "Hana Mori", role: "Architect, Kyoto", bio: "Draws and photographs structures that last.", tier: "Host", letters: true },
   { id: "m-tomas", name: "Tomás Ferreira", role: "Poet and archivist, Porto", bio: "Writes poems beside primary sources.", tier: "Classmate", letters: true },
   { id: "m-ines", name: "Ines Varga", role: "Scientific illustrator, Vienna", bio: "Redraws old scientific plates from new evidence.", tier: "Classmate", letters: false },
   { id: "m-daniel", name: "Daniel Ashworth", role: "Nurse, Leeds", bio: "Records voice notes on the walk home from night shifts.", tier: "Classmate", letters: true },

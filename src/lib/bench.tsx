@@ -38,6 +38,8 @@ type Saved = {
   approvals: 1 | 2;
   aiService: "gemini-free" | "off";
   previewFellow: boolean;
+  /** This issue's live class: when it is, how long, and when it shows large on Live classes. */
+  edLive: { at: string | null; mins: number; grow: "day" | "live" | "days"; days: number };
 };
 
 const START: Saved = {
@@ -55,6 +57,7 @@ const START: Saved = {
   hidden: [], kept: [],
   approvals: 1, aiService: "gemini-free",
   previewFellow: false,
+  edLive: { at: null, mins: 90, grow: "day", days: 2 },
 };
 const KEY = "bic-bench-v1";
 
@@ -163,3 +166,32 @@ export function useBench() {
 }
 
 export const newId = (p: string) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+/** When this issue's live class starts (default: today at 7pm, so the preview shows it). */
+export function edLiveStart(at: string | null) {
+  if (at) return new Date(at);
+  const d = new Date(); d.setHours(19, 0, 0, 0); return d;
+}
+/** Whether a class is on now, later, or over. */
+export function liveState(start: Date, mins: number, now = new Date()): "upcoming" | "live" | "over" {
+  const end = start.getTime() + mins * 60000;
+  return now.getTime() < start.getTime() ? "upcoming" : now.getTime() <= end ? "live" : "over";
+}
+/** Whether this issue's live class shows large, by the Bench setting. */
+export function edLiveLarge(e: { at: string | null; mins: number; grow: "day" | "live" | "days"; days: number }, now = new Date()) {
+  const start = edLiveStart(e.at), st = liveState(start, e.mins, now);
+  if (st === "live") return true;
+  if (st === "over" || e.grow === "live") return false;
+  if (e.grow === "day") return start.toDateString() === now.toDateString();
+  return start.getTime() - now.getTime() <= e.days * 864e5;
+}
+/** A calendar file (.ics) the visitor can save. */
+export function calendarFile(title: string, start: Date, mins: number, where = "Best in Class · The Classroom") {
+  const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const end = new Date(start.getTime() + mins * 60000);
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Best in Class//EN", "BEGIN:VEVENT", `UID:${f(start)}-${title.replace(/\W+/g, "")}@bestinclass`, `DTSTAMP:${f(new Date())}`,
+    `DTSTART:${f(start)}`, `DTEND:${f(end)}`, `SUMMARY:${title}`, `LOCATION:${where}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  const a = document.createElement("a"); a.href = url; a.download = `${title.replace(/[^\w ]+/g, "").trim() || "class"}.ics`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

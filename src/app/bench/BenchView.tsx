@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Kicker, PillarGlyph, SectionBar, btn, chipClass, tint } from "@/components/ui";
-import { YOU, newId, useBench, type PlannedEditorial } from "@/lib/bench";
+import { YOU, edLiveLarge, newId, useBench, type PlannedEditorial } from "@/lib/bench";
 import {
   CLASSES, EDITORIALS, EVIDENCE, MEMBERS, PILLARS, SHARED, WORKS, dayMonth, endOf, fullDate, pillarOf,
   type ClassItem, type Evidence, type PillarId,
@@ -106,6 +106,16 @@ function Editorials() {
             );
           })}
         </div>
+      </Section>
+      <Section title="This issue’s live class" colour={pillarOf("history").colour} note="When the live class is, how long it runs, and when it shows large at the top of Live classes. The rest of the time it shows as a slim bar.">
+        <div className="grid gap-4 border border-line bg-sheet p-4 md:grid-cols-[minmax(0,1.2fr)_110px_minmax(0,1.2fr)_110px] md:items-end">
+          <label className={label}>Date and time<input type="datetime-local" className={input} value={b.edLive.at ?? ""} onChange={(e) => b.set((s) => ({ edLive: { ...s.edLive, at: e.target.value || null } }))} /></label>
+          <label className={label}>Minutes<input type="number" min={15} className={input} value={b.edLive.mins} onChange={(e) => b.set((s) => ({ edLive: { ...s.edLive, mins: num(e.target.value, 15) } }))} /></label>
+          <label className={label}>Show it large<select className={input} value={b.edLive.grow} onChange={(e) => b.set((s) => ({ edLive: { ...s.edLive, grow: e.target.value as "day" | "live" | "days" } }))}>
+            <option value="day">On the day</option><option value="live">Only while it’s live</option><option value="days">From some days before</option></select></label>
+          {b.edLive.grow === "days" && <label className={label}>Days before<input type="number" min={1} className={input} value={b.edLive.days} onChange={(e) => b.set((s) => ({ edLive: { ...s.edLive, days: num(e.target.value) } }))} /></label>}
+        </div>
+        <p className="mt-2 text-xs text-muted">{b.edLive.at ? "" : "No date set yet, so the preview treats it as today at 7pm. "}Right now it shows {edLiveLarge(b.edLive) ? "large" : "as a slim bar"}.</p>
       </Section>
       <Section title="Planned editorials" colour={pillarOf("frontier").colour} note={`Up to 12 planned ahead. Only the next one shows on the site, as “Coming next”. Each starts by itself on its start date. ${planned.length} of 12 planned.`}>
         <div className="flex flex-col gap-4">

@@ -31,18 +31,16 @@ export default function EditorialPage() {
 
         <div className="grid gap-14 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-14">
-            <article className="flex flex-col gap-5">
+            <article className="flex flex-col gap-4">
+              <div>
+                <div className="kicker mb-2 !text-green">This chapter’s Doorway · Chapter {ch.n} of {e.chapters.length}: {ch.title}</div>
+                <h2 className="mb-1 font-serif text-[32px] font-normal leading-tight">{doorway.title}</h2>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted"><span>{doorway.by}</span><PillarLabel id={doorway.pillar} /></div>
+              </div>
               <DoorwayPlayer id={doorway.id} />
               <div className="flex flex-wrap items-end justify-between gap-6">
-                <div className="min-w-0 flex-[1_1_360px]">
-                  <PillarLabel id={doorway.pillar} />
-                  <h2 className="mb-2 mt-1.5 font-serif text-[32px] font-normal leading-tight">{doorway.title}</h2>
-                  <p className="pretty mb-1.5 max-w-[560px] text-ink2">{ch.desc}</p>
-                  <div className="text-[13px] text-muted">{doorway.by}</div>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <Link href={`/work/${doorway.id}?via=topic`} className={btn.outline}>Open the full page</Link>
-                </div>
+                <p className="pretty min-w-0 max-w-[560px] flex-[1_1_360px] text-ink2">{ch.desc}</p>
+                <Link href={`/work/${doorway.id}?via=topic`} className={btn.outline}>Open the full page</Link>
               </div>
             </article>
 
@@ -83,12 +81,12 @@ export default function EditorialPage() {
             <Link href="/classroom" className="flex flex-wrap items-center justify-between gap-6 bg-green p-7 text-paper sm:p-9">
               <span className="block min-w-0 flex-[1_1_360px]">
                 <span className="mb-3 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-green-pale">
-                  <span className="pulse h-[7px] w-[7px] rounded-full bg-[#9fd3b0]" />The Classroom · Live now
+                  <span className="pulse h-[7px] w-[7px] rounded-full bg-[#9fd3b0]" />The Classroom · This issue’s live class
                 </span>
                 <span className="mb-2 block font-serif text-[30px] leading-tight">{LIVE_NOW.title}</span>
-                <span className="block text-sm text-green-pale">This issue’s live class, with the editor and Fellow Mira Okonkwo-Hale</span>
+                <span className="block text-sm text-green-pale">With the editor and Fellow Mira Okonkwo-Hale</span>
               </span>
-              <span className="border border-paper px-5 py-3 text-sm font-medium">Take a seat →</span>
+              <span className="border border-paper px-5 py-3 text-sm font-medium">See the live classes →</span>
             </Link>
 
             <ComingNext />
@@ -96,7 +94,7 @@ export default function EditorialPage() {
 
           <aside className="min-w-0 border-t border-line pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
             <SectionBar colour={pillarOf("medicine").colour} />
-            <Kicker className="mb-2">The Community Margin</Kicker>
+            <h2 className="mb-2 font-serif text-[26px] font-normal leading-tight">The Community Margin</h2>
             <p className="mb-7 font-serif text-[17px] italic leading-snug text-ink2">Shared notes members made in response to this issue, chosen by the editor. Highlight any passage to cite it.</p>
             <MarginList />
             <p className="mt-5 text-[13px] text-muted">Citations are private. The author receives a quiet note that their words travelled into someone’s Studio.</p>

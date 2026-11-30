@@ -7,6 +7,7 @@ import { Card } from "@/components/Card";
 import { InlineMedia, PreviewButton } from "@/components/Embed";
 import { HeroMotifs } from "@/components/Motifs";
 import { useBench } from "@/lib/bench";
+import LiveView from "./LiveView";
 import { PILLARS, MEMBERS, LIVE_NOW, SCHEDULE, dayMonth, fullDate, pillarOf, type ClassItem } from "@/lib/content";
 
 type Tab = "live" | "classes";
@@ -26,100 +27,8 @@ export default function ClassroomView({ start }: { start: Tab }) {
           ))}
         </div>
       </div>
-      {tab === "live" ? <Live /> : <Classes />}
+      {tab === "live" ? <LiveView /> : <Classes />}
     </>
-  );
-}
-
-function Live() {
-  const [q, setQ] = useState("");
-  const [hint, setHint] = useState("");
-  const [mine, setMine] = useState<string[]>([]);
-  const offer = () => {
-    const t = q.trim();
-    if (t.split(/\s+/).length < 6) return setHint("Take a moment: a full sentence helps the hosts understand what you’re reaching for.");
-    setMine((m) => [...m, t]); setQ(""); setHint("Thank you. Your question is with the hosts.");
-  };
-  return (
-    <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-12 sm:px-8">
-      <div className="relative isolate mb-10">
-        <HeroMotifs a="amphitheatre" b="laurel" accentA="history" accentB="body" />
-        <div className="max-w-[760px]">
-        <div className="mb-3.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-green">
-          <span className="pulse h-[7px] w-[7px] rounded-full bg-[#2d6a4f]" />Live now · Featured · This issue’s live class
-        </div>
-        <h1 className="mb-3.5 font-serif text-[clamp(36px,5vw,56px)] font-normal leading-[1.05] tracking-[-0.015em]">{LIVE_NOW.title}</h1>
-        <p className="pretty font-serif text-[19px] text-ink2">{LIVE_NOW.blurb}</p>
-        </div>
-      </div>
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-7">
-          <div className="grid gap-3 sm:grid-cols-2">
-            {LIVE_NOW.hosts.map((h) => (
-              <div key={h.name} className="stripes relative aspect-[4/3]">
-                <div className="absolute left-3.5 top-3.5 font-mono text-[11px] text-[#8e8c84]">{h.cam}</div>
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 to-transparent px-4 py-3.5 text-paper">
-                  <div className="font-serif text-[19px]">{h.name}</div>
-                  <div className="text-xs text-[#cfcdc6]">{h.badge}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="grid gap-7 sm:grid-cols-2">
-            {LIVE_NOW.hosts.map((h) => (
-              <div key={h.name}><Kicker className="mb-2">{h.kind}</Kicker>
-                <div className="mb-1.5 font-serif text-[21px]"><Person name={h.name} /></div><p className="pretty text-sm text-ink2">{h.bio}</p></div>
-            ))}
-          </div>
-          <div>
-            <SectionBar colour={pillarOf("history").colour} />
-            <Kicker className="border-b border-ink pb-2.5">Tonight’s arc · 90 minutes</Kicker>
-            {LIVE_NOW.arc.map(([time, title, note, state]) => (
-              <div key={time} className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-baseline gap-4 border-b border-line py-4">
-                <span className="text-[13px] tabular-nums text-muted">{time}</span>
-                <div><div className="font-serif text-lg">{title}</div><div className="text-[13px] text-muted">{note}</div></div>
-                <span className={`text-xs font-medium ${state === "Now" ? "text-green" : "text-muted"}`}>{state}</span>
-              </div>
-            ))}
-          </div>
-          <section>
-            <SectionBar colour={pillarOf("frontier").colour} />
-            <Kicker className="mb-5 border-b border-ink pb-2.5">Coming up live</Kicker>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {SCHEDULE.map((s) => (
-                <Card key={s.title} pillar={s.pillar} kicker={s.when} title={s.title} meta={<><Person name={s.host} /> · {s.series}</>} />
-              ))}
-            </div>
-            <p className="mt-3 text-[13px] text-muted">When nothing is live, this page shows what’s coming up.</p>
-          </section>
-        </div>
-        <aside className="flex min-w-0 flex-col gap-6">
-          <div className="bg-green p-7 text-paper">
-            <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-green-pale">Live reflection · sit with this for a minute</div>
-            <div className="pretty font-serif text-[25px] leading-snug">{LIVE_NOW.reflection}</div>
-          </div>
-          <div className="flex flex-col gap-3 border border-line bg-sheet p-6">
-            <label htmlFor="q" className="font-serif text-[22px]">Submit a thoughtful question</label>
-            <p className="text-[13px] text-muted">One or two sentences is plenty. Questions are read by the hosts, not ranked by the room.</p>
-            <textarea id="q" value={q} onChange={(e) => { setQ(e.target.value); setHint(""); }} placeholder="I’ve been wondering…"
-              className="min-h-28 resize-y border border-line bg-card px-3.5 py-3 font-serif text-[17px]" />
-            <div aria-live="polite">{hint && <div className="text-[13px] text-muted">{hint}</div>}</div>
-            <button type="button" className={`${btn.primary} self-end`} onClick={offer}>Offer this question</button>
-            {mine.length > 0 && (
-              <div className="flex flex-col gap-2.5 border-t border-line pt-3">
-                {mine.map((m, i) => <div key={i}><div className="font-serif">{m}</div><div className="text-xs text-green">With the hosts for the closing discussion</div></div>)}
-              </div>
-            )}
-          </div>
-          <div>
-            <Kicker className="mb-3">On the table tonight</Kicker>
-            {LIVE_NOW.table.map((t) => (
-              <div key={t.text} className="border-t border-line py-3.5"><div className="font-serif text-[17px]">“{t.text}”</div><div className="mt-1 text-xs text-muted">{t.who}</div></div>
-            ))}
-          </div>
-        </aside>
-      </div>
-    </main>
   );
 }
 
