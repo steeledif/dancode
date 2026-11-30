@@ -56,12 +56,12 @@ export default function EditorialPage() {
                 const state = c.n < ch.n ? "past" : c.n === ch.n ? "now" : "coming";
                 const opens = new Date(e.start + "T12:00:00Z"); opens.setUTCDate(opens.getUTCDate() + Math.round((c.n - 1) * (e.weeks / e.chapters.length) * 7));
                 return (
-                  <div key={c.n} className={`grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 border-b border-line py-7 transition-opacity sm:grid-cols-[150px_minmax(0,1fr)] ${state === "now" ? "my-3 border-l-4 border-l-green bg-[#EEF3EC] px-5 sm:px-6" : state === "past" ? "opacity-[0.72] hover:opacity-100 focus-within:opacity-100" : "opacity-[0.55] hover:opacity-100 focus-within:opacity-100"}`}>
+                  <div key={c.n} className={`grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 border-b border-line py-7 transition-opacity sm:grid-cols-[150px_minmax(0,1fr)] ${state === "now" ? "my-3 border-l-4 border-l-green bg-[#EEF3EC] px-5 sm:px-6" : state === "past" ? "dim-past" : "dim-coming"}`}>
                     <div className="flex flex-row flex-wrap items-center gap-3 sm:flex-col sm:items-start">
                       <div className="kicker !tracking-[0.14em]">Chapter {c.n}</div>
                       <div className="text-xs text-muted">{c.weeks}</div>
                       {state === "now" && <span className="bg-green px-3 py-1.5 text-[13px] font-semibold uppercase tracking-[0.1em] text-paper">Now reading</span>}
-                      {state === "past" && <span className="bg-line px-3 py-1.5 text-[13px] font-medium text-ink2">✓ Revisit</span>}
+                      {state === "past" && <span className="bg-line px-3 py-1.5 text-[13px] font-medium text-ink">✓ Revisit</span>}
                       {state === "coming" && <span className="border border-ink2 px-3 py-1.5 text-[13px] font-medium text-ink2">Coming · starts {dayMonth(opens.toISOString().slice(0, 10))}</span>}
                     </div>
                     <div>

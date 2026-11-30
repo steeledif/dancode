@@ -111,7 +111,7 @@ function ClassStep({ c, n }: { c: ClassItem; n: number }) {
       <span className="mt-1 block text-xs text-muted">{c.comingSoon ? `Coming soon · ${dayMonth(c.date)}` : c.credit ? `${c.mins} min · from ${c.credit.platform}` : `${c.mins} min`}</span>
     </>
   );
-  return c.comingSoon ? <div className="opacity-60">{inner}</div> : <Link href={`/class/${c.id}`} className="block hover:[&>span:nth-child(3)]:underline">{inner}</Link>;
+  return c.comingSoon ? <div className="[&_.font-serif]:text-ink2">{inner}</div> : <Link href={`/class/${c.id}`} className="block hover:[&>span:nth-child(3)]:underline">{inner}</Link>;
 }
 
 

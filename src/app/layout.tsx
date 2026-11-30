@@ -30,8 +30,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BenchProvider>
         <StudioProvider>
           <div className="flex min-h-screen flex-col">
+            <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:bg-ink focus:px-4 focus:py-3 focus:text-sm focus:text-paper">Skip to content</a>
             <Header />
-            <div className="flex-1">{children}</div>
+            <div id="content" tabIndex={-1} className="flex-1 outline-none">{children}</div>
             <Footer />
           </div>
           <CiteLayer />

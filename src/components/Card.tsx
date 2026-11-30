@@ -31,12 +31,12 @@ export function Card({ href, pillar, kicker, title, meta, children, picture, ove
   return (
     <div className="flex h-full flex-col overflow-hidden border border-line">
       <div className="relative">
-        {picture ? (
+        <div data-pic>{picture ? (
           <>
             <div className="quiet-only">{href ? <Link href={href} tabIndex={-1} aria-hidden="true">{drawing}</Link> : drawing}</div>
             <div className="vib-only bg-sheet p-3">{picture}</div>
           </>
-        ) : href ? <Link href={href} tabIndex={-1} aria-hidden="true">{drawing}</Link> : drawing}
+        ) : href ? <Link href={href} tabIndex={-1} aria-hidden="true">{drawing}</Link> : drawing}</div>
         {overlay && <div className="quiet-only absolute right-3 top-3">{overlay}</div>}
       </div>
       {href

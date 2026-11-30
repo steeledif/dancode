@@ -74,7 +74,7 @@ export default function MemberClasses({ memberId, start }: { memberId: string; s
             <SectionBar colour={pillarOf("frontier").colour} />
             <Kicker className="mb-1 border-b border-ink pb-2">Coming soon · {soon.length}</Kicker>
             {soon.map((c) => (
-              <div key={c.id} className="flex flex-col gap-1 border-b border-line px-4 py-4 opacity-75">
+              <div key={c.id} className="flex flex-col gap-1 border-b border-line px-4 py-4">
                 <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: pillarOf(c.pillar).colour }}><PillarGlyph id={c.pillar} />{pillarOf(c.pillar).short} · {fullDate(c.date)}</span>
                 <span className="font-serif text-xl leading-tight">{c.title}</span>
                 <span className="text-xs text-muted">{seriesTitle(c)}</span>

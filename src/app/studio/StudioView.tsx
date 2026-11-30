@@ -46,13 +46,15 @@ export default function StudioView({ note }: { note?: string }) {
 
       <div className="mb-8"><ModeSwitch /></div>
 
-      <div className="mb-8 flex gap-6 overflow-x-auto border-b border-line" role="tablist" aria-label="My Studio">
+      <div className="mb-8 flex items-end gap-6 border-b border-line">
+      <div className="-mb-px flex min-w-0 flex-1 gap-6 overflow-x-auto" role="tablist" aria-label="My Studio">
         {tabs.map(([k, label, n]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
             className={`-mb-px whitespace-nowrap border-b-2 pb-3 text-sm font-medium ${tab === k ? "border-green text-green" : "border-transparent text-muted hover:text-ink"}`}>
             {label}{n !== undefined && <span className="ml-1.5 text-xs text-muted">{n}</span>}
           </button>
         ))}
+      </div>
         <Link href="/letters" className="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm font-medium text-muted no-underline hover:text-ink">Letters →</Link>
       </div>
 
