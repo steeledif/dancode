@@ -14,15 +14,19 @@ import { useStudio } from "@/lib/studio";
 const input = "min-h-10 border border-line bg-card px-3 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
 const TABS = [
-  ["editorials", "Editorials"], ["tags", "Pillars & tags"], ["margin", "Community Margin"], ["classes", "Import lectures"],
+  ["editorials", "Editorials"], ["suggest", "Suggest works"], ["tags", "Pillars & tags"], ["margin", "Community Margin"], ["classes", "Import lectures"],
   ["review", "Review"], ["fellows", "Fellows & Hosts"], ["moderation", "Moderation"], ["settings", "Settings"],
 ] as const;
+/** The five curator jobs (owner, 30 Nov 2026). The editor sees everything except "Suggest works", which is the curator's form. */
+const CURATOR_TABS = ["review", "moderation", "suggest", "margin", "tags"];
 type Tab = (typeof TABS)[number][0];
 
 export default function BenchView() {
   const b = useBench();
   const { flagged } = useStudio();
-  const [tab, setTab] = useState<Tab>("editorials");
+  const [tabPicked, setTab] = useState<Tab>("editorials");
+  const shown = TABS.filter(([k]) => (b.asCurator ? CURATOR_TABS.includes(k) : k !== "suggest"));
+  const tab: Tab = shown.some(([k]) => k === tabPicked) ? tabPicked : shown[0][0];
   const reviewCount = b.series.flatMap((s) => s.classes).filter((c) => c.status === "review").length;
   const modCount = flagged.filter((id) => !b.hidden.includes(id) && !b.kept.includes(id)).length;
   const badge: Partial<Record<Tab, number>> = { review: reviewCount, moderation: modCount, fellows: b.hostCandidate ? 1 : 0 };
@@ -34,10 +38,31 @@ export default function BenchView() {
           <Kicker className="mb-2">Editors only</Kicker>
           <h1 className="font-serif text-[clamp(34px,5vw,52px)] font-normal leading-tight">Curator’s Bench</h1>
         </div>
-        <p className="max-w-md text-[13px] text-muted">Preview: until accounts arrive, changes here are kept only in this browser and only change what this browser shows. Editor sign-in comes with accounts.</p>
+        <div className="flex max-w-md flex-col gap-3">
+          <div className="flex self-start rounded-[2px] border border-line" role="group" aria-label="See the Bench as">
+            {([[false, "Editor"], [true, "Curator (preview)"]] as const).map(([v, l]) => (
+              <button key={l} type="button" aria-pressed={b.asCurator === v} onClick={() => b.set(() => ({ asCurator: v }))}
+                className={`min-h-10 px-4 text-[13px] font-medium ${b.asCurator === v ? "bg-ink text-paper" : "bg-card text-ink hover:bg-hover"}`}>{l}</button>
+            ))}
+          </div>
+          <p className="text-[13px] text-muted">Preview: until accounts arrive, changes here are kept only in this browser and only change what this browser shows. Editor sign-in comes with accounts.</p>
+        </div>
       </div>
+      {b.asCurator && (
+        <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 border border-line bg-sheet px-5 py-4 text-[14px] text-ink2">
+          <p className="flex-[1_1_320px]"><strong className="font-medium text-ink">You’re seeing what a curator sees.</strong> Curators recommend; the editor decides. In the full build, a curator’s choices here go to the editor to confirm, and they see only their own pillars.</p>
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Your pillars">
+            <span className="text-xs text-muted">Your pillars (up to 2)</span>
+            {PILLARS.map((p) => {
+              const on = b.curatorPillars.includes(p.id);
+              return <button key={p.id} type="button" aria-pressed={on} className={chipClass(on)} style={on ? { background: p.colour, borderColor: p.colour } : undefined}
+                onClick={() => b.set((s) => ({ curatorPillars: on ? s.curatorPillars.filter((x) => x !== p.id) : [...s.curatorPillars, p.id].slice(-2) }))}>{p.short}</button>;
+            })}
+          </div>
+        </div>
+      )}
       <div className="mb-8 flex gap-5 overflow-x-auto border-b border-line" role="tablist" aria-label="Curator’s Bench">
-        {TABS.map(([k, l]) => (
+        {shown.map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
             className={`-mb-px whitespace-nowrap border-b-2 pb-3 text-sm font-medium ${tab === k ? "border-green text-green" : "border-transparent text-muted hover:text-ink"}`}>
             {l}{badge[k] ? <span className="ml-1.5 rounded-full bg-sienna px-1.5 text-[11px] text-white">{badge[k]}</span> : null}
@@ -47,6 +72,7 @@ export default function BenchView() {
       {!b.ready ? <p className="text-muted">Loading…</p> : (
         <>
           {tab === "editorials" && <Editorials />}
+          {tab === "suggest" && <Suggest />}
           {tab === "tags" && <Tags />}
           {tab === "margin" && <Margin />}
           {tab === "classes" && <Imports />}
@@ -91,6 +117,7 @@ function Editorials() {
   const planned = [...b.planned].sort((a, c) => a.start.localeCompare(c.start));
   return (
     <>
+      <Suggestions />
       <Section title="Running and past editorials" colour={pillarOf("body").colour} note="Change how many weeks an editorial runs, or how many live classes it has. The dates on the site follow.">
         <div className="flex flex-col">
           {[...EDITORIALS].sort((a, c) => c.start.localeCompare(a.start)).map((e) => {
@@ -476,3 +503,62 @@ function Settings() {
   );
 }
 
+
+/* ---------- Suggest works (curators) ---------- */
+
+function Suggest() {
+  const b = useBench();
+  const blank = { title: "", link: "", pillar: (b.curatorPillars[0] ?? "body") as PillarId, ev: 3 as Evidence, why: "" };
+  const [f, setF] = useState(blank);
+  const [done, setDone] = useState("");
+  const ok = f.title.trim() && f.why.trim().split(/\s+/).length >= 10;
+  const mine = b.suggestions;
+  return (
+    <Section title="Suggest a work" colour={pillarOf(f.pillar).colour} note="A lecture, paper, book chapter or essay that would earn its place in a future editorial. Say what it shows and how sure we can be. The editor reads every suggestion.">
+      <div className="grid max-w-3xl gap-4 border border-line bg-sheet p-4 sm:grid-cols-2">
+        <label className={`${label} sm:col-span-2`}>Title and author<input className={input} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
+        <label className={`${label} sm:col-span-2`}>Link (if it’s online)<input className={input} value={f.link} placeholder="https://" onChange={(e) => setF({ ...f, link: e.target.value })} /></label>
+        <label className={label}>Pillar<select className={input} value={f.pillar} onChange={(e) => setF({ ...f, pillar: e.target.value as PillarId })}>{PILLARS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+        <label className={label}>How sure can we be?<select className={input} value={f.ev} onChange={(e) => setF({ ...f, ev: Number(e.target.value) as Evidence })}>{([1, 2, 3, 4, 5] as Evidence[]).map((k) => <option key={k} value={k}>{EVIDENCE[k].k}</option>)}</select></label>
+        <label className={`${label} sm:col-span-2`}>Why it belongs here (at least 10 words)<textarea className={`${input} min-h-24 py-2`} value={f.why} onChange={(e) => setF({ ...f, why: e.target.value })} /></label>
+        <div className="flex items-center gap-3 sm:col-span-2">
+          <button type="button" className={btn.primary} disabled={!ok} onClick={() => {
+            b.set((s) => ({ suggestions: [{ id: newId("sg"), ...f, title: f.title.trim(), why: f.why.trim(), by: "You (preview curator)", date: new Date().toISOString().slice(0, 10), status: "new" }, ...s.suggestions] }));
+            setF(blank); setDone("Sent to the editor.");
+          }}>Send to the editor</button>
+          {done && <span className="text-sm text-green" role="status">{done}</span>}
+        </div>
+      </div>
+      {mine.length > 0 && (
+        <div className="mt-6 max-w-3xl">
+          <Kicker className="mb-2">Your suggestions</Kicker>
+          {mine.map((x) => <div key={x.id} className="flex flex-wrap justify-between gap-2 border-b border-line py-2.5 text-sm"><span className="font-serif text-base">{x.title}</span><span className="text-muted">{x.status === "new" ? "With the editor" : x.status === "accepted" ? "Accepted" : "Set aside"}</span></div>)}
+        </div>
+      )}
+    </Section>
+  );
+}
+
+/** For the editor, on the Editorials tab: curators' suggestions to accept or set aside. */
+function Suggestions() {
+  const b = useBench();
+  const open = b.suggestions.filter((x) => x.status === "new");
+  if (!b.suggestions.length) return null;
+  const mark = (id: string, status: "accepted" | "aside") => b.set((s) => ({ suggestions: s.suggestions.map((x) => (x.id === id ? { ...x, status } : x)) }));
+  return (
+    <Section title="Suggestions from curators" colour={pillarOf("medicine").colour} note={`${open.length} waiting. Accepting keeps it on your list for a future editorial; nothing is published.`}>
+      {b.suggestions.map((x) => (
+        <div key={x.id} className="grid gap-2 border-b border-line py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
+          <div>
+            <div className="flex items-center gap-2 font-serif text-lg"><PillarGlyph id={x.pillar} />{x.title}</div>
+            <div className="text-[13px] text-muted">{x.by} · {EVIDENCE[x.ev].k}{x.link ? <> · <a href={x.link} className="underline underline-offset-4" target="_blank" rel="noreferrer">link</a></> : null}</div>
+            <p className="mt-1 max-w-2xl text-[15px] text-ink2">{x.why}</p>
+          </div>
+          {x.status === "new" ? (
+            <div className="flex gap-2"><button type="button" className={btn.primary} onClick={() => mark(x.id, "accepted")}>Accept</button><button type="button" className={btn.outline} onClick={() => mark(x.id, "aside")}>Set aside</button></div>
+          ) : <span className="text-sm text-muted">{x.status === "accepted" ? "Accepted" : "Set aside"}</span>}
+        </div>
+      ))}
+    </Section>
+  );
+}

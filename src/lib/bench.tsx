@@ -38,6 +38,11 @@ type Saved = {
   approvals: 1 | 2;
   aiService: "gemini-free" | "off";
   previewFellow: boolean;
+  /** Seeing the Bench as a curator would (owner, 30 Nov 2026): only the five curator jobs. */
+  asCurator: boolean;
+  curatorPillars: PillarId[];
+  /** Works suggested by curators for future editorials; the editor accepts or sets aside. */
+  suggestions: { id: string; title: string; link: string; pillar: PillarId; ev: Evidence; why: string; by: string; date: string; status: "new" | "accepted" | "aside" }[];
   /** This issue's live class: when it is, how long, and when it shows large on Live classes. */
   edLive: { at: string | null; mins: number; grow: "day" | "live" | "days"; days: number };
 };
@@ -57,6 +62,7 @@ const START: Saved = {
   hidden: [], kept: [],
   approvals: 1, aiService: "gemini-free",
   previewFellow: false,
+  asCurator: false, curatorPillars: ["body"], suggestions: [],
   edLive: { at: null, mins: 90, grow: "day", days: 2 },
 };
 const KEY = "bic-bench-v1";
