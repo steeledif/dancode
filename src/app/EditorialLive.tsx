@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Kicker, SectionBar } from "@/components/ui";
 import { useBench } from "@/lib/bench";
+import { useMedia, VideoPlayer } from "@/components/Embed";
 import { MEMBERS, RUNNING, SHARED, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf } from "@/lib/content";
 
 export function DatesLine() {
@@ -55,6 +56,18 @@ export function MarginList() {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** This chapter's Doorway, playing right here on the Editorial page. */
+export function DoorwayPlayer({ id }: { id: string }) {
+  const m = useMedia(id);
+  if (!m) return null;
+  return (
+    <div className="relative">
+      <span className="pointer-events-none absolute left-4 top-14 z-10 bg-paper px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">The Doorway · 3 min</span>
+      <VideoPlayer m={m} />
     </div>
   );
 }

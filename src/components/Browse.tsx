@@ -4,6 +4,7 @@ import { PILLARS, type PillarId } from "@/lib/content";
 import { GlyphMark, chipClass } from "./ui";
 import { Motif, PILLAR_MOTIF } from "./Motifs";
 import { useBench } from "@/lib/bench";
+import { FilmSpot } from "./Embed";
 
 export type View = "pillar" | "topic";
 export type Browse = { view: View; pillar: PillarId | "all"; newest: boolean; q: string };
@@ -66,6 +67,7 @@ export function PillarHeader({ id }: { id: PillarId }) {
       </div>
       <h2 className="mt-2 font-serif text-[30px] font-normal leading-tight">{p.name}</h2>
       <p className="mt-1 font-serif text-lg italic text-ink2">{p.line}</p>
+      <FilmSpot title={`${p.name}: an introduction`} note="film coming" className="mt-4 max-w-md" />
       <div className="mt-4 grid gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <p className="pretty text-[15px] text-ink2">{p.intro}</p>
         <div>

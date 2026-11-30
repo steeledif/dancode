@@ -1,6 +1,7 @@
 import Link from "next/link";
 import HomeTabs from "@/components/HomeTabs";
-import { ComingNext, DatesLine, MarginList } from "./EditorialLive";
+import { ComingNext, DatesLine, DoorwayPlayer, MarginList } from "./EditorialLive";
+import { PreviewButton } from "@/components/Embed";
 import { HeroMotifs } from "@/components/Motifs";
 import { Kicker, PillarLabel, SectionBar, btn } from "@/components/ui";
 import { Card } from "@/components/Card";
@@ -33,11 +34,7 @@ export default function EditorialPage() {
         <div className="grid gap-14 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-14">
             <article className="flex flex-col gap-5">
-              <Link href={`/work/${doorway.id}?via=topic`} className="stripes relative flex aspect-video items-center justify-center" aria-label={`Watch the Doorway: ${doorway.title}`}>
-                <span className="absolute left-4 top-4 bg-paper px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">The Doorway · 3 min · Chapter {ch.n}</span>
-                <span className="absolute bottom-4 left-4 font-mono text-xs text-[#8e8c84]">doorway — {doorway.title.toLowerCase()}</span>
-                <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border-[1.5px] border-paper pl-1.5 text-[22px] text-paper" aria-hidden="true">▶</span>
-              </Link>
+              <DoorwayPlayer id={doorway.id} />
               <div className="flex flex-wrap items-end justify-between gap-6">
                 <div className="min-w-0 flex-[1_1_360px]">
                   <PillarLabel id={doorway.pillar} />
@@ -46,8 +43,7 @@ export default function EditorialPage() {
                   <div className="text-[13px] text-muted">{doorway.by}</div>
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  <Link href={`/work/${doorway.id}?via=topic`} className={btn.primary}>Watch 3-Min Intro</Link>
-                  <Link href={`/work/${doorway.id}?via=topic`} className={btn.outline}>Enter Full Lecture{doorway.video ? ` · ${doorway.video.mins} min` : ""}</Link>
+                  <Link href={`/work/${doorway.id}?via=topic`} className={btn.outline}>Open the full page</Link>
                 </div>
               </div>
             </article>
@@ -74,7 +70,7 @@ export default function EditorialPage() {
                           const w = WORKS[id];
                           return (
                             <Card key={id} href={`/work/${id}?via=topic`} pillar={w.pillar} kicker={pillarOf(w.pillar).short}
-                              title={w.title} meta={`${w.by} · ${w.video ? `${w.video.mins} min` : w.length}`} />
+                              title={w.title} meta={`${w.by} · ${w.video ? `${w.video.mins} min` : w.length}`} overlay={<PreviewButton id={id} />} />
                           );
                         })}
                       </div>

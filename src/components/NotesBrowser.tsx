@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { FORMATS, PILLARS, dayMonth, pillarOf, sourceOf, type Format, type Note, type PillarId } from "@/lib/content";
 import { pillarOfNote, useStudio } from "@/lib/studio";
 import { titleOf } from "./Composer";
+import { VideoPlayer, useMedia } from "./Embed";
 import { PillarGlyph, btn, chipClass } from "./ui";
 
 const secsOf = (stamp?: string) => {
@@ -131,6 +132,7 @@ function NoteView({ n, classmate, compact, onBack, prev, next, onGo, onGone }: {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {n.img && <img src={n.img} alt={n.body} className="max-h-80 w-full border border-line bg-card object-contain p-3" />}
       {n.format === "Voice Note" && <div className="text-xs text-muted">Voice note{n.dur ? ` · ${n.dur}` : ""} · transcript below</div>}
+      {n.stamp && <NoteClip id={n.workId} at={secsOf(n.stamp)} />}
       {editing ? (
         <>
           <textarea aria-label="Edit note" value={text} onChange={(e) => setText(e.target.value)} className={`min-h-48 w-full resize-y border border-line bg-card p-3 font-serif text-[17px] leading-relaxed ${n.format === "Poem" ? "text-center" : ""}`} />
@@ -161,5 +163,18 @@ function NoteView({ n, classmate, compact, onBack, prev, next, onGo, onGone }: {
         </div>
       )}
     </article>
+  );
+}
+
+/** The moment a note was tagged to: a short clip, 30 seconds either side. */
+function NoteClip({ id, at }: { id: string; at: number }) {
+  const m = useMedia(id);
+  if (!m?.mins) return null;
+  const clip: [number, number] = [Math.max(0, at - 30), Math.min(m.mins * 60, at + 30)];
+  return (
+    <div>
+      <div className="kicker mb-1.5">The moment you wrote about</div>
+      <VideoPlayer m={m} clip={clip} compact />
+    </div>
   );
 }

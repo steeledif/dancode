@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BrowseControls, PillarHeader, START_BROWSE } from "@/components/Browse";
 import { EvidenceMark, Kicker, PageTitle, PillarGlyph, SectionBar, btn } from "@/components/ui";
 import { Card } from "@/components/Card";
+import { PreviewButton } from "@/components/Embed";
 import { HeroMotifs } from "@/components/Motifs";
 import { useBench } from "@/lib/bench";
 import { PILLARS, MEMBERS, LIVE_NOW, SCHEDULE, dayMonth, fullDate, pillarOf, type ClassItem } from "@/lib/content";
@@ -157,7 +158,7 @@ function Classes() {
             <p className="mt-2 font-serif text-lg italic text-muted">{t.subtitle}</p>
             <ol className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-6 gap-y-5">
               {inTopic(t.id).map((c, i) => (
-                <li key={c.id} className={b.pillar !== "all" && c.pillar !== b.pillar ? "opacity-40" : ""}><ClassStep c={c} n={i + 1} /></li>
+                <li key={c.id} className={b.pillar !== "all" && c.pillar !== b.pillar ? "opacity-40" : ""}><ClassStep c={c} n={i + 1} />{!c.comingSoon && <PreviewButton id={c.id} className="mt-2" />}</li>
               ))}
             </ol>
           </section>
@@ -172,11 +173,14 @@ function Classes() {
                 {c.comingSoon ? (
                   <div className="py-4 text-muted sm:px-2"><span className="block font-serif text-xl">{c.title}</span><span className="text-[13px]">Coming soon · {fullDate(c.date)} · {c.by}</span></div>
                 ) : (
-                  <Link href={`/class/${c.id}`} className="grid gap-x-6 gap-y-1 py-4 hover:bg-hover sm:grid-cols-[minmax(0,1fr)_auto] sm:px-2">
+                  <div className="flex flex-wrap items-center gap-x-4 sm:flex-nowrap">
+                  <Link href={`/class/${c.id}`} className="grid min-w-0 flex-1 gap-x-6 gap-y-1 py-4 hover:bg-hover sm:grid-cols-[minmax(0,1fr)_auto] sm:px-2">
                     <span><span className="block font-serif text-xl">{c.title}</span>
                       <span className="text-[13px] text-muted">{c.by} · {c.mins} min{c.tag ? ` · ${c.tag}` : ""}{c.credit ? ` · from ${c.credit.channel}` : ""}</span></span>
                     <span className="self-center"><EvidenceMark ev={c.ev} /></span>
                   </Link>
+                  <PreviewButton id={c.id} className="mb-3 sm:mb-0" />
+                  </div>
                 )}
               </li>
             ))}

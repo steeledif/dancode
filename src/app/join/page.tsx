@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Motif } from "@/components/Motifs";
+import { FilmSpot } from "@/components/Embed";
 import { Kicker, SectionBar, btn } from "@/components/ui";
 import { CLASSMATE, PILLARS } from "@/lib/content";
 
@@ -41,9 +41,7 @@ export default function JoinPage() {
             Best in Class grows with you. You begin in private, reading and writing for yourself. Voice is earned through effort, one step at a time: sharing, teaching, then teaching live.
           </p>
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 -z-10 hidden w-[30%] max-w-[380px] lg:block">
-          <Motif name="path" accent="philosophy" className="h-64 w-full" />
-        </div>
+        <FilmSpot title="Welcome to Best in Class" note="a short film, coming" className="mt-8 max-w-[720px]" />
       </div>
 
       <section aria-labelledby="journey">

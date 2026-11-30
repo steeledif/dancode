@@ -5,6 +5,7 @@ import { PILLARS, EDITORIALS, endOf, dayMonth, fullDate, worksOfEditorial, WORKS
 import { BrowseControls, PillarHeader, START_BROWSE } from "@/components/Browse";
 import { EvidenceMark, PageTitle, PillarGlyph, SectionBar } from "@/components/ui";
 import { HeroMotifs } from "@/components/Motifs";
+import { PreviewButton } from "@/components/Embed";
 import { useBench } from "@/lib/bench";
 
 export default function LibraryView() {
@@ -48,6 +49,7 @@ export default function LibraryView() {
                 {worksOfEditorial(e).map((w, i) => (
                   <li key={w.id} className={b.pillar !== "all" && w.pillar !== b.pillar ? "opacity-40" : ""}>
                     <Sitting w={w} n={i + 1} href={`/work/${w.id}?via=topic`} />
+                    <PreviewButton id={w.id} className="mt-2" />
                   </li>
                 ))}
               </ol>
@@ -59,14 +61,15 @@ export default function LibraryView() {
           <PillarHeader id={b.pillar as Exclude<typeof b.pillar, "all">} />
           <ul>
             {pillarWorks.map(({ w, e }) => (
-              <li key={w.id} className="border-b border-line">
-                <Link href={`/work/${w.id}?via=pillar`} className="grid gap-x-6 gap-y-1 py-4 hover:bg-hover sm:grid-cols-[minmax(0,1fr)_auto] sm:px-2">
+              <li key={w.id} className="flex flex-wrap items-center gap-x-4 border-b border-line sm:flex-nowrap">
+                <Link href={`/work/${w.id}?via=pillar`} className="grid min-w-0 flex-1 gap-x-6 gap-y-1 py-4 hover:bg-hover sm:grid-cols-[minmax(0,1fr)_auto] sm:px-2">
                   <span>
                     <span className="block font-serif text-xl">{w.title}</span>
                     <span className="text-[13px] text-muted">{w.by} · {w.form}{bench.tagShown(w.pillar, w.tag) ? ` · ${bench.tagShown(w.pillar, w.tag)}` : ""} · in “{e.title}”</span>
                   </span>
                   <span className="self-center"><EvidenceMark ev={w.ev} /></span>
                 </Link>
+                <PreviewButton id={w.id} className="mb-3 sm:mb-0" />
               </li>
             ))}
           </ul>

@@ -6,6 +6,7 @@ import type { Item } from "@/lib/items";
 import { useBench } from "@/lib/bench";
 import Player, { clock, type Mode } from "./Player";
 import DockedStudio from "./DockedStudio";
+import { PreviewButton, VideoPlayer, useMedia } from "./Embed";
 import { EvidenceMark, PillarGlyph, PillarLabel, btn } from "./ui";
 
 function PrevNext({ nav, bottom = false }: { nav: Item["nav"]; bottom?: boolean }) {
@@ -143,13 +144,7 @@ export default function ItemView({ item }: { item: Item }) {
           )}
 
           {item.pairing && !item.frontier && (
-            <Link href={`/work/${item.pairing.id}`} className="block border border-ink p-5 hover:bg-hover">
-              <div className="kicker mb-2 !text-sienna">{item.pairing.kind} · {pillarOf(item.pairing.pillar).name}</div>
-              <div className="flex items-center gap-2 font-serif text-xl"><PillarGlyph id={item.pairing.pillar} />{item.pairing.title}</div>
-              <div className="mb-2 text-[13px] text-muted">{item.pairing.by}</div>
-              <p className="pretty font-serif text-[15px] text-ink2">{item.pairing.note}</p>
-              <span className="mt-3 inline-block text-[13px] text-green">Follow the pairing →</span>
-            </Link>
+            <PairingCard pairing={item.pairing} />
           )}
 
           {item.prompt && (
@@ -168,5 +163,20 @@ export default function ItemView({ item }: { item: Item }) {
         <DockedStudio itemId={item.id} title={item.title} pillar={item.pillar} t={t} mark={mark} focus={focus} />
       </div>
     </main>
+  );
+}
+
+/** The Root or Counterpoint, with its own player (or a taste of the reading) right inside the card. */
+function PairingCard({ pairing }: { pairing: NonNullable<Item["pairing"]> }) {
+  const m = useMedia(pairing.id);
+  return (
+    <div className="flex flex-col gap-3 border border-ink p-5">
+      <div className="kicker !text-sienna">{pairing.kind} · {pillarOf(pairing.pillar).name}</div>
+      <Link href={`/work/${pairing.id}`} className="flex items-center gap-2 font-serif text-xl hover:underline hover:underline-offset-4"><PillarGlyph id={pairing.pillar} />{pairing.title}</Link>
+      <div className="-mt-2 text-[13px] text-muted">{pairing.by}</div>
+      <p className="pretty font-serif text-[15px] text-ink2">{pairing.note}</p>
+      {m?.mins ? <VideoPlayer m={m} compact /> : <PreviewButton id={pairing.id} className="self-start" />}
+      <Link href={`/work/${pairing.id}`} className="text-[13px] text-green hover:text-ink">Follow the pairing →</Link>
+    </div>
   );
 }

@@ -6,8 +6,9 @@ import { PillarGlyph } from "./ui";
 
 /** A card with a picture on top and a soft pillar-coloured panel underneath.
  *  Until real pictures exist, the picture is the pillar's own line drawing. */
-export function Card({ href, pillar, kicker, title, meta, children, picture }: {
+export function Card({ href, pillar, kicker, title, meta, children, picture, overlay }: {
   href?: string; pillar: PillarId; kicker: ReactNode; title: string; meta?: ReactNode; children?: ReactNode; picture?: ReactNode;
+  /** Something placed over the picture, outside the card's link (for example a ▶ Preview button). */ overlay?: ReactNode;
 }) {
   const p = pillarOf(pillar);
   const body = (
@@ -24,5 +25,6 @@ export function Card({ href, pillar, kicker, title, meta, children, picture }: {
     </>
   );
   const cls = "group flex flex-col overflow-hidden border border-line";
-  return href ? <Link href={href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>;
+  const card = href ? <Link href={href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>;
+  return overlay ? <div className="relative flex flex-col">{card}<div className="absolute right-3 top-3">{overlay}</div></div> : card;
 }

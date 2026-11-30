@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { WORKS, pillarOf, type PillarId, type Work, type Note } from "@/lib/content";
 import src from "@/lib/sample-source.json";
+import { PreviewButton, VideoPlayer, useMedia } from "./Embed";
 
 type State = "ex" | "near" | "fog";
 
@@ -127,6 +128,7 @@ export default function MindMap({ notes }: { notes: Note[] }) {
                     <div className="font-serif text-2xl leading-tight">{selected.title}</div>
                     <div className="text-[13px] text-muted">{selected.by}</div>
                     <p className="font-serif text-base leading-normal text-ink2">{selected.mechanism.length > 180 ? selected.mechanism.slice(0, 178) + "…" : selected.mechanism}</p>
+                    <MapMedia id={selected.id} />
                     <Link href={`/work/${selected.id}?via=topic`} className="mt-1 bg-green px-4 py-3 text-center text-[13.5px] text-paper hover:bg-green-dark">Walk there →</Link>
                   </>
                 ) : (
@@ -153,3 +155,9 @@ export default function MindMap({ notes }: { notes: Note[] }) {
   );
 }
 
+
+function MapMedia({ id }: { id: string }) {
+  const m = useMedia(id);
+  if (!m) return null;
+  return m.mins ? <VideoPlayer key={id} m={m} compact /> : <PreviewButton id={id} className="self-start" />;
+}
