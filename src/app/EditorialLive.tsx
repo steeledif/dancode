@@ -6,8 +6,9 @@ import { Motif, PILLAR_MOTIF } from "@/components/Motifs";
 import { PillarGlyph } from "@/components/ui";
 import { Kicker, SectionBar } from "@/components/ui";
 import { useBench } from "@/lib/bench";
-import { useMedia, VideoPlayer } from "@/components/Embed";
-import { MEMBERS, RUNNING, SHARED, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf, worksOfEditorial } from "@/lib/content";
+import { InlineMedia, PreviewButton, useMedia, VideoPlayer } from "@/components/Embed";
+import { Card } from "@/components/Card";
+import { MEMBERS, RUNNING, SHARED, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf, worksOfEditorial, WORKS } from "@/lib/content";
 
 export function DatesLine({ issue }: { issue: number }) {
   const b = useBench();
@@ -138,5 +139,62 @@ export function IssueStrip() {
         })}
       </ul>
     </section>
+  );
+}
+
+/** A chapter's works (owner, 30 Nov 2026). One work: the same card shown large.
+ *  Two on a laptop: side by side. Three or more on a laptop, or two or more on a phone: a carousel
+ *  (two at a time on a laptop, one at a time with the next peeking in on a phone), arrows, swipe, "1 of n". */
+export function ChapterWorks({ ids }: { ids: string[] }) {
+  const track = useRef<HTMLUListElement>(null);
+  const [at, setAt] = useState(0);
+  const [perView, setPerView] = useState(1);
+  const n = ids.length;
+  const card = (id: string, large = false) => {
+    const w = WORKS[id];
+    return (
+      <div id={`work-${id}`} className="h-full scroll-mt-28 transition-shadow">
+        <Card href={`/work/${id}?via=topic`} pillar={w.pillar} kicker={pillarOf(w.pillar).short} large={large}
+          title={w.title} meta={`${w.by} · ${w.video ? `${w.video.mins} min` : w.length}`} overlay={<PreviewButton id={id} />}
+          picture={<InlineMedia id={id} tile={!large} />} summary={w.mechanism} />
+      </div>
+    );
+  };
+  useEffect(() => {
+    const el = track.current; if (!el) return;
+    const read = () => {
+      const first = el.firstElementChild as HTMLElement | null;
+      if (!first) return;
+      const step = first.offsetWidth + 16;
+      setPerView(Math.max(1, Math.round((el.clientWidth + 16) / step)));
+      setAt(Math.round(el.scrollLeft / step));
+    };
+    read();
+    el.addEventListener("scroll", read, { passive: true }); window.addEventListener("resize", read);
+    return () => { el.removeEventListener("scroll", read); window.removeEventListener("resize", read); };
+  }, []);
+  if (n === 1) return card(ids[0], true);
+  const last = Math.max(0, n - perView);
+  const move = (d: number) => {
+    const el = track.current; if (!el) return;
+    const step = (el.firstElementChild as HTMLElement).offsetWidth + 16;
+    const to = at + d > last ? 0 : at + d < 0 ? last : at + d; // loops round, like the strip
+    const calm = document.documentElement.dataset.mode !== "vibrant" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: to * step, behavior: calm ? "auto" : "smooth" });
+  };
+  const carousel = last > 0;
+  return (
+    <div>
+      {carousel && (
+        <div className="mb-3 flex items-center justify-end gap-3">
+          <span className="text-xs tabular-nums text-muted" aria-live="polite">{perView > 1 ? `${at + 1}–${Math.min(n, at + perView)}` : at + 1} of {n}</span>
+          <button type="button" onClick={() => move(-1)} aria-label="Previous work" className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card hover:border-ink">‹</button>
+          <button type="button" onClick={() => move(1)} aria-label="Next work" className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card hover:border-ink">›</button>
+        </div>
+      )}
+      <ul ref={track} className="no-scrollbar -m-1 flex snap-x snap-mandatory gap-4 overflow-x-auto p-1">
+        {ids.map((id) => <li key={id} className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-8px)]">{card(id)}</li>)}
+      </ul>
+    </div>
   );
 }

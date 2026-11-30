@@ -58,3 +58,7 @@ html[data-mode="quiet"] *, html[data-mode="quiet"] *::before, html[data-mode="qu
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* A sideways carousel with no visible scrollbar (it has arrows and swipe). */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

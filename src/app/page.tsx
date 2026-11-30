@@ -1,6 +1,6 @@
 import Link from "next/link";
 import HomeTabs from "@/components/HomeTabs";
-import { ComingNext, DatesLine, DoorwayPlayer, IssueStrip, MarginList } from "./EditorialLive";
+import { ChapterWorks, ComingNext, DatesLine, DoorwayPlayer, IssueStrip, MarginList } from "./EditorialLive";
 import { InlineMedia, PreviewButton } from "@/components/Embed";
 import { Kicker, PillarLabel, SectionBar, btn } from "@/components/ui";
 import { Card } from "@/components/Card";
@@ -56,7 +56,7 @@ export default function EditorialPage() {
                 const state = c.n < ch.n ? "past" : c.n === ch.n ? "now" : "coming";
                 const opens = new Date(e.start + "T12:00:00Z"); opens.setUTCDate(opens.getUTCDate() + Math.round((c.n - 1) * (e.weeks / e.chapters.length) * 7));
                 return (
-                  <div key={c.n} className={`grid gap-x-6 gap-y-3 border-b border-line py-7 transition-opacity sm:grid-cols-[150px_minmax(0,1fr)] ${state === "now" ? "my-3 border-l-4 border-l-green bg-[#EEF3EC] px-5 sm:px-6" : state === "past" ? "opacity-[0.72] hover:opacity-100 focus-within:opacity-100" : "opacity-[0.55] hover:opacity-100 focus-within:opacity-100"}`}>
+                  <div key={c.n} className={`grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 border-b border-line py-7 transition-opacity sm:grid-cols-[150px_minmax(0,1fr)] ${state === "now" ? "my-3 border-l-4 border-l-green bg-[#EEF3EC] px-5 sm:px-6" : state === "past" ? "opacity-[0.72] hover:opacity-100 focus-within:opacity-100" : "opacity-[0.55] hover:opacity-100 focus-within:opacity-100"}`}>
                     <div className="flex flex-row flex-wrap items-center gap-3 sm:flex-col sm:items-start">
                       <div className="kicker !tracking-[0.14em]">Chapter {c.n}</div>
                       <div className="text-xs text-muted">{c.weeks}</div>
@@ -67,17 +67,7 @@ export default function EditorialPage() {
                     <div>
                       <h4 className={`mb-2 font-serif font-normal leading-tight ${state === "now" ? "text-[28px]" : "text-2xl"}`}>{c.title}</h4>
                       <p className="pretty mb-4 max-w-[620px] text-ink2">{c.desc}</p>
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        {c.works.map((id) => {
-                          const w = WORKS[id];
-                          return (
-                            <div key={id} id={`work-${id}`} className="scroll-mt-28 transition-shadow">
-                            <Card href={`/work/${id}?via=topic`} pillar={w.pillar} kicker={pillarOf(w.pillar).short}
-                              title={w.title} meta={`${w.by} · ${w.video ? `${w.video.mins} min` : w.length}`} overlay={<PreviewButton id={id} />} picture={<InlineMedia id={id} tile />} summary={w.mechanism} />
-                            </div>
-                          );
-                        })}
-                      </div>
+                      <ChapterWorks ids={c.works} />
                     </div>
                   </div>
                 );
