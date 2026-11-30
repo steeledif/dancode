@@ -15,7 +15,7 @@ export default function Footer() {
           <Link href="/patron" className="text-green hover:text-ink">Become a patron</Link>
           <Link href="/curators" className="text-green hover:text-ink">Become a curator</Link>
           <Link href="/standard" className="text-green hover:text-ink">Civil Standards</Link>
-          <span className="text-muted">RSS feed · coming soon</span>
+          <a href="/feed.xml" className="text-green hover:text-ink">RSS feed</a>
           <Link href="/bench" className="text-green hover:text-ink">Curator’s Bench (editors)</Link>
         </nav>
         <p className="text-[13px] text-muted md:text-right">Effort over attention.<br />Preview build · all content shown is sample content.</p>

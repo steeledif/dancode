@@ -11,6 +11,7 @@ import { BenchProvider } from "@/lib/bench";
 export const metadata: Metadata = {
   title: { default: "Best in Class · A civil medium", template: "%s · Best in Class" },
   description: "A civil medium: a free living library and thinking studio. Effort over attention.",
+  alternates: { types: { "application/rss+xml": [{ url: "/feed.xml", title: "Best in Class" }] } },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
