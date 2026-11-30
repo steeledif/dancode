@@ -9,8 +9,8 @@ import { StudioProvider } from "@/lib/studio";
 import { BenchProvider } from "@/lib/bench";
 
 export const metadata: Metadata = {
-  title: { default: "Best in Class", template: "%s · Best in Class" },
-  description: "A free living library and thinking studio. Effort over attention.",
+  title: { default: "Best in Class · A civil medium", template: "%s · Best in Class" },
+  description: "A civil medium: a free living library and thinking studio. Effort over attention.",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 

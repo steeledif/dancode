@@ -40,6 +40,9 @@ export default function JoinPage() {
           <p className="pretty font-serif text-[20px] leading-[1.5] text-ink2">
             Best in Class grows with you. You begin in private, reading and writing for yourself. Voice is earned through effort, one step at a time: sharing, teaching, then teaching live.
           </p>
+          <p className="mt-5 border-l-2 border-green pl-4 font-serif text-[18px] italic leading-snug text-ink2">
+            <span className="not-italic font-medium text-green">A civil medium.</span> Social media is built to keep you scrolling. A civil medium is built for thinking and making.
+          </p>
         </div>
         <FilmSpot title="Welcome to Best in Class" note="a short film, coming" className="mt-8 max-w-[720px]" />
       </div>
