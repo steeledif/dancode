@@ -5,7 +5,7 @@ import { pillarOf, type PillarId } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
 import { ModeIcon } from "./ModeSwitch";
 
-// Each menu item has its own pillar colour, shown as a thin brush stroke under the word
+// Menu items: plain words; the current page is shown in full ink (paint strokes removed, owner 30 Nov 2026)
 // on hover, and kept under the page you're on (owner, 28 Nov 2026).
 const NAV: { href: string; label: string; colour: PillarId; match: (p: string) => boolean }[] = [
   { href: "/", label: "Home", colour: "body", match: (p) => p === "/" || p.startsWith("/library") || p.startsWith("/work") },
@@ -13,24 +13,12 @@ const NAV: { href: string; label: string; colour: PillarId; match: (p: string) =
   { href: "/commons", label: "The Commons", colour: "medicine", match: (p) => p.startsWith("/commons") || p.startsWith("/members") },
 ];
 
-/** A thin, slightly uneven stroke of paint. */
-export function Brush({ colour, on }: { colour: string; on: boolean }) {
-  return (
-    <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"
-      className={`pointer-events-none absolute -bottom-1 left-[-4%] h-[10px] w-[108%] origin-left transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 ${on ? "scale-x-100" : "scale-x-0"}`}>
-      <path fill={colour} fillOpacity={0.85}
-        d="M1.5 5.6 C9 3.8 18 4.6 27 4.1 C38 3.4 49 4.9 61 4.2 C72 3.6 83 4.4 92 3.9 C95.5 3.7 98 4.3 98.8 5 C99.4 5.8 97.6 6.6 94.5 6.7 C84 7.1 73 6.4 62 7 C50 7.6 38 6.6 27 7.3 C18 7.8 9.5 7.1 3.5 7.7 C1.2 7.9 0.4 6.6 1.5 5.6 Z" />
-    </svg>
-  );
-}
-
 function MenuLink({ href, label, colour, on, className = "" }: { href: string; label: string; colour: PillarId; on: boolean; className?: string }) {
   return (
     <Link href={href} aria-current={on ? "page" : undefined}
       className={`group relative inline-flex whitespace-nowrap text-sm font-medium ${on ? "text-ink" : "text-muted hover:text-ink"} ${className}`}>
       <span className="relative">
         {label}
-        <Brush colour={pillarOf(colour).colour} on={on} />
       </span>
     </Link>
   );
@@ -53,7 +41,7 @@ export default function Header() {
           <MenuLink href="/join" label="Join" colour="philosophy" on={join} className="py-2" />
           <button type="button" onClick={openStudio} aria-haspopup="dialog"
             className="group relative whitespace-nowrap rounded-full border border-chip px-4 py-2 text-sm font-medium text-ink hover:border-ink">
-            <span className="relative">My Studio<Brush colour={pillarOf("psychology").colour} on={studio} /></span>
+            My Studio
           </button>
         </div>
       </div>
