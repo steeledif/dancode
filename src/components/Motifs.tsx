@@ -239,11 +239,11 @@ export const PILLAR_MOTIF: Record<PillarId, MotifName> = {
 };
 
 /** A Greek key band with a tiny accent in each pillar colour, for the top of the footer. */
-export function GreekKey({ className = "" }: { className?: string }) {
+export function GreekKey({ className = "", keep = false }: { className?: string; /** Show in Quiet mode too (a divider, not decoration). */ keep?: boolean }) {
   const units = 60;
   return (
     <svg aria-hidden="true" focusable="false" viewBox={`0 0 ${units * 22} 20`} preserveAspectRatio="xMinYMid slice"
-      className={`motif pointer-events-none block h-4 w-full ${className}`} fill="none" strokeWidth={1.2} strokeLinecap="square">
+      className={`${keep ? "" : "motif "}pointer-events-none block h-4 w-full ${className}`} fill="none" strokeWidth={1.2} strokeLinecap="square">
       {Array.from({ length: units }, (_, i) => {
         const x = i * 22;
         const accent = i % 10 === 4 ? PILLARS[(i / 10) % 6 | 0].colour : null;

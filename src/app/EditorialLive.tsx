@@ -15,7 +15,7 @@ export function DatesLine({ issue }: { issue: number }) {
   const e = { ...RUNNING, weeks: s.weeks };
   const ch = currentChapter(e);
   return (
-    <p className="mb-3 text-[12.5px] text-ink2">
+    <p className="mb-6 text-[12.5px] text-ink2">
       <span className="kicker mr-1">Issue {issue} · This Issue’s Editorial</span> · Running {dayMonth(e.start, true)} – {fullDate(endOf(e))} · {e.weeks} weeks · now in week {currentWeek(e)}, chapter {ch.n} of {e.chapters.length}
     </p>
   );
@@ -101,7 +101,7 @@ export function IssueStrip() {
     window.setTimeout(() => { el.style.boxShadow = ""; }, 1800);
   };
   return (
-    <section aria-label="This issue’s works" className="mb-12">
+    <section aria-label="This issue’s works" className="mb-20">
       <div className="mb-2.5 flex items-center justify-between gap-3">
         <span className="text-xs text-muted">{new Set(works.map((w) => w.pillar)).size} pillars, one topic</span>
         {loops && (

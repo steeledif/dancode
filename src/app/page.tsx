@@ -4,6 +4,7 @@ import { ComingNext, DatesLine, DoorwayPlayer, IssueStrip, MarginList } from "./
 import { InlineMedia, PreviewButton } from "@/components/Embed";
 import { Kicker, PillarLabel, SectionBar, btn } from "@/components/ui";
 import { Card } from "@/components/Card";
+import { GreekKey } from "@/components/Motifs";
 import {
   LIVE_NOW, RUNNING, WORKS, currentChapter, dayMonth, pillarOf,
 } from "@/lib/content";
@@ -22,12 +23,14 @@ export default function EditorialPage() {
         {/* Kept short so the strip of works sits on the first screen of a laptop (owner, 30 Nov 2026). */}
         <div className="mb-10">
           <DatesLine issue={e.issue} />
-          <h1 className="mb-3 mt-3 font-serif text-[clamp(32px,3.9vw,48px)] font-normal leading-[1.05] tracking-[-0.015em]">{e.title}</h1>
+          <h1 className="mb-3 font-serif text-[clamp(32px,3.9vw,48px)] font-normal leading-[1.05] tracking-[-0.015em]">{e.title}</h1>
           <p className="mb-5 font-serif text-[clamp(19px,2vw,23px)] italic text-green">{e.question}</p>
           <p className="pretty max-w-[860px] font-serif text-[17px] leading-[1.5] text-ink2">{e.intro}</p>
         </div>
 
         <IssueStrip />
+        {/* Divider between the whole issue and this chapter’s reading (owner, 30 Nov 2026). */}
+        <GreekKey keep className="mb-32 opacity-60" />
 
         <div className="grid gap-14 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-14">
