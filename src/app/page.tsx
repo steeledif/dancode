@@ -22,13 +22,9 @@ export default function EditorialPage() {
         {/* Kept short so the strip of works sits on the first screen of a laptop (owner, 30 Nov 2026). */}
         <div className="mb-7">
           <DatesLine issue={e.issue} />
-          <div className="grid items-end gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-            <div>
-              <h1 className="mb-1.5 font-serif text-[clamp(32px,3.9vw,48px)] font-normal leading-[1.05] tracking-[-0.015em]">{e.title}</h1>
-              <p className="font-serif text-[clamp(19px,2vw,23px)] italic text-green">{e.question}</p>
-            </div>
-            <p className="pretty font-serif text-[16.5px] leading-[1.5] text-ink2">{e.intro}</p>
-          </div>
+          <h1 className="mb-1.5 font-serif text-[clamp(32px,3.9vw,48px)] font-normal leading-[1.05] tracking-[-0.015em]">{e.title}</h1>
+          <p className="mb-3 font-serif text-[clamp(19px,2vw,23px)] italic text-green">{e.question}</p>
+          <p className="pretty max-w-[860px] font-serif text-[17px] leading-[1.5] text-ink2">{e.intro}</p>
         </div>
 
         <IssueStrip />
