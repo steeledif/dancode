@@ -5,7 +5,7 @@ import { InlineMedia, PreviewButton } from "@/components/Embed";
 import { Kicker, PillarLabel, SectionBar, btn } from "@/components/ui";
 import { Card } from "@/components/Card";
 import {
-  LIVE_NOW, RUNNING, WORKS, currentChapter, pillarOf,
+  LIVE_NOW, RUNNING, WORKS, currentChapter, dayMonth, pillarOf,
 } from "@/lib/content";
 
 
@@ -20,10 +20,10 @@ export default function EditorialPage() {
       <HomeTabs active="editorial" />
       <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-7 sm:px-8">
         {/* Kept short so the strip of works sits on the first screen of a laptop (owner, 30 Nov 2026). */}
-        <div className="mb-7">
+        <div className="mb-10">
           <DatesLine issue={e.issue} />
-          <h1 className="mb-1.5 font-serif text-[clamp(32px,3.9vw,48px)] font-normal leading-[1.05] tracking-[-0.015em]">{e.title}</h1>
-          <p className="mb-3 font-serif text-[clamp(19px,2vw,23px)] italic text-green">{e.question}</p>
+          <h1 className="mb-3 mt-3 font-serif text-[clamp(32px,3.9vw,48px)] font-normal leading-[1.05] tracking-[-0.015em]">{e.title}</h1>
+          <p className="mb-5 font-serif text-[clamp(19px,2vw,23px)] italic text-green">{e.question}</p>
           <p className="pretty max-w-[860px] font-serif text-[17px] leading-[1.5] text-ink2">{e.intro}</p>
         </div>
 
@@ -50,16 +50,19 @@ export default function EditorialPage() {
                 <span className="text-[13px] text-muted">{pillars} pillars, one question</span>
               </div>
               {e.chapters.map((c) => {
-                const state = c.n < ch.n ? "Revisit" : c.n === ch.n ? "This chapter" : "Coming";
+                const state = c.n < ch.n ? "past" : c.n === ch.n ? "now" : "coming";
+                const opens = new Date(e.start + "T12:00:00Z"); opens.setUTCDate(opens.getUTCDate() + Math.round((c.n - 1) * (e.weeks / e.chapters.length) * 7));
                 return (
-                  <div key={c.n} className="grid gap-x-6 gap-y-2 border-b border-line py-7 sm:grid-cols-[96px_minmax(0,1fr)]">
-                    <div>
+                  <div key={c.n} className={`grid gap-x-6 gap-y-3 border-b border-line py-7 transition-opacity sm:grid-cols-[150px_minmax(0,1fr)] ${state === "now" ? "my-3 border-l-4 border-l-green bg-[#EEF3EC] px-5 sm:px-6" : state === "past" ? "opacity-[0.72] hover:opacity-100 focus-within:opacity-100" : "opacity-[0.55] hover:opacity-100 focus-within:opacity-100"}`}>
+                    <div className="flex flex-row flex-wrap items-center gap-3 sm:flex-col sm:items-start">
                       <div className="kicker !tracking-[0.14em]">Chapter {c.n}</div>
                       <div className="text-xs text-muted">{c.weeks}</div>
-                      <div className={`mt-1.5 text-xs font-medium ${state === "This chapter" ? "text-green" : "text-muted"}`}>{state}</div>
+                      {state === "now" && <span className="bg-green px-3 py-1.5 text-[13px] font-semibold uppercase tracking-[0.1em] text-paper">Now reading</span>}
+                      {state === "past" && <span className="bg-line px-3 py-1.5 text-[13px] font-medium text-ink2">✓ Revisit</span>}
+                      {state === "coming" && <span className="border border-ink2 px-3 py-1.5 text-[13px] font-medium text-ink2">Coming · starts {dayMonth(opens.toISOString().slice(0, 10))}</span>}
                     </div>
                     <div>
-                      <h4 className="mb-2 font-serif text-2xl font-normal leading-tight">{c.title}</h4>
+                      <h4 className={`mb-2 font-serif font-normal leading-tight ${state === "now" ? "text-[28px]" : "text-2xl"}`}>{c.title}</h4>
                       <p className="pretty mb-4 max-w-[620px] text-ink2">{c.desc}</p>
                       <div className="grid gap-4 sm:grid-cols-2">
                         {c.works.map((id) => {

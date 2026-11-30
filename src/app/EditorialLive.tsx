@@ -79,6 +79,7 @@ export function DoorwayPlayer({ id }: { id: string }) {
  *  It never moves by itself and never loads more. A tile takes you down to that work in the chapters. */
 export function IssueStrip() {
   const works = worksOfEditorial(RUNNING);
+  const nowIds = new Set(currentChapter(RUNNING).works);
   const n = works.length;
   const [start, setStart] = useState(0);
   const [per, setPer] = useState(4);
@@ -120,6 +121,7 @@ export function IssueStrip() {
               <button type="button" onClick={() => go(w.id)} className="group flex w-full flex-col overflow-hidden border border-line text-left hover:border-ink"
                 aria-label={`${p.name}: ${w.title}. Go to it in the chapters.`}>
                 <span className="plate relative flex aspect-[16/7] w-full items-center justify-center" style={{ backgroundColor: "#FBF9F3" }}>
+                  {nowIds.has(w.id) && <span className="absolute left-2 top-2 z-10 bg-green px-2 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-paper">Now reading</span>}
                   {w.video ? (
                     <span className="stripes absolute inset-0 flex items-center justify-center">
                       <span className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-paper pl-0.5 text-sm text-paper" aria-hidden="true">▶</span>
