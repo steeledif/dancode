@@ -2,7 +2,6 @@ import Link from "next/link";
 import HomeTabs from "@/components/HomeTabs";
 import { ComingNext, DatesLine, DoorwayPlayer, IssueStrip, MarginList } from "./EditorialLive";
 import { InlineMedia, PreviewButton } from "@/components/Embed";
-import { HeroMotifs } from "@/components/Motifs";
 import { Kicker, PillarLabel, SectionBar, btn } from "@/components/ui";
 import { Card } from "@/components/Card";
 import {
@@ -19,16 +18,17 @@ export default function EditorialPage() {
   return (
     <>
       <HomeTabs active="editorial" />
-      <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-12 sm:px-8">
-        <div className="relative isolate mb-12">
-        <HeroMotifs a="arch" b="cell" accentA="history" accentB="body" />
-        <div className="max-w-[780px]">
-          <Kicker className="mb-2">Issue {e.issue} · This Issue’s Editorial</Kicker>
-          <DatesLine />
-          <h1 className="mb-3 font-serif text-[clamp(40px,6vw,68px)] font-normal leading-[1.02] tracking-[-0.02em]">{e.title}</h1>
-          <p className="mb-4 font-serif text-[clamp(22px,3vw,28px)] italic text-green">{e.question}</p>
-          <p className="pretty font-serif text-[20px] leading-[1.5] text-ink2">{e.intro}</p>
-        </div>
+      <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-7 sm:px-8">
+        {/* Kept short so the strip of works sits on the first screen of a laptop (owner, 30 Nov 2026). */}
+        <div className="mb-7">
+          <DatesLine issue={e.issue} />
+          <div className="grid items-end gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            <div>
+              <h1 className="mb-1.5 font-serif text-[clamp(32px,3.9vw,48px)] font-normal leading-[1.05] tracking-[-0.015em]">{e.title}</h1>
+              <p className="font-serif text-[clamp(19px,2vw,23px)] italic text-green">{e.question}</p>
+            </div>
+            <p className="pretty font-serif text-[16.5px] leading-[1.5] text-ink2">{e.intro}</p>
+          </div>
         </div>
 
         <IssueStrip />

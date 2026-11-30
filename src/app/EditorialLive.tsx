@@ -9,14 +9,14 @@ import { useBench } from "@/lib/bench";
 import { useMedia, VideoPlayer } from "@/components/Embed";
 import { MEMBERS, RUNNING, SHARED, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf, worksOfEditorial } from "@/lib/content";
 
-export function DatesLine() {
+export function DatesLine({ issue }: { issue: number }) {
   const b = useBench();
   const s = b.edSettings(RUNNING.id);
   const e = { ...RUNNING, weeks: s.weeks };
   const ch = currentChapter(e);
   return (
-    <p className="mb-5 text-[13px] text-ink2">
-      Running {dayMonth(e.start, true)} – {fullDate(endOf(e))} · {e.weeks} weeks · now in week {currentWeek(e)}, chapter {ch.n} of {e.chapters.length}
+    <p className="mb-3 text-[12.5px] text-ink2">
+      <span className="kicker mr-1">Issue {issue} · This Issue’s Editorial</span> · Running {dayMonth(e.start, true)} – {fullDate(endOf(e))} · {e.weeks} weeks · now in week {currentWeek(e)}, chapter {ch.n} of {e.chapters.length}
     </p>
   );
 }
@@ -100,7 +100,7 @@ export function IssueStrip() {
     window.setTimeout(() => { el.style.boxShadow = ""; }, 1800);
   };
   return (
-    <section aria-label="This issue’s works" className="mb-14 -mt-4">
+    <section aria-label="This issue’s works" className="mb-12">
       <div className="mb-2.5 flex items-center justify-between gap-3">
         <span className="text-xs text-muted">{new Set(works.map((w) => w.pillar)).size} pillars, one topic</span>
         {loops && (
@@ -119,16 +119,16 @@ export function IssueStrip() {
             <li key={w.id}>
               <button type="button" onClick={() => go(w.id)} className="group flex w-full flex-col overflow-hidden border border-line text-left hover:border-ink"
                 aria-label={`${p.name}: ${w.title}. Go to it in the chapters.`}>
-                <span className="plate relative flex aspect-[16/10] w-full items-center justify-center" style={{ backgroundColor: "#FBF9F3" }}>
+                <span className="plate relative flex aspect-[16/7] w-full items-center justify-center" style={{ backgroundColor: "#FBF9F3" }}>
                   {w.video ? (
                     <span className="stripes absolute inset-0 flex items-center justify-center">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-paper pl-1 text-paper" aria-hidden="true">▶</span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-paper pl-0.5 text-sm text-paper" aria-hidden="true">▶</span>
                     </span>
-                  ) : <Motif name={PILLAR_MOTIF[w.pillar]} accent={w.pillar} strength={2.6} background={false} className="h-[78%] w-auto" />}
+                  ) : <Motif name={PILLAR_MOTIF[w.pillar]} accent={w.pillar} strength={2.6} background={false} className="absolute left-1/2 top-1/2 h-[78%] w-auto -translate-x-1/2 -translate-y-1/2" />}
                 </span>
-                <span className="tint-bg flex flex-1 flex-col gap-1 px-3 pb-3 pt-2.5" style={{ ["--t" as string]: p.tint, ["--c" as string]: p.colour }}>
+                <span className="tint-bg flex h-[78px] flex-col gap-1 px-3 pb-2.5 pt-2" style={{ ["--t" as string]: p.tint, ["--c" as string]: p.colour }}>
                   <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em]" style={{ color: p.colour }}><PillarGlyph id={w.pillar} size={9} />{p.short}</span>
-                  <span className="line-clamp-2 font-serif text-[16px] leading-snug group-hover:underline group-hover:underline-offset-4">{w.title}</span>
+                  <span className="line-clamp-2 font-serif text-[15px] leading-snug group-hover:underline group-hover:underline-offset-4" title={w.title}>{w.title}</span>
                 </span>
               </button>
             </li>
