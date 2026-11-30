@@ -68,6 +68,7 @@ export default function JoinPage() {
             </li>
           ))}
         </ol>
+        <p className="mt-6 text-sm text-ink2">Curators, Classmates and Fellows who look after a pillar, help the editor keep the standard. <Link href="/curators" className="text-green underline underline-offset-4">Become a curator →</Link></p>
       </section>
 
       <section className="mt-16 grid gap-10 border-t border-ink pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

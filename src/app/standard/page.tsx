@@ -57,6 +57,7 @@ function Platform() {
           </div>
         ))}
       </dl>
+      <p className="-mt-2 mb-6 font-sans text-sm text-ink2">Curators, Classmates and Fellows who look after a pillar, help the editor keep the standard. <Link href="/curators" className="text-green underline underline-offset-4">Become a curator →</Link></p>
       <div className="flex flex-col gap-5 font-serif text-[18px] leading-relaxed text-ink2">
         <P h="What this protects.">Members are spared careless influence. People who create content are held to a standard that matches how far their words can travel. And the conversation stays worth having.</P>
         <p className="font-medium text-ink">On a civil medium, reach follows effort and care, not volume.</p>
