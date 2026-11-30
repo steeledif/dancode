@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Kicker, SectionBar, btn } from "@/components/ui";
-import MemberRoom from "./MemberRoom";
-import { CLASSES, MEMBERS, SERIES, SHARED, dayMonth, pillarOf } from "@/lib/content";
+import { Kicker, btn } from "@/components/ui";
+import MemberTabs from "./MemberTabs";
+import { MEMBERS } from "@/lib/content";
 
-type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ note?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ note?: string; class?: string }> };
 
 export function generateStaticParams() {
   return MEMBERS.map((m) => ({ id: m.id }));
@@ -17,10 +17,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MemberPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const { note } = (await searchParams) ?? {};
+  const { note, class: cls } = (await searchParams) ?? {};
   const m = MEMBERS.find((x) => x.id === id);
   if (!m) notFound();
-  const series = SERIES.filter((s) => s.fellow === id);
   const first = m.name.split(" ")[0];
   return (
     <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-12 sm:px-8">
@@ -41,24 +40,7 @@ export default async function MemberPage({ params, searchParams }: Props) {
       </div>
       <p className="mb-8 text-[13px] text-muted">No follower counts and no follow button. If someone’s work stays with you, cite it, or write them a letter.</p>
 
-      {series.length > 0 && (
-        <section className="mb-12">
-          <SectionBar colour={pillarOf(series[0].pillars[0]).colour} />
-          <Kicker className="mb-1 border-b border-ink pb-2.5">Classroom series</Kicker>
-          {series.map((s) => (
-            <div key={s.id} className="border-b border-line py-4">
-              <div className="font-serif text-xl">{s.title}</div>
-              <div className="mt-1 flex flex-wrap gap-x-4 text-[13px] text-muted">
-                {CLASSES.filter((c) => c.seriesId === s.id).map((c) => c.comingSoon
-                  ? <span key={c.id}>{c.title} · coming soon</span>
-                  : <Link key={c.id} href={`/class/${c.id}`} className="text-green hover:text-ink">{c.title}</Link>)}
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
-
-      <MemberRoom memberId={m.id} start={note} />
+      <MemberTabs memberId={m.id} note={note} cls={cls} />
     </main>
   );
 }

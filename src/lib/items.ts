@@ -12,7 +12,8 @@ export type Item = {
   pairing?: { id: string; kind: string; note: string; title: string; by: string; pillar: PillarId };
   frontier?: Frontier; provenance: string; video?: { mins: number; doorway: [number, number] };
   reading?: string; transcript: Passage[]; transcriptKind: "full" | "key";
-  credit?: { channel: string; platform: string }; context: string;
+  credit?: { channel: string; platform: string }; creditHref?: string; context: string;
+  /** The member who made it, linked to their page. */ author?: { name: string; href: string };
   nav: { label: string; prev: Step; next: Step; back: { href: string; label: string } };
 };
 
@@ -65,6 +66,8 @@ export function classItem(id: string, extra?: Extra): Item | null {
     kindLabel: c.credit ? "Imported lecture" : "Class", mechanism: c.mechanism, body: c.body, prompt: c.prompt,
     provenance: c.credit ? "Imported lecture, chosen by the editor. Shown through its owner’s official player; key passages summarised in our own words." : `A class by ${fellow?.name ?? c.by}, Fellow. Reviewed by the editor before publishing.`,
     video: { mins: c.mins, doorway: c.doorway ?? [0, 180] }, transcript: c.transcript, transcriptKind: c.transcriptKind, credit: c.credit,
+    creditHref: c.body.map((x) => x.match(/https?:\/\/\S+/)?.[0]).find(Boolean),
+    author: series && memberOf(series.fellow) ? { name: memberOf(series.fellow)!.name, href: `/members/${series.fellow}?class=${c.id}` } : undefined,
     context: series ? `Series · ${series.title}` : `Classes · ${topic?.title ?? ""}`,
     nav: { label: series ? `In this series · ${i + 1} of ${list.length}` : `In this collection · ${i + 1} of ${list.length}`,
       prev: step(list, i - 1, "class", "series"), next: step(list, i + 1, "class", "series"), back: { href: "/classroom?tab=classes", label: "Classes" } },

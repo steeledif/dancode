@@ -6,7 +6,7 @@ import { EvidenceMark, Kicker, PageTitle, PillarGlyph, SectionBar, btn } from "@
 import { Card } from "@/components/Card";
 import { HeroMotifs } from "@/components/Motifs";
 import { useBench } from "@/lib/bench";
-import { PILLARS, LIVE_NOW, SCHEDULE, dayMonth, fullDate, pillarOf, type ClassItem } from "@/lib/content";
+import { PILLARS, MEMBERS, LIVE_NOW, SCHEDULE, dayMonth, fullDate, pillarOf, type ClassItem } from "@/lib/content";
 
 type Tab = "live" | "classes";
 const PILLAR_CYCLE = PILLARS.map((p) => p.id);
@@ -66,7 +66,8 @@ function Live() {
           </div>
           <div className="grid gap-7 sm:grid-cols-2">
             {LIVE_NOW.hosts.map((h) => (
-              <div key={h.name}><Kicker className="mb-2">{h.kind}</Kicker><div className="mb-1.5 font-serif text-[21px]">{h.name}</div><p className="pretty text-sm text-ink2">{h.bio}</p></div>
+              <div key={h.name}><Kicker className="mb-2">{h.kind}</Kicker>
+                <div className="mb-1.5 font-serif text-[21px]"><Person name={h.name} /></div><p className="pretty text-sm text-ink2">{h.bio}</p></div>
             ))}
           </div>
           <div>
@@ -85,7 +86,7 @@ function Live() {
             <Kicker className="mb-5 border-b border-ink pb-2.5">Coming up live</Kicker>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {SCHEDULE.map((s) => (
-                <Card key={s.title} pillar={s.pillar} kicker={s.when} title={s.title} meta={`${s.host} · ${s.series}`} />
+                <Card key={s.title} pillar={s.pillar} kicker={s.when} title={s.title} meta={<><Person name={s.host} /> · {s.series}</>} />
               ))}
             </div>
             <p className="mt-3 text-[13px] text-muted">When nothing is live, this page shows what’s coming up.</p>
@@ -145,7 +146,13 @@ function Classes() {
             <SectionBar colour={pillarOf(inTopic(t.id)[0]?.pillar ?? PILLAR_CYCLE[i % 6]).colour} />
             <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
               <h2 className="font-serif text-[clamp(26px,3.5vw,38px)] font-normal leading-tight">{t.title}</h2>
-              <span className="text-[11px] uppercase tracking-[0.12em] text-muted">{t.owner} · {dayMonth(t.date)}</span>
+              <span className="text-[11px] uppercase tracking-[0.12em] text-muted">
+                {(() => {
+                  const s = bench.allSeries.find((x) => x.id === t.seriesId);
+                  const m = s && MEMBERS.find((x) => x.id === s.fellow);
+                  return m ? <>A series by <Link href={`/members/${m.id}`} className="text-ink2 underline underline-offset-4 hover:text-ink">{m.name}</Link></> : t.owner;
+                })()} · {dayMonth(t.date)}
+              </span>
             </div>
             <p className="mt-2 font-serif text-lg italic text-muted">{t.subtitle}</p>
             <ol className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-6 gap-y-5">
@@ -193,3 +200,9 @@ function ClassStep({ c, n }: { c: ClassItem; n: number }) {
   return c.comingSoon ? <div className="opacity-60">{inner}</div> : <Link href={`/class/${c.id}`} className="block hover:[&>span:nth-child(3)]:underline">{inner}</Link>;
 }
 
+
+/** A person's name, linked to their page when they're a member. */
+function Person({ name }: { name: string }) {
+  const m = MEMBERS.find((x) => x.name === name);
+  return m ? <Link href={`/members/${m.id}`} className="underline underline-offset-4 hover:text-ink">{name}</Link> : <>{name}</>;
+}

@@ -12,10 +12,10 @@ export const clock = (sec: number) => {
   return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(r).padStart(2, "0");
 };
 
-export default function Player({ title, mins, doorway, mode, setMode, t, setT, playing, setPlaying, credit, prompt, onWrite, onMark }: {
+export default function Player({ title, mins, doorway, mode, setMode, t, setT, playing, setPlaying, credit, prompt, onWrite, onMark, fullLabel = "Full Lecture" }: {
   title: string; mins: number; doorway: [number, number]; mode: Mode; setMode: (m: Mode) => void;
   t: number; setT: (t: number) => void; playing: boolean; setPlaying: (p: boolean) => void;
-  credit?: { channel: string; platform: string }; prompt: string; onWrite: () => void; onMark: () => void;
+  credit?: { channel: string; platform: string }; prompt: string; onWrite: () => void; onMark: () => void; fullLabel?: string;
 }) {
   const [a, b] = mode === "intro" ? doorway : [0, mins * 60];
   const len = b - a;
@@ -34,7 +34,7 @@ export default function Player({ title, mins, doorway, mode, setMode, t, setT, p
         {(["intro", "full"] as Mode[]).map((m) => (
           <button key={m} type="button" aria-pressed={mode === m} onClick={() => switchTo(m)}
             className={`min-h-10 px-4 text-[13px] font-medium ${mode === m ? "bg-ink text-paper" : "text-ink hover:bg-hover"}`}>
-            {m === "intro" ? "3-Min Intro" : `Full Lecture · ${mins} min`}
+            {m === "intro" ? "3-Min Intro" : `${fullLabel} · ${mins} min`}
           </button>
         ))}
       </div>

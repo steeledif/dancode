@@ -64,18 +64,25 @@ export default function ItemView({ item }: { item: Item }) {
               <span className="text-xs text-muted">· {item.context}</span>
             </div>
             <h1 className="pretty mb-2 font-serif text-[clamp(30px,4vw,44px)] font-normal leading-[1.08] tracking-[-0.01em]">{item.title}</h1>
-            <div className="text-sm text-muted">{item.byline}</div>
+            <div className="text-sm text-muted">
+              {item.author ? (
+                <><Link href={item.author.href} className="font-medium text-ink2 underline underline-offset-4 hover:text-ink">{item.author.name}</Link>{item.byline.slice(item.byline.indexOf(" · "))}</>
+              ) : item.byline}
+            </div>
+            {item.author && <Link href={item.author.href} className="mt-1 inline-block text-[13px] text-green hover:text-ink">See {item.author.name.split(" ")[0]}’s page: their classes, what’s coming up and their shared notes →</Link>}
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <span className="rounded-[2px] border border-line px-2 py-0.5 text-xs text-ink2">{item.kindLabel}</span>
               <EvidenceMark ev={item.ev} explain />
             </div>
-            {item.credit && <p className="mt-3 text-[13px] text-ink2">From <strong className="font-medium">{item.credit.channel}</strong> on {item.credit.platform}. Credit and thanks to its creator.</p>}
+            {item.credit && <p className="mt-3 text-[13px] text-ink2">From {item.creditHref
+              ? <a href={item.creditHref} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">{item.credit.channel}</a>
+              : <strong className="font-medium">{item.credit.channel}</strong>} on {item.credit.platform}. Credit and thanks to its creator.</p>}
           </header>
 
           {item.video && (
             <Player title={item.title} mins={item.video.mins} doorway={item.video.doorway} mode={mode} setMode={setMode}
               t={t} setT={setT} playing={playing} setPlaying={setPlaying} credit={item.credit} prompt={item.prompt}
-              onWrite={() => setFocus((f) => f + 1)} onMark={() => setMark((m) => m + 1)} />
+              onWrite={() => setFocus((f) => f + 1)} onMark={() => setMark((m) => m + 1)} fullLabel={item.kind === "class" && !item.credit ? "Full Class" : "Full Lecture"} />
           )}
 
           {item.mechanism && !item.frontier && (
