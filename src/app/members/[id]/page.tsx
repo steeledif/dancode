@@ -32,10 +32,7 @@ export default async function MemberPage({ params, searchParams }: Props) {
           <p className="mt-3 max-w-xl font-serif text-lg text-ink2">{m.bio}</p>
         </div>
         {m.letters ? (
-          <div className="flex flex-col items-start gap-1.5">
-            <button type="button" disabled className={`${btn.outline} opacity-60`}>Write to {first}</button>
-            <span className="text-xs text-muted">Letters arrive in a later build.</span>
-          </div>
+          <Link href={`/letters/${m.id}`} className={btn.outline}>Write to {first}</Link>
         ) : <span className="text-[13px] text-muted">{first} isn’t taking letters at the moment.</span>}
       </div>
       <p className="mb-8 text-[13px] text-muted">No follower counts and no follow button. If someone’s work stays with you, cite it, or write them a letter.</p>

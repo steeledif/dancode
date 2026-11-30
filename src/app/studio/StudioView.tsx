@@ -53,6 +53,7 @@ export default function StudioView({ note }: { note?: string }) {
             {label}{n !== undefined && <span className="ml-1.5 text-xs text-muted">{n}</span>}
           </button>
         ))}
+        <Link href="/letters" className="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm font-medium text-muted no-underline hover:text-ink">Letters →</Link>
       </div>
 
       {tab === "notes" && (
