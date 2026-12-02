@@ -9,6 +9,7 @@ import { clock } from "@/components/Player";
 import { newId, useBench, type QueueItem } from "@/lib/bench";
 import { EVIDENCE, PILLARS, pillarOf, type ClassItem, type Evidence, type PillarId } from "@/lib/content";
 import { SAMPLE_VIDEOS, type Found } from "@/lib/lecture-samples";
+const SAMPLE_NAMES = [...new Set(SAMPLE_VIDEOS.flatMap((v) => v.speakers))];
 import { blankThumb, newPerson } from "@/lib/thumbs";
 import ThumbnailMaker from "./ThumbnailMaker";
 
@@ -88,7 +89,7 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
           </label>
         </div>
       </form>
-      <p className="-mt-3 text-[13px] text-muted">Sample results for now: the speakers and talks below are made up. The real YouTube search arrives once the free key is added.</p>
+      <p className="-mt-3 border-l-2 border-sienna pl-3 text-[13px] text-ink2"><strong className="font-medium">Not connected to YouTube yet.</strong> For now it searches made-up sample lectures only, so the screens can be tried. Real results arrive once the free YouTube key is added.</p>
 
       {res && (
         <section aria-live="polite">
@@ -99,7 +100,12 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
               {following ? "Following this search" : "Follow this search"}
             </button>
           </div>
-          {res.shown.length === 0 && <p className="py-4 font-serif italic text-muted">Nothing matches. Try fewer words, or loosen the filters.</p>}
+          {res.shown.length === 0 && (
+            <div className="my-3 border border-line bg-sheet px-5 py-4 text-[15px] text-ink2">
+              <p className="mb-1 font-medium text-ink">{res.hidden ? "The filters are hiding every match. Try loosening them." : "Nothing found in the sample lectures."}</p>
+              {!res.hidden && <p>This search is not connected to YouTube yet: it only looks through {SAMPLE_VIDEOS.length} made-up sample lectures, so real names won’t be found. Real results arrive once the free YouTube key is added. To try it now, search for {SAMPLE_NAMES.slice(0, 4).map((n, i) => <span key={n}>{i ? ", " : ""}<button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: n, topic: "" }; setF(nf); go(nf); }}>{n}</button></span>)}, or a topic such as <button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: "", topic: "stress" }; setF(nf); go(nf); }}>stress</button>.</p>}
+            </div>
+          )}
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {res.shown.map((v) => {
               const q = queued(v.id);
@@ -346,7 +352,7 @@ function ThumbSection({ item, save }: { item: QueueItem; save: (p: Partial<Queue
         <h4 className="font-serif text-xl">The thumbnail</h4>
         <button type="button" className={btn.outline} onClick={() => { if (!item.thumb) save({ thumb: start() }); setOpen(!open); }}>{open ? "Close the thumbnail maker" : item.thumb ? "Edit the thumbnail" : "Make the thumbnail"}</button>
       </div>
-      {open && item.thumb && <div className="mt-5"><ThumbnailMaker value={item.thumb} onChange={(t) => save({ thumb: t })} fileName={item.title} /></div>}
+      {open && item.thumb && <div className="mt-5"><ThumbnailMaker value={item.thumb} onChange={(t) => save({ thumb: t })} fileName={item.title} editorial /></div>}
     </section>
   );
 }
@@ -357,7 +363,7 @@ export function ThumbnailsPanel() {
   const t = b.thumbDraft ?? blankThumb({ title: "Can we trust our memories?", pillar: "psychology", people: ["Amara Okafor", "James Whitlock", "Lena Sørensen"].map((n) => newPerson(n)) });
   return (
     <div className="flex flex-col gap-4">
-      <ThumbnailMaker value={t} onChange={(x) => b.set(() => ({ thumbDraft: x }))} fileName={t.title} />
+      <ThumbnailMaker value={t} onChange={(x) => b.set(() => ({ thumbDraft: x }))} fileName={t.title} editorial />
       <button type="button" className={`${btn.quiet} self-start`} onClick={() => b.set(() => ({ thumbDraft: null }))}>Start again</button>
     </div>
   );

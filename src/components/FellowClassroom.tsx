@@ -6,6 +6,8 @@ import { useState } from "react";
 import { YOU, completeChecks, doorwayOk, newId, pillarsOf, useBench, type FellowClass, type FellowSeries } from "@/lib/bench";
 import { EVIDENCE, PILLARS, fullDate, pillarOf, type Evidence, type PillarId } from "@/lib/content";
 import { Kicker, PillarGlyph, SectionBar, btn, tint } from "./ui";
+import ThumbnailMaker from "./bench/ThumbnailMaker";
+import { blankThumb, newPerson, type Thumb } from "@/lib/thumbs";
 
 const input = "min-h-10 border border-line bg-card px-3 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
@@ -185,6 +187,7 @@ function SeriesEditor({ s, update, reviewsLeft, cap, onDelete }: {
                 <label className={label}>Evidence level<select className={input} value={c.ev} onChange={(e) => setClass(c.id, { ev: Number(e.target.value) as Evidence })}>{([1, 2, 3, 4, 5] as Evidence[]).map((k) => <option key={k} value={k}>{EVIDENCE[k].m} {EVIDENCE[k].k}</option>)}</select></label>
               </div>
               <label className={`${label} mt-3`}>Effort prompt<input className={input} value={c.prompt} onChange={(e) => setClass(c.id, { prompt: e.target.value })} /></label>
+              <FellowThumb c={c} onChange={(thumb) => setClass(c.id, { thumb })} />
               <div className="mt-4 flex flex-wrap items-center gap-4 text-xs">
                 {canPublish && <button type="button" className={btn.primary} disabled={!c.title.trim()} onClick={() => publish(c, order)}>{order < reviewsLeft ? "Publish (goes to the editor first)" : "Publish"}</button>}
                 {c.status === "published" && <Link href={`/class/${c.id}`} className="text-green underline underline-offset-4">Open in Classes · published {c.published ? fullDate(c.published) : ""}</Link>}
@@ -220,6 +223,19 @@ function SeriesEditor({ s, update, reviewsLeft, cap, onDelete }: {
         ) : <p className="text-[13px] text-green">Complete. Publish your classes one at a time; unpublished ones show as “Coming soon” in Classes.</p>}
         <p aria-live="polite" className="mt-3 text-[13px] text-ink2">{msg}</p>
       </div>
+    </div>
+  );
+}
+
+/** A Fellow's thumbnail for one class: the straight-edged styles only (the diagonal ones are editorial). */
+function FellowThumb({ c, onChange }: { c: FellowClass; onChange: (t: Thumb) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-3">
+      <button type="button" className="text-xs text-green underline underline-offset-4" onClick={() => { if (!c.thumb) onChange(blankThumb({ title: c.title, pillar: c.pillar, people: [newPerson("")] })); setOpen(!open); }}>
+        {open ? "Close the thumbnail maker" : c.thumb ? "Edit the thumbnail" : "Make the thumbnail"}
+      </button>
+      {open && c.thumb && <div className="mt-4 bg-paper p-3"><ThumbnailMaker value={c.thumb} onChange={onChange} fileName={c.title} /></div>}
     </div>
   );
 }

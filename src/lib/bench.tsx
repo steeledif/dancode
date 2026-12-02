@@ -15,6 +15,7 @@ export type FellowClass = {
   doorway: { kind: "section"; start: number; end: number } | { kind: "upload"; file?: string };
   mechanism: string; ev: Evidence; prompt: string; plannedDate: string;
   status: "draft" | "review" | "published" | "returned"; note?: string; published?: string;
+  thumb?: Thumb;
 };
 export type FellowSeries = { id: string; title: string; topicId: string; complete: boolean; classes: FellowClass[] };
 

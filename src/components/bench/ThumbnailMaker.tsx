@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Kicker, btn, chipClass } from "@/components/ui";
 import { PILLARS, type PillarId } from "@/lib/content";
-import { H, MAX_SHOWN, STYLES, W, draw, newPerson, shrink, type Person, type Shot, type Thumb } from "@/lib/thumbs";
+import { H, MAX_SHOWN, W, draw, newPerson, shrink, styleOf, stylesFor, type Person, type Shot, type StyleId, type Thumb } from "@/lib/thumbs";
 
 const input = "min-h-10 border border-line bg-card px-3 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
@@ -51,7 +51,12 @@ function PhotoInput({ onPick, id }: { onPick: (dataUrl: string) => void; id: str
   );
 }
 
-export default function ThumbnailMaker({ value: t, onChange, fileName = "thumbnail" }: { value: Thumb; onChange: (t: Thumb) => void; fileName?: string }) {
+export default function ThumbnailMaker({ value: t, onChange, fileName = "thumbnail", editorial = false }: {
+  value: Thumb; onChange: (t: Thumb) => void; fileName?: string;
+  /** The Curator’s Bench: the diagonal styles too. Fellows and Hosts get the straight-edged ones. */ editorial?: boolean;
+}) {
+  const allowed = stylesFor(editorial).filter((s) => (t.kind === "topic" ? s.topic : s.people));
+  const st = styleOf(t.style);
   const big = useRef<HTMLCanvasElement>(null);
   const small = useRef<HTMLCanvasElement>(null);
   const imgs = useImages(t);
@@ -102,8 +107,11 @@ export default function ThumbnailMaker({ value: t, onChange, fileName = "thumbna
 
       <div className="flex min-w-0 flex-col gap-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className={label}>Style<select className={input} value={t.style} onChange={() => {}}>{STYLES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
-            <span className="font-normal text-muted">{STYLES[0].note}</span></label>
+          <label className={label}>Style<select className={input} value={allowed.some((s) => s.id === t.style) ? t.style : allowed[0]?.id} onChange={(e) => set({ style: e.target.value as StyleId })}>
+            {allowed.filter((s) => !s.editorial).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            {allowed.some((s) => s.editorial) && <optgroup label="Editorial only (diagonal)">{allowed.filter((s) => s.editorial).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</optgroup>}
+          </select>
+            <span className="font-normal text-muted">{st.note ?? (st.editorial ? "Editorial only: Fellows don’t see this style." : `From Claude Design (${st.design}).`)}</span></label>
           <label className={label}>Pillar<select className={input} value={t.pillar} onChange={(e) => set({ pillar: e.target.value as PillarId })}>{PILLARS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         </div>
         <label className={label}>Title<textarea className={`${input} min-h-20 py-2 font-serif text-base`} value={t.title} maxLength={90} onChange={(e) => set({ title: e.target.value })} placeholder="Can we trust our memories?" />
@@ -111,7 +119,7 @@ export default function ThumbnailMaker({ value: t, onChange, fileName = "thumbna
 
         <div className="flex flex-wrap gap-4">
           <div className="flex flex-col gap-1"><span className="text-xs font-medium text-ink2">Show</span>
-            <div className="flex gap-2">{([["people", "The speakers"], ["topic", "A topic picture"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={t.kind === k} className={chipClass(t.kind === k)} onClick={() => set({ kind: k })}>{l}</button>)}</div></div>
+            <div className="flex gap-2">{([["people", "The speakers"], ["topic", "A topic picture"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={t.kind === k} className={chipClass(t.kind === k)} onClick={() => { const ok = stylesFor(editorial).filter((s) => (k === "topic" ? s.topic : s.people)); set({ kind: k, style: ok.some((s) => s.id === t.style) ? t.style : ok[0].id }); }}>{l}</button>)}</div></div>
           {t.kind === "people" && <div className="flex flex-col gap-1"><span className="text-xs font-medium text-ink2">Frames</span>
             <div className="flex gap-2">{([["arch", "Arch"], ["rounded", "Rounded"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={t.shape === k} className={chipClass(t.shape === k)} onClick={() => set({ shape: k })}>{l}</button>)}</div></div>}
         </div>
@@ -122,6 +130,11 @@ export default function ThumbnailMaker({ value: t, onChange, fileName = "thumbna
             <PhotoInput id="topic-photo" onPick={(d) => set({ topic: { ...t.topic, photo: d, zoom: 1, x: 0, y: 0 } })} />
             {t.topic.photo && <><Framing s={t.topic} set={(p) => set({ topic: { ...t.topic, ...p } })} />
               <button type="button" className={`${btn.quiet} self-start text-xs`} onClick={() => set({ topic: { zoom: 1, x: 0, y: 0 } })}>Remove the picture</button></>}
+            {(t.style === "arcade" || t.style === "slanted") && (
+              <label className={label}>Speaker names shown with the picture (one per line)
+                <textarea className={`${input} min-h-16 py-2`} value={t.people.map((x) => x.name).join("\n")}
+                  onChange={(e) => set({ people: e.target.value.split("\n").map((n, i) => ({ ...(t.people[i] ?? newPerson()), name: n })) })} /></label>
+            )}
           </div>
         ) : (
           <div className="flex flex-col gap-3">
