@@ -10,7 +10,7 @@ import {
   done,
 } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
-import { LectureFinder, LectureQueue } from "@/components/bench/Lectures";
+import { LectureFinder, LectureQueue, ThumbnailsPanel } from "@/components/bench/Lectures";
 
 const input = "min-h-10 border border-line bg-card px-3 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
@@ -274,9 +274,9 @@ const secs = (t: string) => { const [m, s] = t.split(":").map(Number); return (m
 
 function Imports() {
   const b = useBench();
-  const [part, setPart] = useState<"find" | "queue" | "hand">("find");
+  const [part, setPart] = useState<"find" | "queue" | "thumbs" | "hand">("find");
   const [openQ, setOpenQ] = useState<string | null>(null);
-  const parts: ["find" | "queue" | "hand", string][] = [["find", "Find lectures"], ["queue", `Queue (${b.queue.length})`], ...(b.asCurator ? [] : [["hand", "Add by hand"]] as ["hand", string][])];
+  const parts: ["find" | "queue" | "thumbs" | "hand", string][] = [["find", "Find lectures"], ["queue", `Queue (${b.queue.length})`], ["thumbs", "Thumbnails"], ...(b.asCurator ? [] : [["hand", "Add by hand"]] as ["hand", string][])];
   return (
     <>
       <div className="mb-6 inline-flex flex-wrap rounded-[2px] border border-line" role="group" aria-label="Lectures">
@@ -289,6 +289,8 @@ function Imports() {
         <LectureFinder onOpen={(id) => { setOpenQ(id); setPart("queue"); }} /></Section>}
       {part === "queue" && <Section title={openQ ? "Make the Doorway" : "The queue"} colour={pillarOf("frontier").colour} note={openQ ? undefined : "Lectures waiting to become classes. Curators can add and prepare them; only the editor publishes."}>
         <LectureQueue open={openQ} setOpen={setOpenQ} /></Section>}
+      {part === "thumbs" && <Section title="Thumbnails" colour={pillarOf("psychology").colour} note="Make a standard thumbnail in the Spine style. Thumbnails for queued lectures are made inside each one’s “Make the Doorway” page and kept with it.">
+        <ThumbnailsPanel /></Section>}
       {part === "hand" && <ImportByHand />}
     </>
   );

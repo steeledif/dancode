@@ -9,6 +9,8 @@ import { clock } from "@/components/Player";
 import { newId, useBench, type QueueItem } from "@/lib/bench";
 import { EVIDENCE, PILLARS, pillarOf, type ClassItem, type Evidence, type PillarId } from "@/lib/content";
 import { SAMPLE_VIDEOS, type Found } from "@/lib/lecture-samples";
+import { blankThumb, newPerson } from "@/lib/thumbs";
+import ThumbnailMaker from "./ThumbnailMaker";
 
 const input = "min-h-10 border border-line bg-card px-3 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
@@ -232,7 +234,7 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
       id: newId("imp"), topicId: item.topicId, pillar: item.pillar, title: item.title, by: item.speakers.join(", "), role: "Lecture",
       mins: item.mins, ev: item.ev, mechanism: item.mechanism.trim(), body: [], prompt: item.prompt.trim(), date: today(),
       credit: { channel: item.channel, platform: "YouTube" }, transcript: [], transcriptKind: "key",
-      doorway: [pieces[0].start, pieces[0].end], pieces: pieces.map((p) => [p.start, p.end] as [number, number]),
+      doorway: [pieces[0].start, pieces[0].end], pieces: pieces.map((p) => [p.start, p.end] as [number, number]), thumb: item.thumb,
     };
     b.set((s) => ({ imported: [c, ...s.imported], queue: s.queue.filter((q) => q.id !== item.id) }));
     onBack();
@@ -314,6 +316,8 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
         </div>
       </div>
 
+      <ThumbSection item={item} save={save} />
+
       <section className="grid gap-4 border border-line bg-sheet p-5 md:grid-cols-2">
         <h4 className="font-serif text-xl md:col-span-2">The class</h4>
         <label className={label}>Pillar<select className={input} value={item.pillar} onChange={(e) => save({ pillar: e.target.value as PillarId })}>{PILLARS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
@@ -328,6 +332,33 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
           <span className="text-[13px] text-muted">{b.asCurator ? "Curators prepare; the editor publishes." : "It appears in Classes straight away, credited to its channel."}</span>
         </div>
       </section>
+    </div>
+  );
+}
+
+/** The class's thumbnail, made with the thumbnail maker and kept with the queued lecture. */
+function ThumbSection({ item, save }: { item: QueueItem; save: (p: Partial<QueueItem>) => void }) {
+  const [open, setOpen] = useState(false);
+  const start = () => blankThumb({ title: item.title, pillar: item.pillar, people: item.speakers.map((n) => newPerson(n)) });
+  return (
+    <section className="border border-line p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h4 className="font-serif text-xl">The thumbnail</h4>
+        <button type="button" className={btn.outline} onClick={() => { if (!item.thumb) save({ thumb: start() }); setOpen(!open); }}>{open ? "Close the thumbnail maker" : item.thumb ? "Edit the thumbnail" : "Make the thumbnail"}</button>
+      </div>
+      {open && item.thumb && <div className="mt-5"><ThumbnailMaker value={item.thumb} onChange={(t) => save({ thumb: t })} fileName={item.title} /></div>}
+    </section>
+  );
+}
+
+/** The thumbnail maker on its own (Lectures → Thumbnails). */
+export function ThumbnailsPanel() {
+  const b = useBench();
+  const t = b.thumbDraft ?? blankThumb({ title: "Can we trust our memories?", pillar: "psychology", people: ["Amara Okafor", "James Whitlock", "Lena Sørensen"].map((n) => newPerson(n)) });
+  return (
+    <div className="flex flex-col gap-4">
+      <ThumbnailMaker value={t} onChange={(x) => b.set(() => ({ thumbDraft: x }))} fileName={t.title} />
+      <button type="button" className={`${btn.quiet} self-start`} onClick={() => b.set(() => ({ thumbDraft: null }))}>Start again</button>
     </div>
   );
 }

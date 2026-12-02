@@ -7,6 +7,7 @@ import {
   CLASSES, CLASS_TOPICS, EDITORIALS, NEXT_EDITORIAL, PILLARS, SERIES, TODAY,
   type ClassItem, type ClassTopic, type Evidence, type PillarId,
 } from "./content";
+import type { Thumb } from "./thumbs";
 
 export type PlannedEditorial = { id: string; issue: number; title: string; line: string; start: string; weeks: number; chapters: number; live: number };
 export type FellowClass = {
@@ -23,6 +24,7 @@ export type QueueItem = {
   addedBy: "editor" | "curator"; added: string; ready: boolean;
   pieces: { start: number; end: number; label: string }[];
   pillar: PillarId; topicId: string; ev: Evidence; mechanism: string; prompt: string;
+  thumb?: Thumb;
 };
 
 export const YOU = { id: "m-you", name: "You (preview Fellow)" };
@@ -52,6 +54,8 @@ type Saved = {
   /** Works suggested by curators for future editorials; the editor accepts or sets aside. */
   /** Lectures found and waiting to become classes (owner, 2 Dec 2026). Curators can add; the editor publishes. */
   queue: QueueItem[];
+  /** A thumbnail being made on its own, not for a queued lecture. */
+  thumbDraft: Thumb | null;
   /** Saved searches: checked daily for new videos once the YouTube key is in. */
   follows: { id: string; person: string; topic: string; since: string }[];
   suggestions: { id: string; title: string; link: string; pillar: PillarId; ev: Evidence; why: string; by: string; date: string; status: "new" | "accepted" | "aside" }[];
@@ -74,7 +78,7 @@ const START: Saved = {
   hidden: [], kept: [],
   approvals: 1, aiService: "gemini-free",
   previewFellow: false,
-  asCurator: false, curatorPillars: ["body"], suggestions: [], queue: [], follows: [],
+  asCurator: false, curatorPillars: ["body"], suggestions: [], queue: [], follows: [], thumbDraft: null,
   edLive: { at: null, mins: 90, grow: "day", days: 2 },
 };
 const KEY = "bic-bench-v1";
