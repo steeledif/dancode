@@ -1,0 +1,333 @@
+"use client";
+// The lecture finder and the Doorway editor (owner, 2 Dec 2026), on the Curator's Bench.
+// Search by person and/or topic, follow a search, queue lectures (editor and curators), then make each one's
+// Doorway from up to four "best bits" that play back to back. The editor publishes it into Classes.
+// Until the YouTube key is connected, the results are sample videos and the player is a stand-in that keeps time.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Kicker, PillarGlyph, btn, chipClass } from "@/components/ui";
+import { clock } from "@/components/Player";
+import { newId, useBench, type QueueItem } from "@/lib/bench";
+import { EVIDENCE, PILLARS, pillarOf, type ClassItem, type Evidence, type PillarId } from "@/lib/content";
+import { SAMPLE_VIDEOS, type Found } from "@/lib/lecture-samples";
+
+const input = "min-h-10 border border-line bg-card px-3 text-sm";
+const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
+const MAX_PIECES = 4;
+const DOOR_MIN = 120, DOOR_MAX = 240;
+const today = () => new Date().toISOString().slice(0, 10);
+const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1);
+const total = (p: { start: number; end: number }[]) => p.reduce((n, x) => n + Math.max(0, x.end - x.start), 0);
+const toSecs = (s: string) => { const p = s.trim().split(":").map(Number); return p.some(isNaN) ? NaN : p.reduce((a, b) => a * 60 + b, 0); };
+
+/* ---------- Search ---------- */
+
+type Filters = { person: string; topic: string; min: 0 | 20 | 45; embeddable: boolean; captions: boolean; sort: "best" | "newest" | "longest" };
+const START: Filters = { person: "", topic: "", min: 20, embeddable: true, captions: false, sort: "best" };
+
+function search(f: Filters): { shown: Found[]; hidden: number } {
+  const pw = words(f.person), tw = words(f.topic);
+  const scored = SAMPLE_VIDEOS.map((v) => {
+    const who = words(v.speakers.join(" ") + " " + v.channel);
+    const what = words(`${v.title} ${v.topics.join(" ")} ${v.about}`);
+    const p = pw.filter((w) => who.some((x) => x.startsWith(w))).length;
+    const t = tw.filter((w) => what.some((x) => x.startsWith(w) || w.startsWith(x) && x.length > 3)).length;
+    const ok = (!pw.length || p === pw.length) && (!tw.length || t > 0);
+    return { v, ok, score: p * 3 + t };
+  }).filter((x) => x.ok && (pw.length || tw.length));
+  const pass = (v: Found) => v.mins >= f.min && (!f.embeddable || v.embeddable) && (!f.captions || v.captions);
+  const shown = scored.filter((x) => pass(x.v)).sort((a, b) =>
+    f.sort === "newest" ? b.v.date.localeCompare(a.v.date) : f.sort === "longest" ? b.v.mins - a.v.mins : b.score - a.score || b.v.date.localeCompare(a.v.date),
+  ).map((x) => x.v);
+  return { shown, hidden: scored.length - shown.length };
+}
+
+/** A video's picture until real thumbnails arrive: the stand-in stripes with its length. */
+function Still({ v }: { v: { mins: number; title: string } }) {
+  return (
+    <div className="stripes relative aspect-video w-full">
+      <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true"><span className="flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-paper pl-0.5 text-sm text-paper">▶</span></span>
+      <span className="absolute bottom-2 right-2 bg-ink/75 px-1.5 text-[11px] tabular-nums text-paper">{v.mins} min</span>
+    </div>
+  );
+}
+
+export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void }) {
+  const b = useBench();
+  const [f, setF] = useState<Filters>(START);
+  const [ran, setRan] = useState<Filters | null>(null);
+  const set = (p: Partial<Filters>) => setF((x) => ({ ...x, ...p }));
+  const res = useMemo(() => (ran ? search({ ...ran, min: f.min, embeddable: f.embeddable, captions: f.captions, sort: f.sort }) : null), [ran, f.min, f.embeddable, f.captions, f.sort]);
+  const queued = (id: string) => b.queue.find((q) => q.videoId === id);
+  const go = (x: Filters = f) => { if (!x.person.trim() && !x.topic.trim()) return; setRan(x); };
+  const add = (v: Found) => {
+    const item: QueueItem = {
+      id: newId("q"), videoId: v.id, title: v.title, speakers: v.speakers, channel: v.channel, mins: v.mins,
+      addedBy: b.asCurator ? "curator" : "editor", added: today(), ready: false, pieces: [],
+      pillar: v.pillar, topicId: "", ev: 3, mechanism: "", prompt: "",
+    };
+    b.set((s) => ({ queue: [item, ...s.queue] }));
+  };
+  const following = b.follows.some((x) => x.person.trim().toLowerCase() === (ran?.person ?? "").trim().toLowerCase() && x.topic.trim().toLowerCase() === (ran?.topic ?? "").trim().toLowerCase());
+
+  return (
+    <div className="flex flex-col gap-6">
+      <form className="grid gap-4 border border-line bg-sheet p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end" onSubmit={(e) => { e.preventDefault(); go(); }}>
+        <label className={label}>Person or channel<input className={input} value={f.person} onChange={(e) => set({ person: e.target.value })} placeholder="for example Amara Lind" /></label>
+        <label className={label}>Topic<input className={input} value={f.topic} onChange={(e) => set({ topic: e.target.value })} placeholder="for example stress, Roman concrete" /></label>
+        <button type="submit" className={btn.primary} disabled={!f.person.trim() && !f.topic.trim()}>Search</button>
+        <div className="flex flex-wrap items-center gap-2 md:col-span-3" role="group" aria-label="Filters">
+          <span className="text-xs text-muted">Length</span>
+          {([[0, "Any"], [20, "20 min +"], [45, "45 min +"]] as const).map(([m, l]) => <button key={m} type="button" aria-pressed={f.min === m} className={chipClass(f.min === m)} onClick={() => set({ min: m })}>{l}</button>)}
+          <span className="ml-2 text-xs text-muted">Only</span>
+          <button type="button" aria-pressed={f.embeddable} className={chipClass(f.embeddable)} onClick={() => set({ embeddable: !f.embeddable })}>Can be shown here</button>
+          <button type="button" aria-pressed={f.captions} className={chipClass(f.captions)} onClick={() => set({ captions: !f.captions })}>Has captions</button>
+          <label className="ml-auto flex items-center gap-2 text-xs text-muted">Order
+            <select className={`${input} min-h-9`} value={f.sort} onChange={(e) => set({ sort: e.target.value as Filters["sort"] })}><option value="best">Best match</option><option value="newest">Newest</option><option value="longest">Longest</option></select>
+          </label>
+        </div>
+      </form>
+      <p className="-mt-3 text-[13px] text-muted">Sample results for now: the speakers and talks below are made up. The real YouTube search arrives once the free key is added.</p>
+
+      {res && (
+        <section aria-live="polite">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3 border-b border-ink pb-2.5">
+            <h3 className="font-serif text-2xl font-normal">{res.shown.length} {res.shown.length === 1 ? "lecture" : "lectures"}{res.hidden ? <span className="ml-2 text-sm text-muted">({res.hidden} more hidden by the filters)</span> : null}</h3>
+            <button type="button" className={following ? btn.quiet : btn.outline} disabled={following}
+              onClick={() => b.set((s) => ({ follows: [{ id: newId("fo"), person: ran!.person.trim(), topic: ran!.topic.trim(), since: today() }, ...s.follows] }))}>
+              {following ? "Following this search" : "Follow this search"}
+            </button>
+          </div>
+          {res.shown.length === 0 && <p className="py-4 font-serif italic text-muted">Nothing matches. Try fewer words, or loosen the filters.</p>}
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {res.shown.map((v) => {
+              const q = queued(v.id);
+              return (
+                <li key={v.id} className="flex flex-col overflow-hidden border border-line">
+                  <Still v={v} />
+                  <div className="flex flex-1 flex-col gap-1.5 bg-card p-4">
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: pillarOf(v.pillar).colour }}><PillarGlyph id={v.pillar} size={9} />Suggested: {pillarOf(v.pillar).short}</span>
+                    <span className="font-serif text-lg leading-snug">{v.title}</span>
+                    <span className="text-[13px] text-ink2">{v.speakers.join(", ")}</span>
+                    <span className="text-xs text-muted">{v.channel} · {v.mins} min · {new Date(v.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+                    <span className="text-xs text-muted">{v.captions ? "Captions" : "No captions"}{v.embeddable ? "" : " · Can’t be shown on other sites"}</span>
+                    <div className="mt-auto pt-2">
+                      {q ? <button type="button" className={btn.quiet} onClick={() => onOpen(q.id)}>In the queue · open it</button>
+                        : <button type="button" className={btn.outline} disabled={!v.embeddable} onClick={() => add(v)}>Add to the queue</button>}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <section>
+        <Kicker className="mb-1">Searches you follow</Kicker>
+        <p className="mb-2 text-[13px] text-muted">Once the key is in, each is checked once a day and new lectures are added to the queue for a person to look at. Nothing is ever published by itself.</p>
+        {b.follows.length === 0 ? <p className="text-sm text-muted">None yet. Run a search, then press “Follow this search”.</p> : b.follows.map((x) => {
+          const n = search({ ...START, person: x.person, topic: x.topic }).shown.length;
+          return (
+            <div key={x.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-2.5 text-sm">
+              <span><span className="font-medium">{[x.person, x.topic].filter(Boolean).join(" · ")}</span><span className="ml-2 text-muted">{n} {n === 1 ? "match" : "matches"} today · following since {x.since}</span></span>
+              <span className="flex gap-4 text-[13px]">
+                <button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: x.person, topic: x.topic }; setF(nf); go(nf); }}>Show</button>
+                <button type="button" className="text-muted underline underline-offset-4" onClick={() => b.set((s) => ({ follows: s.follows.filter((y) => y.id !== x.id) }))}>Stop following</button>
+              </span>
+            </div>
+          );
+        })}
+      </section>
+    </div>
+  );
+}
+
+/* ---------- The queue ---------- */
+
+export function LectureQueue({ open, setOpen }: { open: string | null; setOpen: (id: string | null) => void }) {
+  const b = useBench();
+  const item = b.queue.find((q) => q.id === open);
+  if (item) return <DoorwayEditor key={item.id} item={item} onBack={() => setOpen(null)} />;
+  return (
+    <div>
+      {b.queue.length === 0 && <p className="text-sm text-muted">The queue is empty. Find lectures in “Find lectures” and add them here.</p>}
+      {b.queue.map((q) => {
+        const t = total(q.pieces);
+        return (
+          <div key={q.id} className="grid gap-3 border-b border-line py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <div>
+              <div className="flex items-center gap-2 font-serif text-lg"><PillarGlyph id={q.pillar} />{q.title}</div>
+              <div className="text-[13px] text-muted">{q.speakers.join(", ")} · {q.channel} · {q.mins} min · added by {q.addedBy === "curator" ? "a curator" : "the editor"}</div>
+              <div className={`text-xs ${t >= DOOR_MIN && t <= DOOR_MAX ? "text-green" : "text-muted"}`}>
+                {q.pieces.length ? `Doorway: ${q.pieces.length} ${q.pieces.length === 1 ? "piece" : "pieces"}, ${clock(t)}` : "No Doorway yet"}{q.ready ? " · marked ready for the editor" : ""}
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <button type="button" className={btn.primary} onClick={() => setOpen(q.id)}>Make the Doorway</button>
+              <button type="button" className={btn.quiet} onClick={() => b.set((s) => ({ queue: s.queue.filter((x) => x.id !== q.id) }))}>Set aside</button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- The Doorway editor ---------- */
+
+type Piece = QueueItem["pieces"][number];
+const PIECE_COLOURS = ["#1B4332", "#9A3412", "#24506A", "#6E3157"];
+
+function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }) {
+  const b = useBench();
+  const len = item.mins * 60;
+  const [t, setT] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [markIn, setMarkIn] = useState<number | null>(null);
+  const [preview, setPreview] = useState<{ i: number; fade: boolean } | null>(null);
+  const [msg, setMsg] = useState("");
+  const pieces = item.pieces;
+  const save = (patch: Partial<QueueItem>) => b.set((s) => ({ queue: s.queue.map((q) => (q.id === item.id ? { ...q, ...patch } : q)) }));
+  const setPieces = (p: Piece[]) => save({ pieces: p });
+  const sum = total(pieces);
+  const okLen = sum >= DOOR_MIN && sum <= DOOR_MAX;
+
+  // The stand-in player keeps time; in preview it runs through the pieces in order with a short fade between them.
+  const tick = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (!playing) return;
+    tick.current = window.setInterval(() => setT((x) => Math.min(len, x + 0.25 * speed)), 250);
+    return () => window.clearInterval(tick.current);
+  }, [playing, speed, len]);
+  useEffect(() => {
+    if (!preview || preview.fade) return;
+    const p = pieces[preview.i];
+    if (!p) { setPreview(null); setPlaying(false); return; }
+    if (t >= p.end) {
+      setPlaying(false);
+      setPreview({ i: preview.i + 1, fade: true });
+      window.setTimeout(() => { const n = pieces[preview.i + 1]; if (n) { setT(n.start); setPlaying(true); setPreview({ i: preview.i + 1, fade: false }); } else setPreview(null); }, 600);
+    }
+  }, [t, preview, pieces]);
+  useEffect(() => { if (t >= len) setPlaying(false); }, [t, len]);
+
+  const startPreview = () => { if (!pieces.length) return; setT(pieces[0].start); setPreview({ i: 0, fade: false }); setPlaying(true); };
+  const stop = () => { setPreview(null); setPlaying(false); };
+  const mark = () => {
+    if (markIn === null) { setMarkIn(Math.floor(t)); setMsg("Start marked. Play on, then press “Mark end”."); return; }
+    const s = Math.min(markIn, Math.floor(t)), e = Math.max(markIn, Math.floor(t));
+    if (e - s < 5) { setMsg("A piece needs to be at least 5 seconds long."); return; }
+    if (pieces.length >= MAX_PIECES) { setMsg(`Up to ${MAX_PIECES} pieces.`); return; }
+    setPieces([...pieces, { start: s, end: e, label: "" }]); setMarkIn(null); setMsg("");
+  };
+  const edit = (i: number, p: Partial<Piece>) => setPieces(pieces.map((x, j) => (j === i ? { ...x, ...p } : x)));
+  const move = (i: number, d: -1 | 1) => { const n = [...pieces]; const j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; setPieces(n); };
+  const seek = (e: React.MouseEvent<HTMLDivElement>) => { const r = e.currentTarget.getBoundingClientRect(); setT(Math.round(((e.clientX - r.left) / r.width) * len)); };
+
+  const publish = () => {
+    const miss = [!okLen && "a Doorway of 2 to 4 minutes", !item.topicId && "a topic", !item.mechanism.trim() && "the mechanism", !item.prompt.trim() && "an effort prompt"].filter(Boolean);
+    if (miss.length) { setMsg(`Still needed: ${miss.join(", ")}.`); return; }
+    const c: ClassItem = {
+      id: newId("imp"), topicId: item.topicId, pillar: item.pillar, title: item.title, by: item.speakers.join(", "), role: "Lecture",
+      mins: item.mins, ev: item.ev, mechanism: item.mechanism.trim(), body: [], prompt: item.prompt.trim(), date: today(),
+      credit: { channel: item.channel, platform: "YouTube" }, transcript: [], transcriptKind: "key",
+      doorway: [pieces[0].start, pieces[0].end], pieces: pieces.map((p) => [p.start, p.end] as [number, number]),
+    };
+    b.set((s) => ({ imported: [c, ...s.imported], queue: s.queue.filter((q) => q.id !== item.id) }));
+    onBack();
+  };
+
+  const now = preview ? pieces[preview.i] : undefined;
+  return (
+    <div className="flex flex-col gap-6">
+      <button type="button" className="self-start text-[13px] text-muted hover:text-ink" onClick={() => { stop(); onBack(); }}>← Back to the queue</button>
+      <div>
+        <h3 className="font-serif text-[28px] font-normal leading-tight">{item.title}</h3>
+        <p className="text-sm text-muted">{item.speakers.join(", ")} · {item.channel} · {item.mins} min</p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="stripes relative aspect-video overflow-hidden">
+            <span className="absolute left-3 top-3 bg-paper px-2 py-1 text-[11px] font-medium text-ink">{preview ? `Doorway preview · piece ${Math.min(preview.i + 1, pieces.length)} of ${pieces.length}` : "Stand-in for the YouTube player"}</span>
+            <span className="absolute bottom-3 left-3 font-mono text-xs text-[#8e8c84]">{now?.label || item.title.toLowerCase()}</span>
+            <span className="absolute bottom-3 right-3 bg-ink/75 px-2 py-0.5 font-mono text-sm tabular-nums text-paper">{clock(t)} / {clock(len)}</span>
+            {preview?.fade && <span className="absolute inset-0 bg-ink/80 transition-opacity" aria-hidden="true" />}
+            {!playing && !preview && <button type="button" onClick={() => setPlaying(true)} aria-label="Play" className="absolute inset-0 flex items-center justify-center"><span className="flex h-16 w-16 items-center justify-center rounded-full border-[1.5px] border-paper pl-1 text-xl text-paper">▶</span></button>}
+          </div>
+
+          {/* The timeline: the whole lecture, with the pieces marked on it. */}
+          <div onClick={seek} role="slider" tabIndex={0} aria-label="Position in the lecture" aria-valuemin={0} aria-valuemax={len} aria-valuenow={Math.round(t)} aria-valuetext={clock(t)}
+            onKeyDown={(e) => { if (e.key === "ArrowRight") setT(Math.min(len, t + 10)); if (e.key === "ArrowLeft") setT(Math.max(0, t - 10)); }}
+            className="relative h-10 cursor-pointer border border-line bg-card">
+            {pieces.map((p, i) => <span key={i} className="absolute inset-y-1 opacity-80" style={{ left: `${(p.start / len) * 100}%`, width: `${Math.max(0.4, ((p.end - p.start) / len) * 100)}%`, background: PIECE_COLOURS[i] }} title={`Piece ${i + 1}`} />)}
+            {markIn !== null && <span className="absolute inset-y-0 w-0.5 bg-sienna" style={{ left: `${(markIn / len) * 100}%` }} />}
+            <span className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: `${(t / len) * 100}%` }} />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className="min-h-10 min-w-20 border border-ink bg-card px-3 text-[13px] font-medium" onClick={() => (preview ? stop() : setPlaying(!playing))}>{playing ? "Pause" : "Play"}</button>
+            <button type="button" className="min-h-10 border border-line bg-card px-3 text-[13px]" onClick={() => setT(Math.max(0, t - 10))}>−10 s</button>
+            <button type="button" className="min-h-10 border border-line bg-card px-3 text-[13px]" onClick={() => setT(Math.min(len, t + 10))}>+10 s</button>
+            <button type="button" className="min-h-10 border border-line bg-card px-3 text-[13px]" onClick={() => setSpeed(speed === 1 ? 4 : 1)} aria-pressed={speed === 4}>Speed {speed}×</button>
+            <button type="button" className={`min-h-10 px-4 text-[13px] font-medium ${markIn === null ? "bg-green text-paper" : "bg-sienna text-white"}`} onClick={mark} disabled={!!preview || (markIn === null && pieces.length >= MAX_PIECES)}>
+              {markIn === null ? "Mark start" : `Mark end (started ${clock(markIn)})`}
+            </button>
+            {markIn !== null && <button type="button" className={btn.quiet} onClick={() => { setMarkIn(null); setMsg(""); }}>Cancel</button>}
+          </div>
+          <p className="text-[13px] text-ink2" aria-live="polite">{msg || "Play or click the timeline, press “Mark start” at the beginning of a good moment and “Mark end” when it finishes. Up to 4 pieces."}</p>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex items-baseline justify-between">
+            <Kicker>The pieces, in playing order</Kicker>
+            <span className={`text-sm tabular-nums ${okLen ? "text-green" : "text-muted"}`}>{clock(sum)} of 2:00–4:00</span>
+          </div>
+          {pieces.length === 0 && <p className="border border-dashed border-line px-4 py-6 text-center text-sm text-muted">No pieces yet.</p>}
+          {pieces.map((p, i) => (
+            <div key={i} className="flex flex-col gap-2 border border-line bg-card p-3" style={{ borderLeft: `4px solid ${PIECE_COLOURS[i]}` }}>
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-medium">Piece {i + 1} · {clock(p.end - p.start)}</span>
+                <span className="flex gap-1">
+                  <button type="button" className="min-h-8 min-w-8 border border-line" aria-label={`Move piece ${i + 1} up`} disabled={i === 0} onClick={() => move(i, -1)}>▲</button>
+                  <button type="button" className="min-h-8 min-w-8 border border-line" aria-label={`Move piece ${i + 1} down`} disabled={i === pieces.length - 1} onClick={() => move(i, 1)}>▼</button>
+                  <button type="button" className="min-h-8 border border-line px-2" onClick={() => { stop(); setT(p.start); setPlaying(true); }}>Play</button>
+                  <button type="button" className="min-h-8 border border-line px-2 text-sienna" onClick={() => setPieces(pieces.filter((_, j) => j !== i))}>Remove</button>
+                </span>
+              </div>
+              <input className={input} value={p.label} onChange={(e) => edit(i, { label: e.target.value })} placeholder="What happens here (for you only)" aria-label={`Note for piece ${i + 1}`} />
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                {(["start", "end"] as const).map((k) => (
+                  <div key={k} className="flex flex-wrap items-center gap-1">
+                    <span className="w-9 text-xs text-muted">{k === "start" ? "From" : "To"}</span>
+                    <button type="button" className="min-h-9 min-w-8 border border-line text-xs" aria-label={`${k} one second earlier`} onClick={() => edit(i, { [k]: Math.max(0, p[k] - 1) })}>−</button>
+                    <input className={`${input} min-h-9 w-[4.5rem] px-1 text-center tabular-nums`} defaultValue={clock(p[k])} key={p[k]} aria-label={`Piece ${i + 1} ${k}`}
+                      onBlur={(e) => { const v = toSecs(e.target.value); if (!isNaN(v) && v >= 0 && v <= len) edit(i, { [k]: v }); else e.target.value = clock(p[k]); }} />
+                    <button type="button" className="min-h-9 min-w-8 border border-line text-xs" aria-label={`${k} one second later`} onClick={() => edit(i, { [k]: Math.min(len, p[k] + 1) })}>+</button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          <button type="button" className={btn.outline} disabled={!pieces.length} onClick={() => (preview ? stop() : startPreview())}>{preview ? "Stop the preview" : "Preview the Doorway"}</button>
+        </div>
+      </div>
+
+      <section className="grid gap-4 border border-line bg-sheet p-5 md:grid-cols-2">
+        <h4 className="font-serif text-xl md:col-span-2">The class</h4>
+        <label className={label}>Pillar<select className={input} value={item.pillar} onChange={(e) => save({ pillar: e.target.value as PillarId })}>{PILLARS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+        <label className={label}>Topic<select className={input} value={item.topicId} onChange={(e) => save({ topicId: e.target.value })}><option value="">Choose a topic…</option>{b.allTopics.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
+        <label className={label}>How sure can we be?<select className={input} value={item.ev} onChange={(e) => save({ ev: Number(e.target.value) as Evidence })}>{([1, 2, 3, 4, 5] as Evidence[]).map((k) => <option key={k} value={k}>{EVIDENCE[k].k}</option>)}</select></label>
+        <label className={label}>Effort prompt<input className={input} value={item.prompt} onChange={(e) => save({ prompt: e.target.value })} placeholder="A question to write about afterwards" /></label>
+        <label className={`${label} md:col-span-2`}>The mechanism, in brief<textarea className={`${input} min-h-20 py-2`} value={item.mechanism} onChange={(e) => save({ mechanism: e.target.value })} /></label>
+        <div className="flex flex-wrap items-center gap-4 md:col-span-2">
+          {b.asCurator
+            ? <button type="button" className={btn.primary} onClick={() => save({ ready: !item.ready })}>{item.ready ? "Marked ready · undo" : "Ready for the editor"}</button>
+            : <button type="button" className={btn.primary} onClick={publish}>Publish to Classes</button>}
+          <span className="text-[13px] text-muted">{b.asCurator ? "Curators prepare; the editor publishes." : "It appears in Classes straight away, credited to its channel."}</span>
+        </div>
+      </section>
+    </div>
+  );
+}

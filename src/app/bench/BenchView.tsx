@@ -10,15 +10,16 @@ import {
   done,
 } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
+import { LectureFinder, LectureQueue } from "@/components/bench/Lectures";
 
 const input = "min-h-10 border border-line bg-card px-3 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
 const TABS = [
-  ["editorials", "Editorials"], ["suggest", "Suggest works"], ["tags", "Pillars & tags"], ["margin", "Community Margin"], ["classes", "Import lectures"],
+  ["editorials", "Editorials"], ["suggest", "Suggest works"], ["tags", "Pillars & tags"], ["margin", "Community Margin"], ["classes", "Lectures"],
   ["review", "Review"], ["fellows", "Fellows & Hosts"], ["moderation", "Moderation"], ["settings", "Settings"],
 ] as const;
 /** The five curator jobs (owner, 30 Nov 2026). The editor sees everything except "Suggest works", which is the curator's form. */
-const CURATOR_TABS = ["review", "moderation", "suggest", "margin", "tags"];
+const CURATOR_TABS = ["review", "moderation", "suggest", "classes", "margin", "tags"];
 type Tab = (typeof TABS)[number][0];
 
 export default function BenchView() {
@@ -272,6 +273,28 @@ const EMPTY = { link: "", title: "", speaker: "", channel: "", platform: "YouTub
 const secs = (t: string) => { const [m, s] = t.split(":").map(Number); return (m || 0) * 60 + (s || 0); };
 
 function Imports() {
+  const b = useBench();
+  const [part, setPart] = useState<"find" | "queue" | "hand">("find");
+  const [openQ, setOpenQ] = useState<string | null>(null);
+  const parts: ["find" | "queue" | "hand", string][] = [["find", "Find lectures"], ["queue", `Queue (${b.queue.length})`], ...(b.asCurator ? [] : [["hand", "Add by hand"]] as ["hand", string][])];
+  return (
+    <>
+      <div className="mb-6 inline-flex flex-wrap rounded-[2px] border border-line" role="group" aria-label="Lectures">
+        {parts.map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={part === k} onClick={() => { setPart(k); setOpenQ(null); }}
+            className={`min-h-10 px-4 text-[13px] font-medium ${part === k ? "bg-ink text-paper" : "bg-card text-ink hover:bg-hover"}`}>{l}</button>
+        ))}
+      </div>
+      {part === "find" && <Section title="Find lectures" colour={pillarOf("history").colour} note="Search by a person, a topic, or both. Add the good ones to the queue; a curator or the editor then makes each one’s Doorway and the editor publishes it into Classes.">
+        <LectureFinder onOpen={(id) => { setOpenQ(id); setPart("queue"); }} /></Section>}
+      {part === "queue" && <Section title={openQ ? "Make the Doorway" : "The queue"} colour={pillarOf("frontier").colour} note={openQ ? undefined : "Lectures waiting to become classes. Curators can add and prepare them; only the editor publishes."}>
+        <LectureQueue open={openQ} setOpen={setOpenQ} /></Section>}
+      {part === "hand" && <ImportByHand />}
+    </>
+  );
+}
+
+function ImportByHand() {
   const b = useBench();
   const [f, setF] = useState(EMPTY);
   const [msg, setMsg] = useState("");

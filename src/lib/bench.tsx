@@ -17,6 +17,14 @@ export type FellowClass = {
 };
 export type FellowSeries = { id: string; title: string; topicId: string; complete: boolean; classes: FellowClass[] };
 
+/** One lecture in the queue, with its Doorway pieces (start and end, in seconds) and the class details. */
+export type QueueItem = {
+  id: string; videoId: string; title: string; speakers: string[]; channel: string; mins: number;
+  addedBy: "editor" | "curator"; added: string; ready: boolean;
+  pieces: { start: number; end: number; label: string }[];
+  pillar: PillarId; topicId: string; ev: Evidence; mechanism: string; prompt: string;
+};
+
 export const YOU = { id: "m-you", name: "You (preview Fellow)" };
 
 type Saved = {
@@ -42,6 +50,10 @@ type Saved = {
   asCurator: boolean;
   curatorPillars: PillarId[];
   /** Works suggested by curators for future editorials; the editor accepts or sets aside. */
+  /** Lectures found and waiting to become classes (owner, 2 Dec 2026). Curators can add; the editor publishes. */
+  queue: QueueItem[];
+  /** Saved searches: checked daily for new videos once the YouTube key is in. */
+  follows: { id: string; person: string; topic: string; since: string }[];
   suggestions: { id: string; title: string; link: string; pillar: PillarId; ev: Evidence; why: string; by: string; date: string; status: "new" | "accepted" | "aside" }[];
   /** This issue's live class: when it is, how long, and when it shows large on Live classes. */
   edLive: { at: string | null; mins: number; grow: "day" | "live" | "days"; days: number };
@@ -62,7 +74,7 @@ const START: Saved = {
   hidden: [], kept: [],
   approvals: 1, aiService: "gemini-free",
   previewFellow: false,
-  asCurator: false, curatorPillars: ["body"], suggestions: [],
+  asCurator: false, curatorPillars: ["body"], suggestions: [], queue: [], follows: [],
   edLive: { at: null, mins: 90, grow: "day", days: 2 },
 };
 const KEY = "bic-bench-v1";

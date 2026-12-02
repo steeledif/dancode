@@ -197,6 +197,7 @@ export type ClassItem = {
   title: string; by: string; role: string; mins: number; ev: Evidence;
   mechanism: string; body: string[]; prompt: string; date: string; comingSoon?: boolean;
   credit?: { channel: string; platform: string }; transcript: Passage[]; transcriptKind: "full" | "key";
+  /** A Doorway made of up to four pieces that play back to back (start, end in seconds). */ pieces?: [number, number][];
   doorway?: [number, number];
 };
 
