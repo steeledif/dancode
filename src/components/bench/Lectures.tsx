@@ -207,11 +207,55 @@ export function LectureQueue({ open, setOpen }: { open: string | null; setOpen: 
 type Piece = QueueItem["pieces"][number];
 const PIECE_COLOURS = ["#1B4332", "#9A3412", "#24506A", "#6E3157"];
 
+/* The real YouTube player for lectures found on YouTube (owner, 3 Dec 2026). The IFrame API lets us read the time,
+   seek and play or pause, so pieces are marked on the actual video. Plays from youtube-nocookie.com. */
+type YTPlayer = { getCurrentTime(): number; getDuration(): number; getPlayerState(): number; seekTo(s: number, allow: boolean): void; playVideo(): void; pauseVideo(): void; setPlaybackRate(r: number): void; destroy(): void };
+type YTApi = { Player: new (el: HTMLElement, o: Record<string, unknown>) => YTPlayer };
+function loadYT(): Promise<YTApi> {
+  const w = window as unknown as { YT?: YTApi & { loaded?: number }; onYouTubeIframeAPIReady?: () => void; __ytWait?: Promise<YTApi> };
+  if (w.YT?.Player) return Promise.resolve(w.YT);
+  if (!w.__ytWait) w.__ytWait = new Promise((ok) => {
+    const prev = w.onYouTubeIframeAPIReady;
+    w.onYouTubeIframeAPIReady = () => { prev?.(); ok(w.YT!); };
+    const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc);
+  });
+  return w.__ytWait;
+}
+
 function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }) {
   const b = useBench();
-  const len = item.mins * 60;
-  const [t, setT] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const ytId = item.videoId.startsWith("yt-") ? item.videoId.slice(3) : null;
+  const ytBox = useRef<HTMLDivElement>(null);
+  const yt = useRef<YTPlayer | null>(null);
+  const [ytLen, setYtLen] = useState(0);
+  const [ytProblem, setYtProblem] = useState("");
+  const len = ytId ? ytLen || item.mins * 60 : item.mins * 60;
+  const [t, setTState] = useState(0);
+  const [playing, setPlayingState] = useState(false);
+  // One way to move and play, whichever player is showing.
+  const setT = (x: number | ((v: number) => number)) => setTState((v) => { const n = typeof x === "function" ? x(v) : x; if (yt.current) yt.current.seekTo(n, true); return n; });
+  const setPlaying = (on: boolean) => { setPlayingState(on); if (yt.current) (on ? yt.current.playVideo() : yt.current.pauseVideo()); };
+  useEffect(() => {
+    if (!ytId || !ytBox.current) return;
+    let live = true, poll = 0;
+    const holder = document.createElement("div"); ytBox.current.appendChild(holder);
+    loadYT().then((YT) => {
+      if (!live) return;
+      yt.current = new YT.Player(holder, {
+        videoId: ytId, host: "https://www.youtube-nocookie.com", width: "100%", height: "100%",
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, controls: 1 },
+        events: {
+          onReady: () => {
+            const d = Math.floor(yt.current?.getDuration() ?? 0);
+            if (d) { setYtLen(d); if (!item.mins) b.set((s) => ({ queue: s.queue.map((q) => (q.id === item.id ? { ...q, mins: Math.max(1, Math.round(d / 60)) } : q)) })); }
+            poll = window.setInterval(() => { const p = yt.current; if (!p) return; setTState(p.getCurrentTime()); setPlayingState(p.getPlayerState() === 1); }, 250);
+          },
+          onError: (e: { data: number }) => setYtProblem(e.data === 101 || e.data === 150 ? "The owner of this video doesn’t allow it to be played on other sites, so it can’t become a class here." : "This video couldn’t be loaded. It may have been removed or made private."),
+        },
+      });
+    }).catch(() => setYtProblem("YouTube’s player couldn’t be loaded."));
+    return () => { live = false; window.clearInterval(poll); yt.current?.destroy(); yt.current = null; holder.remove(); };
+  }, [ytId]); // eslint-disable-line react-hooks/exhaustive-deps
   const [speed, setSpeed] = useState(1);
   const [markIn, setMarkIn] = useState<number | null>(null);
   const [preview, setPreview] = useState<{ i: number; fade: boolean } | null>(null);
@@ -225,10 +269,11 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
   // The stand-in player keeps time; in preview it runs through the pieces in order with a short fade between them.
   const tick = useRef<number | undefined>(undefined);
   useEffect(() => {
-    if (!playing) return;
-    tick.current = window.setInterval(() => setT((x) => Math.min(len, x + 0.25 * speed)), 250);
+    if (!playing || ytId) return;
+    tick.current = window.setInterval(() => setTState((x) => Math.min(len, x + 0.25 * speed)), 250);
     return () => window.clearInterval(tick.current);
-  }, [playing, speed, len]);
+  }, [playing, speed, len, ytId]);
+  useEffect(() => { yt.current?.setPlaybackRate(speed === 1 ? 1 : 2); }, [speed]);
   useEffect(() => {
     if (!preview || preview.fade) return;
     const p = pieces[preview.i];
@@ -239,7 +284,7 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
       window.setTimeout(() => { const n = pieces[preview.i + 1]; if (n) { setT(n.start); setPlaying(true); setPreview({ i: preview.i + 1, fade: false }); } else setPreview(null); }, 600);
     }
   }, [t, preview, pieces]);
-  useEffect(() => { if (t >= len) setPlaying(false); }, [t, len]);
+  useEffect(() => { if (!ytId && len && t >= len) setPlayingState(false); }, [t, len, ytId]);
 
   const startPreview = () => { if (!pieces.length) return; setT(pieces[0].start); setPreview({ i: 0, fade: false }); setPlaying(true); };
   const stop = () => { setPreview(null); setPlaying(false); };
@@ -273,11 +318,19 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
       <button type="button" className="self-start text-[13px] text-muted hover:text-ink" onClick={() => { stop(); onBack(); }}>← Back to the queue</button>
       <div>
         <h3 className="font-serif text-[28px] font-normal leading-tight">{item.title}</h3>
-        <p className="text-sm text-muted">{item.speakers.join(", ")} · {item.channel} · {item.mins} min</p>
+        <p className="text-sm text-muted">{item.speakers.join(", ")} · {item.channel}{len ? ` · ${clock(len)}` : ""}{ytId && <> · <a href={`https://www.youtube.com/watch?v=${ytId}`} target="_blank" rel="noreferrer" className="text-green underline underline-offset-4">Open on YouTube</a></>}</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
+          {ytId ? (
+            <div className="relative aspect-video overflow-hidden bg-ink">
+              <div ref={ytBox} className="absolute inset-0 [&>iframe]:h-full [&>iframe]:w-full" />
+              {preview && <span className="pointer-events-none absolute left-3 top-3 bg-paper px-2 py-1 text-[11px] font-medium text-ink">Doorway preview · piece {Math.min(preview.i + 1, pieces.length)} of {pieces.length}</span>}
+              {preview?.fade && <span className="absolute inset-0 bg-ink" aria-hidden="true" />}
+              {ytProblem && <div className="absolute inset-0 flex items-center justify-center bg-paper p-6 text-center text-sm text-ink2">{ytProblem}</div>}
+            </div>
+          ) : (
           <div className="stripes relative aspect-video overflow-hidden">
             <span className="absolute left-3 top-3 bg-paper px-2 py-1 text-[11px] font-medium text-ink">{preview ? `Doorway preview · piece ${Math.min(preview.i + 1, pieces.length)} of ${pieces.length}` : "Stand-in for the YouTube player"}</span>
             <span className="absolute bottom-3 left-3 font-mono text-xs text-[#8e8c84]">{now?.label || item.title.toLowerCase()}</span>
@@ -285,6 +338,7 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
             {preview?.fade && <span className="absolute inset-0 bg-ink/80 transition-opacity" aria-hidden="true" />}
             {!playing && !preview && <button type="button" onClick={() => setPlaying(true)} aria-label="Play" className="absolute inset-0 flex items-center justify-center"><span className="flex h-16 w-16 items-center justify-center rounded-full border-[1.5px] border-paper pl-1 text-xl text-paper">▶</span></button>}
           </div>
+          )}
 
           {/* The timeline: the whole lecture, with the pieces marked on it. */}
           <div onClick={seek} role="slider" tabIndex={0} aria-label="Position in the lecture" aria-valuemin={0} aria-valuemax={len} aria-valuenow={Math.round(t)} aria-valuetext={clock(t)}
@@ -299,11 +353,12 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
             <button type="button" className="min-h-10 min-w-20 border border-ink bg-card px-3 text-[13px] font-medium" onClick={() => (preview ? stop() : setPlaying(!playing))}>{playing ? "Pause" : "Play"}</button>
             <button type="button" className="min-h-10 border border-line bg-card px-3 text-[13px]" onClick={() => setT(Math.max(0, t - 10))}>−10 s</button>
             <button type="button" className="min-h-10 border border-line bg-card px-3 text-[13px]" onClick={() => setT(Math.min(len, t + 10))}>+10 s</button>
-            <button type="button" className="min-h-10 border border-line bg-card px-3 text-[13px]" onClick={() => setSpeed(speed === 1 ? 4 : 1)} aria-pressed={speed === 4}>Speed {speed}×</button>
+            <button type="button" className="min-h-10 border border-line bg-card px-3 text-[13px]" onClick={() => setSpeed(speed === 1 ? 4 : 1)} aria-pressed={speed === 4}>Speed {speed === 1 ? 1 : ytId ? 2 : 4}×</button>
             <button type="button" className={`min-h-10 px-4 text-[13px] font-medium ${markIn === null ? "bg-green text-paper" : "bg-sienna text-white"}`} onClick={mark} disabled={!!preview || (markIn === null && pieces.length >= MAX_PIECES)}>
               {markIn === null ? "Mark start" : `Mark end (started ${clock(markIn)})`}
             </button>
             {markIn !== null && <button type="button" className={btn.quiet} onClick={() => { setMarkIn(null); setMsg(""); }}>Cancel</button>}
+            {ytId && <span className="ml-auto font-mono text-sm tabular-nums text-ink2">{clock(t)} / {clock(len)}</span>}
           </div>
           <p className="text-[13px] text-ink2" aria-live="polite">{msg || "Play or click the timeline, press “Mark start” at the beginning of a good moment and “Mark end” when it finishes. Up to 4 pieces."}</p>
         </div>
