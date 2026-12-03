@@ -454,6 +454,41 @@ Each phase ends with something the owner can open on the preview link and check.
 
 **Alongside:** planning the first 12 editorials, approaching interviewees, and choosing the first imported lectures for Classes.
 
+## 22a. Book clubs (owner, 3 Dec 2026)
+
+Reading together, at the pace of the work. No likes, no counts, no chat.
+
+### The Editorial Book Club
+- One per issue, run by the editor, open to everyone (Joiners too): the welcoming door into the community.
+- Follows the issue's chapters: a reading and watching plan for each chapter's weeks, and one question per chapter.
+- **Write first, then see:** members answer a question before they can read others' answers.
+- Its own live session, tied to the issue's live class. The best answers can be chosen for the Community Margin.
+
+### Member book clubs
+- **Started by Classmates and above.**
+- **Open or closed, the host's choice.** Open clubs are listed and anyone can ask to join; closed ones are by invite.
+- **At least 3 members, no maximum.** Past about 20, the host can split the club into **circles of 5–8** that read the same thing but discuss in their own space (optional, off by default).
+- Choose what to read: the current issue, a past issue (Synthesis Path), a set of works, or a Fellow's series. The host sets a gentle schedule.
+- The club's own space: each chapter's question with write-first answers, and notes shared only inside the club.
+- Replies have a minimum length, like Letters; no likes, counts or read ticks.
+- Every club gets the issue's **printable study guide**.
+- Needs accounts (build step 2) to work across people; a preview can be built before then.
+
+## 22b. The young people's and families' version, 13–18 (owner, 3 Dec 2026)
+
+A separate, smaller sister site, built on the same structure (pillars, issues, Doorways, My Studio, book clubs), for **ages 13 to 18**, geared towards **schools, other learning institutions and families**. Designed from the start to the UK Children's Code (Age Appropriate Design Code).
+
+- **Chosen for the age:** its own editorials, works, language and look, in the same family as Best in Class.
+- **Safe by default:** private by default; no letters between strangers; nothing public about a young member; no nudges, streaks or public counts; reports go straight to the editors.
+- **Schools and learning institutions:** a verified teacher or leader creates closed clubs for their class or group, sets the reading, and sees their group's progress.
+- **Families:** a parent or carer account linked to a young person's account (with the young person able to see what is shared), so families can take part together:
+  - family book clubs (a parent and their children, or a few families together);
+  - conversation starters for each issue ("ask at dinner"), and a simple "what we explored this week" summary;
+  - the parent can follow the same issue at their own level;
+  - nothing hidden: the young person knows what their parent can see. No tracking, only what they choose to share.
+- **Kept apart from the adult site:** adults can't join or message there, except verified teachers and leaders, linked parents (only with their own child) and the editors.
+- Planned properly after accounts (step 2).
+
 ## 23. Still to decide
 
 1. **Live-streaming service:** chosen when we reach the live classes phase.
@@ -520,5 +555,6 @@ Each phase ends with something the owner can open on the preview link and check.
 | 3 Dec 2026 | **Lecture finder searches YouTube** once YOUTUBE_API_KEY is set in Vercel (Google Cloud project “Website video feed”, key restricted to YouTube Data API v3). Server route /api/youtube: search plus video details (length, captions, can be shown elsewhere), results cached an hour, pillar is a guess. Without the key it keeps to the sample lectures; clear messages for a wrong key or a used-up daily limit. |
 | 3 Dec 2026 | **Doorway editor uses the real YouTube player** for lectures found on YouTube (IFrame API, youtube-nocookie.com): our timeline, ±10 s, Mark start/end and Preview drive the real video; its length is read from the player. If the owner blocks playing elsewhere, the editor says so. If YouTube’s daily allowance runs out mid-search, results still show, marked unchecked. |
 | 3 Dec 2026 | **Doorway transitions** (owner): each join between pieces has a transition (Soft dip, the default; Dip to black; Title card in the pillar colour with the next piece’s note; Straight cut), set for all joins or one by one; the sound always fades down and back up. The preview plays them; they are saved with the class. Crossfade (two players blended) comes next; an arch wipe later if wanted. |
+| 3 Dec 2026 | **Book clubs and the 13–18 version planned** (owner): Editorial Book Club per issue; member clubs started by Classmates and above, open or closed, at least 3 members with no maximum (optional circles past ~20). A sister site for 13–18-year-olds for schools, learning institutions and families (parent accounts linked to children, family clubs, conversation starters), built to the UK Children’s Code. See §22a and §22b. |
 | 28 Nov 2026 | The map is called **Mind Map**; **Mind Gaps** (suggestions of where to go next) to be planned. |
 | 28 Nov 2026 | Option B Doorways narrated by a person or an AI voice, chosen per video. Email by Resend. Donations taken directly on our own page (Stripe suggested), not through Patreon. |
