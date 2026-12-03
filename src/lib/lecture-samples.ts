@@ -6,6 +6,7 @@ import type { PillarId } from "./content";
 export type Found = {
   id: string; title: string; speakers: string[]; channel: string; mins: number; date: string;
   embeddable: boolean; captions: boolean; pillar: PillarId; topics: string[]; about: string;
+  /** Real YouTube results only: the picture and the link. */ thumb?: string; url?: string;
 };
 
 export const SAMPLE_VIDEOS: Found[] = [

@@ -27,9 +27,9 @@ const toSecs = (s: string) => { const p = s.trim().split(":").map(Number); retur
 type Filters = { person: string; topic: string; min: 0 | 20 | 45; embeddable: boolean; captions: boolean; sort: "best" | "newest" | "longest" };
 const START: Filters = { person: "", topic: "", min: 20, embeddable: true, captions: false, sort: "best" };
 
-function search(f: Filters): { shown: Found[]; hidden: number } {
+function search(f: Filters, live?: Found[]): { shown: Found[]; hidden: number } {
   const pw = words(f.person), tw = words(f.topic);
-  const scored = SAMPLE_VIDEOS.map((v) => {
+  const scored = live ? live.map((v, i) => ({ v, ok: true, score: live.length - i })) : SAMPLE_VIDEOS.map((v) => {
     const who = words(v.speakers.join(" ") + " " + v.channel);
     const what = words(`${v.title} ${v.topics.join(" ")} ${v.about}`);
     const p = pw.filter((w) => who.some((x) => x.startsWith(w))).length;
@@ -45,9 +45,11 @@ function search(f: Filters): { shown: Found[]; hidden: number } {
 }
 
 /** A video's picture until real thumbnails arrive: the stand-in stripes with its length. */
-function Still({ v }: { v: { mins: number; title: string } }) {
+function Still({ v }: { v: { mins: number; title: string; thumb?: string } }) {
   return (
     <div className="stripes relative aspect-video w-full">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {v.thumb && <img src={v.thumb} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />}
       <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true"><span className="flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-paper pl-0.5 text-sm text-paper">▶</span></span>
       <span className="absolute bottom-2 right-2 bg-ink/75 px-1.5 text-[11px] tabular-nums text-paper">{v.mins} min</span>
     </div>
@@ -59,9 +61,18 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
   const [f, setF] = useState<Filters>(START);
   const [ran, setRan] = useState<Filters | null>(null);
   const set = (p: Partial<Filters>) => setF((x) => ({ ...x, ...p }));
-  const res = useMemo(() => (ran ? search({ ...ran, min: f.min, embeddable: f.embeddable, captions: f.captions, sort: f.sort }) : null), [ran, f.min, f.embeddable, f.captions, f.sort]);
+  const [live, setLive] = useState<{ on: boolean; items: Found[] | null; loading: boolean; error: string }>({ on: false, items: null, loading: false, error: "" });
+  const res = useMemo(() => (ran && !live.loading ? search({ ...ran, min: f.min, embeddable: f.embeddable, captions: f.captions, sort: f.sort }, live.on ? live.items ?? [] : undefined) : null), [ran, f.min, f.embeddable, f.captions, f.sort, live]);
   const queued = (id: string) => b.queue.find((q) => q.videoId === id);
-  const go = (x: Filters = f) => { if (!x.person.trim() && !x.topic.trim()) return; setRan(x); };
+  const go = async (x: Filters = f) => {
+    if (!x.person.trim() && !x.topic.trim()) return;
+    setRan(x); setLive((l) => ({ ...l, loading: true, error: "" }));
+    try {
+      const r = await fetch(`/api/youtube?${new URLSearchParams({ person: x.person, topic: x.topic, length: x.min >= 20 ? "long" : "any" })}`);
+      const j = await r.json() as { live: boolean; items?: Found[]; error?: string };
+      setLive({ on: j.live, items: j.items ?? [], loading: false, error: j.error ?? "" });
+    } catch { setLive({ on: false, items: null, loading: false, error: "" }); }
+  };
   const add = (v: Found) => {
     const item: QueueItem = {
       id: newId("q"), videoId: v.id, title: v.title, speakers: v.speakers, channel: v.channel, mins: v.mins,
@@ -89,7 +100,10 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
           </label>
         </div>
       </form>
-      <p className="-mt-3 border-l-2 border-sienna pl-3 text-[13px] text-ink2"><strong className="font-medium">Not connected to YouTube yet.</strong> For now it searches made-up sample lectures only, so the screens can be tried. Real results arrive once the free YouTube key is added.</p>
+      {live.on ? <p className="-mt-3 border-l-2 border-green pl-3 text-[13px] text-ink2"><strong className="font-medium">Searching YouTube.</strong> Lectures that can’t be shown on other sites are left out unless you untick “Can be shown here”. The pillar shown is only a guess; you choose it in the queue.</p>
+        : <p className="-mt-3 border-l-2 border-sienna pl-3 text-[13px] text-ink2"><strong className="font-medium">Not connected to YouTube yet.</strong> For now it searches made-up sample lectures only, so the screens can be tried. Real results arrive once the free YouTube key is added.</p>}
+      {live.loading && <p className="text-sm text-muted" role="status">Searching…</p>}
+      {live.error && <p className="text-sm text-sienna" role="alert">{live.error}</p>}
 
       {res && (
         <section aria-live="polite">
@@ -103,7 +117,8 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
           {res.shown.length === 0 && (
             <div className="my-3 border border-line bg-sheet px-5 py-4 text-[15px] text-ink2">
               <p className="mb-1 font-medium text-ink">{res.hidden ? "The filters are hiding every match. Try loosening them." : "Nothing found in the sample lectures."}</p>
-              {!res.hidden && <p>This search is not connected to YouTube yet: it only looks through {SAMPLE_VIDEOS.length} made-up sample lectures, so real names won’t be found. Real results arrive once the free YouTube key is added. To try it now, search for {SAMPLE_NAMES.slice(0, 4).map((n, i) => <span key={n}>{i ? ", " : ""}<button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: n, topic: "" }; setF(nf); go(nf); }}>{n}</button></span>)}, or a topic such as <button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: "", topic: "stress" }; setF(nf); go(nf); }}>stress</button>.</p>}
+              {!res.hidden && live.on && <p>Try fewer words, or just a name or just a topic.</p>}
+              {!res.hidden && !live.on && <p>This search is not connected to YouTube yet: it only looks through {SAMPLE_VIDEOS.length} made-up sample lectures, so real names won’t be found. Real results arrive once the free YouTube key is added. To try it now, search for {SAMPLE_NAMES.slice(0, 4).map((n, i) => <span key={n}>{i ? ", " : ""}<button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: n, topic: "" }; setF(nf); go(nf); }}>{n}</button></span>)}, or a topic such as <button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: "", topic: "stress" }; setF(nf); go(nf); }}>stress</button>.</p>}
             </div>
           )}
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -113,11 +128,11 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
                 <li key={v.id} className="flex flex-col overflow-hidden border border-line">
                   <Still v={v} />
                   <div className="flex flex-1 flex-col gap-1.5 bg-card p-4">
-                    <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: pillarOf(v.pillar).colour }}><PillarGlyph id={v.pillar} size={9} />Suggested: {pillarOf(v.pillar).short}</span>
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: pillarOf(v.pillar).colour }}><PillarGlyph id={v.pillar} size={9} />{live.on ? "Pillar guess" : "Suggested"}: {pillarOf(v.pillar).short}</span>
                     <span className="font-serif text-lg leading-snug">{v.title}</span>
                     <span className="text-[13px] text-ink2">{v.speakers.join(", ")}</span>
                     <span className="text-xs text-muted">{v.channel} · {v.mins} min · {new Date(v.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
-                    <span className="text-xs text-muted">{v.captions ? "Captions" : "No captions"}{v.embeddable ? "" : " · Can’t be shown on other sites"}</span>
+                    <span className="text-xs text-muted">{v.captions ? "Captions" : "No captions"}{v.embeddable ? "" : " · Can’t be shown on other sites"}{v.url && <> · <a href={v.url} target="_blank" rel="noreferrer" className="text-green underline underline-offset-4">Watch on YouTube</a></>}</span>
                     <div className="mt-auto pt-2">
                       {q ? <button type="button" className={btn.quiet} onClick={() => onOpen(q.id)}>In the queue · open it</button>
                         : <button type="button" className={btn.outline} disabled={!v.embeddable} onClick={() => add(v)}>Add to the queue</button>}
@@ -134,10 +149,10 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
         <Kicker className="mb-1">Searches you follow</Kicker>
         <p className="mb-2 text-[13px] text-muted">Once the key is in, each is checked once a day and new lectures are added to the queue for a person to look at. Nothing is ever published by itself.</p>
         {b.follows.length === 0 ? <p className="text-sm text-muted">None yet. Run a search, then press “Follow this search”.</p> : b.follows.map((x) => {
-          const n = search({ ...START, person: x.person, topic: x.topic }).shown.length;
+          const n = live.on ? -1 : search({ ...START, person: x.person, topic: x.topic }).shown.length;
           return (
             <div key={x.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-2.5 text-sm">
-              <span><span className="font-medium">{[x.person, x.topic].filter(Boolean).join(" · ")}</span><span className="ml-2 text-muted">{n} {n === 1 ? "match" : "matches"} today · following since {x.since}</span></span>
+              <span><span className="font-medium">{[x.person, x.topic].filter(Boolean).join(" · ")}</span><span className="ml-2 text-muted">{n >= 0 ? `${n} ${n === 1 ? "match" : "matches"} today · ` : ""}following since {x.since}</span></span>
               <span className="flex gap-4 text-[13px]">
                 <button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: x.person, topic: x.topic }; setF(nf); go(nf); }}>Show</button>
                 <button type="button" className="text-muted underline underline-offset-4" onClick={() => b.set((s) => ({ follows: s.follows.filter((y) => y.id !== x.id) }))}>Stop following</button>
