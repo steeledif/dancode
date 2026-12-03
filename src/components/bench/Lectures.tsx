@@ -12,6 +12,7 @@ import { SAMPLE_VIDEOS, type Found } from "@/lib/lecture-samples";
 const SAMPLE_NAMES = [...new Set(SAMPLE_VIDEOS.flatMap((v) => v.speakers))];
 import { blankThumb, newPerson } from "@/lib/thumbs";
 import ThumbnailMaker from "./ThumbnailMaker";
+import { SOURCES, type SourceId } from "@/lib/sources";
 
 const input = "min-h-10 border border-line bg-card px-3 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
@@ -24,74 +25,120 @@ const toSecs = (s: string) => { const p = s.trim().split(":").map(Number); retur
 
 /* ---------- Search ---------- */
 
-type Filters = { person: string; topic: string; min: 0 | 20 | 45; embeddable: boolean; captions: boolean; sort: "best" | "newest" | "longest" };
-const START: Filters = { person: "", topic: "", min: 20, embeddable: true, captions: false, sort: "best" };
+type Filters = {
+  person: string; topic: string; min: 0 | 20 | 45; embeddable: boolean; captions: boolean; sort: "best" | "newest" | "longest";
+  /** Where to look, "Universities only" (YouTube) and "Free to use only" (Archive and Commons). */
+  where: SourceId[]; unis: boolean; free: boolean;
+};
+const START: Filters = { person: "", topic: "", min: 20, embeddable: true, captions: false, sort: "best", where: ["youtube"], unis: false, free: true };
+const SOURCE_NAME: Record<string, string> = { youtube: "YouTube", archive: "Internet Archive", commons: "Wikimedia Commons", sample: "Sample" };
 
-function search(f: Filters, live?: Found[]): { shown: Found[]; hidden: number } {
+/** The sample lectures that match a search (used for YouTube until the key is in). */
+function sampleMatches(f: Filters): Found[] {
   const pw = words(f.person), tw = words(f.topic);
-  const scored = live ? live.map((v, i) => ({ v, ok: true, score: live.length - i })) : SAMPLE_VIDEOS.map((v) => {
+  if (!pw.length && !tw.length) return [];
+  return SAMPLE_VIDEOS.map((v) => {
     const who = words(v.speakers.join(" ") + " " + v.channel);
     const what = words(`${v.title} ${v.topics.join(" ")} ${v.about}`);
     const p = pw.filter((w) => who.some((x) => x.startsWith(w))).length;
     const t = tw.filter((w) => what.some((x) => x.startsWith(w) || w.startsWith(x) && x.length > 3)).length;
-    const ok = (!pw.length || p === pw.length) && (!tw.length || t > 0);
-    return { v, ok, score: p * 3 + t };
-  }).filter((x) => x.ok && (pw.length || tw.length));
-  const pass = (v: Found) => v.mins >= f.min && (!f.embeddable || v.embeddable) && (!f.captions || v.captions);
-  const shown = scored.filter((x) => pass(x.v)).sort((a, b) =>
-    f.sort === "newest" ? b.v.date.localeCompare(a.v.date) : f.sort === "longest" ? b.v.mins - a.v.mins : b.score - a.score || b.v.date.localeCompare(a.v.date),
-  ).map((x) => x.v);
-  return { shown, hidden: scored.length - shown.length };
+    return { v: { ...v, source: "sample" as const }, ok: (!pw.length || p === pw.length) && (!tw.length || t > 0), score: p * 3 + t };
+  }).filter((x) => x.ok).sort((a, b) => b.score - a.score).map((x) => x.v);
 }
 
-/** A video's picture until real thumbnails arrive: the stand-in stripes with its length. */
+/** The filters and order, over whatever was found. Lengths and captions that couldn't be checked don't hide a result. */
+function sift(f: Filters, pool: Found[], unchecked: boolean) {
+  const pass = (v: Found) => (unchecked || !v.mins || v.mins >= f.min) && (!f.embeddable || v.embeddable) && (unchecked || !f.captions || v.source !== "youtube" && v.source !== "sample" || v.captions)
+    && (!f.free || v.source === "youtube" || v.source === "sample" || v.free);
+  const ranked = pool.map((v, i) => ({ v, i }));
+  const shown = ranked.filter((x) => pass(x.v)).sort((a, b) =>
+    f.sort === "newest" ? b.v.date.localeCompare(a.v.date) : f.sort === "longest" ? b.v.mins - a.v.mins : a.i - b.i,
+  ).map((x) => x.v);
+  return { shown, hidden: pool.length - shown.length };
+}
+
+/** A video's picture (the real one when there is one, else the stand-in stripes) with its length. */
 function Still({ v }: { v: { mins: number; title: string; thumb?: string } }) {
   return (
     <div className="stripes relative aspect-video w-full">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {v.thumb && <img src={v.thumb} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />}
-      <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true"><span className="flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-paper pl-0.5 text-sm text-paper">▶</span></span>
+      <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true"><span className="flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-paper bg-ink/30 pl-0.5 text-sm text-paper">▶</span></span>
       {v.mins > 0 && <span className="absolute bottom-2 right-2 bg-ink/75 px-1.5 text-[11px] tabular-nums text-paper">{v.mins} min</span>}
     </div>
   );
 }
+
+type Got = { items: Found[]; error: string; partial?: boolean };
 
 export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void }) {
   const b = useBench();
   const [f, setF] = useState<Filters>(START);
   const [ran, setRan] = useState<Filters | null>(null);
   const set = (p: Partial<Filters>) => setF((x) => ({ ...x, ...p }));
-  const [live, setLive] = useState<{ on: boolean; items: Found[] | null; loading: boolean; error: string; partial?: boolean }>({ on: false, items: null, loading: false, error: "" });
-  const res = useMemo(() => (ran && !live.loading ? search({ ...ran, min: live.partial ? 0 : f.min, embeddable: f.embeddable, captions: live.partial ? false : f.captions, sort: f.sort }, live.on ? live.items ?? [] : undefined) : null), [ran, f.min, f.embeddable, f.captions, f.sort, live]);
+  const [ytOn, setYtOn] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [got, setGot] = useState<Partial<Record<SourceId, Got>>>({});
   const queued = (id: string) => b.queue.find((q) => q.videoId === id);
   // Ask the server whether the YouTube key is in, as soon as the page opens (an empty query costs no YouTube quota).
   useEffect(() => {
     let on = true;
-    fetch("/api/youtube").then((r) => r.json()).then((j: { live: boolean }) => { if (on) setLive((l) => ({ ...l, on: j.live })); }).catch(() => {});
+    fetch("/api/youtube").then((r) => r.json()).then((j: { live: boolean }) => { if (on) setYtOn(j.live); }).catch(() => {});
     return () => { on = false; };
   }, []);
   const go = async (x: Filters = f) => {
     if (!x.person.trim() && !x.topic.trim()) return;
-    setRan(x); setLive((l) => ({ ...l, loading: true, error: "" }));
-    try {
-      const r = await fetch(`/api/youtube?${new URLSearchParams({ person: x.person, topic: x.topic, length: x.min >= 20 ? "long" : "any" })}`);
-      const j = await r.json() as { live: boolean; items?: Found[]; error?: string; partial?: boolean };
-      setLive({ on: j.live, items: j.items ?? [], loading: false, error: j.error ?? "", partial: !!j.partial });
-    } catch { setLive({ on: false, items: null, loading: false, error: "" }); }
+    setRan(x); setLoading(true); setGot({});
+    const ask = async (src: SourceId): Promise<[SourceId, Got]> => {
+      const qs: Record<string, string> = { person: x.person, topic: x.topic };
+      if (src === "youtube") { qs.length = x.min >= 20 ? "long" : "any"; if (x.unis) qs.unis = b.uniChannels.join("|"); }
+      if (src === "archive") qs.free = x.free ? "1" : "0";
+      try {
+        const j = await (await fetch(`/api/${src}?${new URLSearchParams(qs)}`)).json() as { live?: boolean; items?: Found[]; error?: string; partial?: boolean };
+        if (src === "youtube") { setYtOn(!!j.live); if (!j.live) return [src, { items: sampleMatches(x), error: "" }]; }
+        return [src, { items: j.items ?? [], error: j.error ?? "", partial: j.partial }];
+      } catch { return [src, { items: src === "youtube" ? sampleMatches(x) : [], error: `${SOURCE_NAME[src]} couldn’t be reached.` }]; }
+    };
+    const all = await Promise.all(x.where.map(ask));
+    setGot(Object.fromEntries(all)); setLoading(false);
   };
-  const add = (v: Found) => {
+  // Results from each place, taking turns, so one source doesn't bury the others.
+  const pool = useMemo(() => {
+    const lists = (ran?.where ?? []).map((w) => got[w]?.items ?? []);
+    const out: Found[] = [];
+    for (let k = 0; lists.some((l) => k < l.length); k++) lists.forEach((l) => { if (l[k]) out.push(l[k]); });
+    return out;
+  }, [got, ran]);
+  const unchecked = !!got.youtube?.partial;
+  const res = ran && !loading ? sift({ ...ran, min: f.min, embeddable: f.embeddable, captions: f.captions, sort: f.sort, free: f.free }, pool, unchecked) : null;
+  const errors = Object.values(got).map((g) => g?.error).filter(Boolean) as string[];
+  const add = async (v: Found) => {
     const item: QueueItem = {
       id: newId("q"), videoId: v.id, title: v.title, speakers: v.speakers, channel: v.channel, mins: v.mins,
       addedBy: b.asCurator ? "curator" : "editor", added: today(), ready: false, pieces: [],
       pillar: v.pillar, topicId: "", ev: 3, mechanism: "", prompt: "",
+      media: { source: v.source ?? "youtube", licence: v.licence, page: v.url, file: v.file },
     };
     b.set((s) => ({ queue: [item, ...s.queue] }));
+    // The Archive's playable file is looked up now, so the Doorway editor can play it.
+    if (v.source === "archive" && !v.file) {
+      try {
+        const j = await (await fetch(`/api/archive?${new URLSearchParams({ id: v.id.slice(3) })}`)).json() as { file?: string; mins?: number; error?: string };
+        b.set((s) => ({ queue: s.queue.map((q) => (q.id === item.id ? { ...q, mins: q.mins || j.mins || 0, media: { ...q.media!, file: j.file, problem: j.error } } : q)) }));
+      } catch { /* the editor will say it can't play it */ }
+    }
   };
   const following = b.follows.some((x) => x.person.trim().toLowerCase() === (ran?.person ?? "").trim().toLowerCase() && x.topic.trim().toLowerCase() === (ran?.topic ?? "").trim().toLowerCase());
+  const toggleWhere = (w: SourceId) => set({ where: f.where.includes(w) ? (f.where.length > 1 ? f.where.filter((x) => x !== w) : f.where) : [...f.where, w] });
 
   return (
     <div className="flex flex-col gap-6">
       <form className="grid gap-4 border border-line bg-sheet p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end" onSubmit={(e) => { e.preventDefault(); go(); }}>
+        <div className="flex flex-wrap items-center gap-2 md:col-span-3" role="group" aria-label="Where to search">
+          <span className="text-xs text-muted">Search</span>
+          {SOURCES.map((x) => <button key={x.id} type="button" aria-pressed={f.where.includes(x.id)} className={chipClass(f.where.includes(x.id))} title={x.note} onClick={() => toggleWhere(x.id)}>{x.name}</button>)}
+          <button type="button" className="text-xs text-green underline underline-offset-4" onClick={() => set({ where: SOURCES.map((x) => x.id) })}>All three</button>
+        </div>
         <label className={label}>Person or channel<input className={input} value={f.person} onChange={(e) => set({ person: e.target.value })} placeholder="for example Amara Lind" /></label>
         <label className={label}>Topic<input className={input} value={f.topic} onChange={(e) => set({ topic: e.target.value })} placeholder="for example stress, Roman concrete" /></label>
         <button type="submit" className={btn.primary} disabled={!f.person.trim() && !f.topic.trim()}>Search</button>
@@ -101,15 +148,18 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
           <span className="ml-2 text-xs text-muted">Only</span>
           <button type="button" aria-pressed={f.embeddable} className={chipClass(f.embeddable)} onClick={() => set({ embeddable: !f.embeddable })}>Can be shown here</button>
           <button type="button" aria-pressed={f.captions} className={chipClass(f.captions)} onClick={() => set({ captions: !f.captions })}>Has captions</button>
+          {f.where.includes("youtube") && <button type="button" aria-pressed={f.unis} className={chipClass(f.unis)} onClick={() => set({ unis: !f.unis })} title="Only free university and lecture channels (the list is on Bench → Settings)">Universities only</button>}
+          {(f.where.includes("archive") || f.where.includes("commons")) && <button type="button" aria-pressed={f.free} className={chipClass(f.free)} onClick={() => set({ free: !f.free })} title="Public domain or Creative Commons">Free to use</button>}
           <label className="ml-auto flex items-center gap-2 text-xs text-muted">Order
             <select className={`${input} min-h-9`} value={f.sort} onChange={(e) => set({ sort: e.target.value as Filters["sort"] })}><option value="best">Best match</option><option value="newest">Newest</option><option value="longest">Longest</option></select>
           </label>
         </div>
       </form>
-      {live.on ? <p className="-mt-3 border-l-2 border-green pl-3 text-[13px] text-ink2"><strong className="font-medium">Searching YouTube.</strong> Lectures that can’t be shown on other sites are left out unless you untick “Can be shown here”. The pillar shown is only a guess; you choose it in the queue.</p>
-        : <p className="-mt-3 border-l-2 border-sienna pl-3 text-[13px] text-ink2"><strong className="font-medium">Not connected to YouTube yet.</strong> For now it searches made-up sample lectures only, so the screens can be tried. Real results arrive once the free YouTube key is added.</p>}
-      {live.loading && <p className="text-sm text-muted" role="status">Searching…</p>}
-      {live.error && <p className={`text-sm ${live.partial ? "text-ink2" : "text-sienna"}`} role="alert">{live.error}</p>}
+      {f.where.includes("youtube") && (ytOn
+        ? <p className="-mt-3 border-l-2 border-green pl-3 text-[13px] text-ink2"><strong className="font-medium">YouTube is connected.</strong> Lectures that can’t be shown on other sites are left out unless you untick “Can be shown here”. The pillar shown is only a guess; you choose it in the queue.</p>
+        : <p className="-mt-3 border-l-2 border-sienna pl-3 text-[13px] text-ink2"><strong className="font-medium">YouTube isn’t connected.</strong> For YouTube it searches made-up sample lectures only. The Internet Archive and Wikimedia Commons need no key.</p>)}
+      {loading && <p className="text-sm text-muted" role="status">Searching…</p>}
+      {errors.map((e) => <p key={e} className={`text-sm ${unchecked ? "text-ink2" : "text-sienna"}`} role="alert">{e}</p>)}
 
       {res && (
         <section aria-live="polite">
@@ -122,23 +172,30 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
           </div>
           {res.shown.length === 0 && (
             <div className="my-3 border border-line bg-sheet px-5 py-4 text-[15px] text-ink2">
-              <p className="mb-1 font-medium text-ink">{res.hidden ? "The filters are hiding every match. Try loosening them." : "Nothing found in the sample lectures."}</p>
-              {!res.hidden && live.on && <p>Try fewer words, or just a name or just a topic.</p>}
-              {!res.hidden && !live.on && <p>This search is not connected to YouTube yet: it only looks through {SAMPLE_VIDEOS.length} made-up sample lectures, so real names won’t be found. Real results arrive once the free YouTube key is added. To try it now, search for {SAMPLE_NAMES.slice(0, 4).map((n, i) => <span key={n}>{i ? ", " : ""}<button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: n, topic: "" }; setF(nf); go(nf); }}>{n}</button></span>)}, or a topic such as <button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: "", topic: "stress" }; setF(nf); go(nf); }}>stress</button>.</p>}
+              <p className="mb-1 font-medium text-ink">{res.hidden ? "The filters are hiding every match. Try loosening them." : "Nothing found."}</p>
+              {!res.hidden && <p>Try fewer words, just a name or just a topic, or search in another place.{!ytOn && ran?.where.includes("youtube") && <> For YouTube, until the key works, try the sample names: {SAMPLE_NAMES.slice(0, 3).map((n, i) => <span key={n}>{i ? ", " : ""}<button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: n, topic: "" }; setF(nf); go(nf); }}>{n}</button></span>)}.</>}</p>}
             </div>
           )}
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {res.shown.map((v) => {
               const q = queued(v.id);
+              const src = v.source ?? "youtube";
               return (
                 <li key={v.id} className="flex flex-col overflow-hidden border border-line">
                   <Still v={v} />
                   <div className="flex flex-1 flex-col gap-1.5 bg-card p-4">
-                    <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: pillarOf(v.pillar).colour }}><PillarGlyph id={v.pillar} size={9} />{live.on ? "Pillar guess" : "Suggested"}: {pillarOf(v.pillar).short}</span>
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.12em]">
+                      <span className="flex items-center gap-1.5" style={{ color: pillarOf(v.pillar).colour }}><PillarGlyph id={v.pillar} size={9} />{src === "sample" ? "Suggested" : "Pillar guess"}: {pillarOf(v.pillar).short}</span>
+                      <span className="border border-line px-1.5 py-0.5 font-medium normal-case tracking-normal text-ink2">{SOURCE_NAME[src]}</span>
+                    </span>
                     <span className="font-serif text-lg leading-snug">{v.title}</span>
                     <span className="text-[13px] text-ink2">{v.speakers.join(", ")}</span>
-                    <span className="text-xs text-muted">{v.channel}{v.mins > 0 ? ` · ${v.mins} min` : ""} · {new Date(v.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
-                    <span className="text-xs text-muted">{live.partial ? "Not checked yet" : <>{v.captions ? "Captions" : "No captions"}{v.embeddable ? "" : " · Can’t be shown on other sites"}</>}{v.url && <> · <a href={v.url} target="_blank" rel="noreferrer" className="text-green underline underline-offset-4">Watch on YouTube</a></>}</span>
+                    <span className="text-xs text-muted">{v.channel}{v.mins > 0 ? ` · ${v.mins} min` : ""}{v.date && !v.date.startsWith("1900") ? ` · ${new Date(v.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : ""}</span>
+                    <span className="text-xs text-muted">
+                      {src === "archive" || src === "commons" ? <span className={v.free ? "text-green" : "text-sienna"}>{v.licence}{v.free ? " · free to use" : " · check before using"}</span>
+                        : unchecked ? "Not checked yet" : <>{v.captions ? "Captions" : "No captions"}{v.embeddable ? "" : " · Can’t be shown on other sites"}</>}
+                      {v.url && <> · <a href={v.url} target="_blank" rel="noreferrer" className="text-green underline underline-offset-4">See where it lives</a></>}
+                    </span>
                     <div className="mt-auto pt-2">
                       {q ? <button type="button" className={btn.quiet} onClick={() => onOpen(q.id)}>In the queue · open it</button>
                         : <button type="button" className={btn.outline} disabled={!v.embeddable} onClick={() => add(v)}>Add to the queue</button>}
@@ -153,19 +210,16 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
 
       <section>
         <Kicker className="mb-1">Searches you follow</Kicker>
-        <p className="mb-2 text-[13px] text-muted">Once the key is in, each is checked once a day and new lectures are added to the queue for a person to look at. Nothing is ever published by itself.</p>
-        {b.follows.length === 0 ? <p className="text-sm text-muted">None yet. Run a search, then press “Follow this search”.</p> : b.follows.map((x) => {
-          const n = live.on ? -1 : search({ ...START, person: x.person, topic: x.topic }).shown.length;
-          return (
-            <div key={x.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-2.5 text-sm">
-              <span><span className="font-medium">{[x.person, x.topic].filter(Boolean).join(" · ")}</span><span className="ml-2 text-muted">{n >= 0 ? `${n} ${n === 1 ? "match" : "matches"} today · ` : ""}following since {x.since}</span></span>
-              <span className="flex gap-4 text-[13px]">
-                <button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: x.person, topic: x.topic }; setF(nf); go(nf); }}>Show</button>
-                <button type="button" className="text-muted underline underline-offset-4" onClick={() => b.set((s) => ({ follows: s.follows.filter((y) => y.id !== x.id) }))}>Stop following</button>
-              </span>
-            </div>
-          );
-        })}
+        <p className="mb-2 text-[13px] text-muted">Each will be checked once a day and new lectures added to the queue for a person to look at. Nothing is ever published by itself.</p>
+        {b.follows.length === 0 ? <p className="text-sm text-muted">None yet. Run a search, then press “Follow this search”.</p> : b.follows.map((x) => (
+          <div key={x.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-2.5 text-sm">
+            <span><span className="font-medium">{[x.person, x.topic].filter(Boolean).join(" · ")}</span><span className="ml-2 text-muted">following since {x.since}</span></span>
+            <span className="flex gap-4 text-[13px]">
+              <button type="button" className="text-green underline underline-offset-4" onClick={() => { const nf = { ...f, person: x.person, topic: x.topic }; setF(nf); go(nf); }}>Show</button>
+              <button type="button" className="text-muted underline underline-offset-4" onClick={() => b.set((s) => ({ follows: s.follows.filter((y) => y.id !== x.id) }))}>Stop following</button>
+            </span>
+          </div>
+        ))}
       </section>
     </div>
   );
@@ -245,9 +299,30 @@ function loadYT(): Promise<YTApi> {
   return w.__ytWait;
 }
 
+/** A plain video file (Internet Archive, Wikimedia Commons) behind the same controls as the YouTube player. */
+function filePlayer(holder: HTMLElement, src: string, onReady: () => void, onError: () => void, muted = false): YTPlayer {
+  const v = document.createElement("video");
+  v.src = src; v.preload = "auto"; v.playsInline = true; v.controls = !muted; v.muted = false; v.crossOrigin = "anonymous";
+  v.className = "h-full w-full bg-black object-contain";
+  v.addEventListener("loadedmetadata", onReady, { once: true });
+  v.addEventListener("error", onError, { once: true });
+  holder.replaceWith(v);
+  return {
+    getCurrentTime: () => v.currentTime, getDuration: () => (isFinite(v.duration) ? v.duration : 0),
+    getPlayerState: () => (v.paused ? 2 : 1), seekTo: (t) => { v.currentTime = t; },
+    playVideo: () => { v.play().catch(() => {}); }, pauseVideo: () => v.pause(),
+    setPlaybackRate: (r) => { v.playbackRate = r; }, setVolume: (x) => { v.volume = Math.max(0, Math.min(1, x / 100)); },
+    destroy: () => { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); },
+  };
+}
+
 function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }) {
   const b = useBench();
   const ytId = item.videoId.startsWith("yt-") ? item.videoId.slice(3) : null;
+  // Archive and Commons lectures play from their own file in our player.
+  const fileSrc = !ytId && /^(ia|wc)-/.test(item.videoId) ? item.media?.file ?? null : null;
+  const fileWaiting = !ytId && /^(ia|wc)-/.test(item.videoId) && !fileSrc;
+  const real = !!ytId || !!fileSrc;
   const ytBox = useRef<HTMLDivElement>(null);
   const yt = useRef<YTPlayer | null>(null);
   // A second player under the first, only for crossfades: it waits at the next piece and the two blend.
@@ -256,12 +331,24 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
   const hasCross = item.pieces.length > 1 && item.pieces.slice(1).some((_, i) => (item.joins?.[i] ?? item.joinDefault ?? "dip") === "cross");
   const [ytLen, setYtLen] = useState(0);
   const [ytProblem, setYtProblem] = useState("");
-  const len = ytId ? ytLen || item.mins * 60 : item.mins * 60;
+  const len = ytId || fileSrc ? ytLen || item.mins * 60 : item.mins * 60;
   const [t, setTState] = useState(0);
   const [playing, setPlayingState] = useState(false);
   // One way to move and play, whichever player is showing.
   const setT = (x: number | ((v: number) => number)) => setTState((v) => { const n = typeof x === "function" ? x(v) : x; if (yt.current) yt.current.seekTo(n, true); return n; });
   const setPlaying = (on: boolean) => { setPlayingState(on); if (yt.current) (on ? yt.current.playVideo() : yt.current.pauseVideo()); };
+  useEffect(() => {
+    if (!fileSrc || !ytBox.current) return;
+    let poll = 0;
+    const holder = document.createElement("div"); ytBox.current.appendChild(holder);
+    const pl = filePlayer(holder, fileSrc, () => {
+      const d = Math.floor(pl.getDuration());
+      if (d) { setYtLen(d); if (!item.mins) b.set((s) => ({ queue: s.queue.map((q) => (q.id === item.id ? { ...q, mins: Math.max(1, Math.round(d / 60)) } : q)) })); }
+      poll = window.setInterval(() => { setTState(pl.getCurrentTime()); setPlayingState(pl.getPlayerState() === 1); }, 250);
+    }, () => setYtProblem("This video file couldn’t be played here. Try opening it where it lives, or choose another."));
+    yt.current = pl;
+    return () => { window.clearInterval(poll); pl.destroy(); yt.current = null; };
+  }, [fileSrc]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!ytId || !ytBox.current) return;
     let live = true, poll = 0;
@@ -283,6 +370,12 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
     }).catch(() => setYtProblem("YouTube’s player couldn’t be loaded."));
     return () => { live = false; window.clearInterval(poll); yt.current?.destroy(); yt.current = null; holder.remove(); };
   }, [ytId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!fileSrc || !hasCross || !ytBox2.current) return;
+    const holder = document.createElement("div"); ytBox2.current.appendChild(holder);
+    const pl = filePlayer(holder, fileSrc, () => { pl.setVolume(0); yt2.current = pl; }, () => {}, true);
+    return () => { pl.destroy(); yt2.current = null; };
+  }, [fileSrc, hasCross]);
   useEffect(() => {
     if (!ytId || !hasCross || !ytBox2.current) return;
     let live = true;
@@ -309,10 +402,10 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
   // The stand-in player keeps time; in preview it runs through the pieces in order with a short fade between them.
   const tick = useRef<number | undefined>(undefined);
   useEffect(() => {
-    if (!playing || ytId) return;
+    if (!playing || real) return;
     tick.current = window.setInterval(() => setTState((x) => Math.min(len, x + 0.25 * speed)), 250);
     return () => window.clearInterval(tick.current);
-  }, [playing, speed, len, ytId]);
+  }, [playing, speed, len, real]);
   useEffect(() => { yt.current?.setPlaybackRate(speed === 1 ? 1 : 2); }, [speed]);
   useEffect(() => { tRef.current = t; }, [t]);
   // The Doorway preview: plays the pieces in order and makes each join with its transition (owner, 3 Dec 2026).
@@ -374,7 +467,7 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
       yt2.current?.setVolume(0); layer(0); yt.current?.setVolume(100);
     };
   }, [playingPreview]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!ytId && len && t >= len) setPlayingState(false); }, [t, len, ytId]);
+  useEffect(() => { if (!real && len && t >= len) setPlayingState(false); }, [t, len, real]);
 
   const startPreview = () => { if (!pieces.length) return; setT(pieces[0].start); setPreview({ i: 0, fade: false }); setPlaying(true); };
   const stop = () => { setPreview(null); setPlaying(false); };
@@ -395,7 +488,7 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
     const c: ClassItem = {
       id: newId("imp"), topicId: item.topicId, pillar: item.pillar, title: item.title, by: item.speakers.join(", "), role: "Lecture",
       mins: item.mins, ev: item.ev, mechanism: item.mechanism.trim(), body: [], prompt: item.prompt.trim(), date: today(),
-      credit: { channel: item.channel, platform: "YouTube" }, transcript: [], transcriptKind: "key",
+      credit: { channel: item.channel, platform: item.media?.source === "archive" ? "the Internet Archive" : item.media?.source === "commons" ? "Wikimedia Commons" : "YouTube" }, transcript: [], transcriptKind: "key",
       doorway: [pieces[0].start, pieces[0].end], pieces: pieces.map((p) => [p.start, p.end] as [number, number]), joins: pieces.slice(1).map((_, i) => joinOf(item, i)), thumb: item.thumb,
     };
     b.set((s) => ({ imported: [c, ...s.imported], queue: s.queue.filter((q) => q.id !== item.id) }));
@@ -408,12 +501,14 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
       <button type="button" className="self-start text-[13px] text-muted hover:text-ink" onClick={() => { stop(); onBack(); }}>← Back to the queue</button>
       <div>
         <h3 className="font-serif text-[28px] font-normal leading-tight">{item.title}</h3>
-        <p className="text-sm text-muted">{item.speakers.join(", ")} · {item.channel}{len ? ` · ${clock(len)}` : ""}{ytId && <> · <a href={`https://www.youtube.com/watch?v=${ytId}`} target="_blank" rel="noreferrer" className="text-green underline underline-offset-4">Open on YouTube</a></>}</p>
+        <p className="text-sm text-muted">{item.speakers.join(", ")} · {item.channel}{len ? ` · ${clock(len)}` : ""}{ytId && <> · <a href={`https://www.youtube.com/watch?v=${ytId}`} target="_blank" rel="noreferrer" className="text-green underline underline-offset-4">Open on YouTube</a></>}{!ytId && item.media?.page && <> · <a href={item.media.page} target="_blank" rel="noreferrer" className="text-green underline underline-offset-4">See where it lives</a></>}{item.media?.licence && <> · {item.media.licence}</>}</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          {ytId ? (
+          {fileWaiting ? (
+            <div className="flex aspect-video items-center justify-center bg-sheet p-6 text-center text-sm text-ink2">{item.media?.problem ?? "Finding a video file we can play…"} <a href={item.media?.page} target="_blank" rel="noreferrer" className="ml-1 text-green underline underline-offset-4">See where it lives</a></div>
+          ) : real ? (
             <div className="relative aspect-video overflow-hidden bg-ink">
               <div ref={ytBox} className="absolute inset-0 [&>iframe]:h-full [&>iframe]:w-full" />
               <div ref={ytBox2} className="pointer-events-none absolute inset-0 [&>iframe]:h-full [&>iframe]:w-full" style={{ opacity: 0 }} aria-hidden="true" />
@@ -444,12 +539,12 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
             <button type="button" className="min-h-10 min-w-20 border border-ink bg-card px-3 text-[13px] font-medium" onClick={() => (preview ? stop() : setPlaying(!playing))}>{playing ? "Pause" : "Play"}</button>
             <button type="button" className="min-h-10 border border-line bg-card px-3 text-[13px]" onClick={() => setT(Math.max(0, t - 10))}>−10 s</button>
             <button type="button" className="min-h-10 border border-line bg-card px-3 text-[13px]" onClick={() => setT(Math.min(len, t + 10))}>+10 s</button>
-            <button type="button" className="min-h-10 border border-line bg-card px-3 text-[13px]" onClick={() => setSpeed(speed === 1 ? 4 : 1)} aria-pressed={speed === 4}>Speed {speed === 1 ? 1 : ytId ? 2 : 4}×</button>
+            <button type="button" className="min-h-10 border border-line bg-card px-3 text-[13px]" onClick={() => setSpeed(speed === 1 ? 4 : 1)} aria-pressed={speed === 4}>Speed {speed === 1 ? 1 : real ? 2 : 4}×</button>
             <button type="button" className={`min-h-10 px-4 text-[13px] font-medium ${markIn === null ? "bg-green text-paper" : "bg-sienna text-white"}`} onClick={mark} disabled={!!preview || (markIn === null && pieces.length >= MAX_PIECES)}>
               {markIn === null ? "Mark start" : `Mark end (started ${clock(markIn)})`}
             </button>
             {markIn !== null && <button type="button" className={btn.quiet} onClick={() => { setMarkIn(null); setMsg(""); }}>Cancel</button>}
-            {ytId && <span className="ml-auto font-mono text-sm tabular-nums text-ink2">{clock(t)} / {clock(len)}</span>}
+            {real && <span className="ml-auto font-mono text-sm tabular-nums text-ink2">{clock(t)} / {clock(len)}</span>}
           </div>
           <p className="text-[13px] text-ink2" aria-live="polite">{msg || "Play or click the timeline, press “Mark start” at the beginning of a good moment and “Mark end” when it finishes. Up to 4 pieces."}</p>
         </div>

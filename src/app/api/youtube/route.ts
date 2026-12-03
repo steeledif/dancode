@@ -2,7 +2,8 @@
 // the browser only ever sees the results. One search costs about 101 of the 10,000 free daily units, so results
 // are cached for an hour. Without a key it answers { live: false } and the finder keeps to its sample lectures.
 import type { Found } from "@/lib/lecture-samples";
-import type { PillarId } from "@/lib/content";
+import { isUniversity } from "@/lib/sources";
+import { guessPillar } from "@/lib/server/finder";
 
 export const dynamic = "force-dynamic";
 
@@ -15,15 +16,6 @@ function reasonOf(status: number, body: string) {
   } catch { return String(status); }
 }
 
-const GUESS: [PillarId, RegExp][] = [
-  ["medicine", /\b(medic|clinic|disease|vaccin|immun|doctor|patient|health|cancer|drug|surgery|nurs)/i],
-  ["psychology", /\b(psycholog|mind|brain|behavio|memory|emotion|stress|anxiety|habit|neuro|cogniti)/i],
-  ["philosophy", /\b(philosoph|stoic|ethic|moral|seneca|aristotle|plato|virtue|meaning|logic)/i],
-  ["history", /\b(histor|roman|empire|ancient|war|civili|medieval|archae|city|cities|plague|build)/i],
-  ["frontier", /\b(space|universe|quantum|future|ai\b|artificial|frontier|physics|cosmo|climate|sleep research)/i],
-  ["body", /\b(body|muscle|exercise|strength|fitness|running|sleep|nutrition|cell|biolog|evolution|anatomy)/i],
-];
-const guessPillar = (text: string): PillarId => GUESS.find(([, r]) => r.test(text))?.[0] ?? "frontier";
 const minutes = (iso: string) => { const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/); return m ? Math.round((+(m[1] ?? 0)) * 60 + (+(m[2] ?? 0)) + (+(m[3] ?? 0)) / 60) : 0; };
 const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "’").replace(/&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 
@@ -34,11 +26,13 @@ export async function GET(req: Request) {
   const person = (u.searchParams.get("person") ?? "").trim().slice(0, 80);
   const topic = (u.searchParams.get("topic") ?? "").trim().slice(0, 80);
   const length = u.searchParams.get("length"); // "any" | "medium" (4–20 min) | "long" (20 min +)
+  // Universities only: a list of channel names; results from other channels are left out.
+  const unis = (u.searchParams.get("unis") ?? "").split("|").map((x) => x.trim()).filter(Boolean).slice(0, 60);
   if (!person && !topic) return Response.json({ live: true, items: [] });
   const q = [person && `"${person}"`, topic, !/lecture|talk|class/i.test(topic) ? "lecture" : ""].filter(Boolean).join(" ");
   try {
     const s = new URL("https://www.googleapis.com/youtube/v3/search");
-    Object.entries({ part: "snippet", type: "video", maxResults: "25", q, safeSearch: "strict", relevanceLanguage: "en", key,
+    Object.entries({ part: "snippet", type: "video", maxResults: unis.length ? "50" : "25", q: unis.length ? `${q} university` : q, safeSearch: "strict", relevanceLanguage: "en", key,
       ...(length === "long" ? { videoDuration: "long" } : {}) }).forEach(([k, v]) => s.searchParams.set(k, v));
     const sr = await fetch(s, { next: { revalidate: 3600 } });
     if (!sr.ok) {
@@ -50,8 +44,9 @@ export async function GET(req: Request) {
       console.error("YouTube search failed", sr.status, why.slice(0, 500));
       return Response.json({ live: true, error });
     }
-    const sj = await sr.json() as { items?: { id: { videoId: string }; snippet?: { title: string; channelTitle: string; publishedAt: string; description: string; thumbnails?: { medium?: { url: string } } } }[] };
-    const ids = (sj.items ?? []).map((x) => x.id.videoId).filter(Boolean);
+    const sjRaw = await sr.json() as { items?: { id: { videoId: string }; snippet?: { title: string; channelTitle: string; publishedAt: string; description: string; thumbnails?: { medium?: { url: string } } } }[] };
+    const sj = { items: (sjRaw.items ?? []).filter((x) => !unis.length || isUniversity(x.snippet?.channelTitle ?? "", unis)) };
+    const ids = sj.items.map((x) => x.id.videoId).filter(Boolean);
     if (!ids.length) return Response.json({ live: true, items: [] });
     const v = new URL("https://www.googleapis.com/youtube/v3/videos");
     Object.entries({ part: "snippet,contentDetails,status", id: ids.join(","), key }).forEach(([k, val]) => v.searchParams.set(k, val));
@@ -78,7 +73,7 @@ export async function GET(req: Request) {
         embeddable: x.status.embeddable, captions: x.contentDetails.caption === "true",
         pillar: guessPillar(`${title} ${topic} ${x.snippet.description.slice(0, 300)}`), topics: topic ? [topic] : [],
         about: decode(x.snippet.description.split("\n")[0] ?? "").slice(0, 200),
-        thumb: x.snippet.thumbnails?.medium?.url, url: `https://www.youtube.com/watch?v=${x.id}`,
+        thumb: x.snippet.thumbnails?.medium?.url, url: `https://www.youtube.com/watch?v=${x.id}`, source: "youtube",
       };
     });
     return Response.json({ live: true, items });

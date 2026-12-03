@@ -10,6 +10,7 @@ import {
   done,
 } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
+import { UNIVERSITY_CHANNELS } from "@/lib/sources";
 import { LectureFinder, LectureQueue, ThumbnailsPanel } from "@/components/bench/Lectures";
 
 const input = "min-h-10 border border-line bg-card px-3 text-sm";
@@ -558,6 +559,11 @@ function Settings() {
           <button type="button" className={btn.outline} onClick={() => { if (window.confirm("Reset everything on the Bench in this browser to the sample start?")) b.reset(); }}>Reset the Bench preview</button>
         </div>
       </div>
+    </Section>
+    <Section title="Universities only: the channels" colour={pillarOf("history").colour} note="When “Universities only” is ticked in Lectures → Find lectures, YouTube results come only from these channels. One name per line, as the channel is named on YouTube.">
+      <textarea className={`${input} min-h-56 w-full max-w-xl py-2 font-normal`} aria-label="University and lecture channels, one per line"
+        value={b.uniChannels.join("\n")} onChange={(e) => b.set(() => ({ uniChannels: e.target.value.split("\n").map((x) => x.trimStart()).slice(0, 80) }))} />
+      <p className="mt-2 text-xs text-muted">{b.uniChannels.filter((x) => x.trim()).length} channels. <button type="button" className="underline underline-offset-4" onClick={() => b.set(() => ({ uniChannels: UNIVERSITY_CHANNELS }))}>Back to the starting list</button></p>
     </Section>
     </>
   );

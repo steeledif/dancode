@@ -8,6 +8,7 @@ import {
   type ClassItem, type ClassTopic, type Evidence, type PillarId,
 } from "./content";
 import type { Thumb } from "./thumbs";
+import { UNIVERSITY_CHANNELS } from "./sources";
 
 export type PlannedEditorial = { id: string; issue: number; title: string; line: string; start: string; weeks: number; chapters: number; live: number };
 export type FellowClass = {
@@ -26,6 +27,8 @@ export type QueueItem = {
   pieces: { start: number; end: number; label: string }[];
   pillar: PillarId; topicId: string; ev: Evidence; mechanism: string; prompt: string;
   thumb?: Thumb;
+  /** Where the lecture lives: its source, licence and page, and a file we can play ourselves (Archive, Commons). */
+  media?: { source: "youtube" | "archive" | "commons" | "sample"; licence?: string; page?: string; file?: string; problem?: string };
   /** How each piece leads into the next (index 0 = piece 1 into piece 2), and the default for new joins. */
   joins?: ("dip" | "black" | "title" | "cut" | "cross")[]; joinDefault?: "dip" | "black" | "title" | "cut" | "cross";
 };
@@ -69,6 +72,8 @@ type Saved = {
   queue: QueueItem[];
   /** A thumbnail being made on its own, not for a queued lecture. */
   thumbDraft: Thumb | null;
+  /** Channels counted as universities for “Universities only” (src/lib/sources.ts gives the starting list). */
+  uniChannels: string[];
   /** The logo reveal before videos (owner, 3 Dec 2026): which sound, how loud, full before lectures and classes, short before Doorways. */
   reveal: { on: boolean; doorways: boolean; sound: RevealSound; volume: number };
   /** Saved searches: checked daily for new videos once the YouTube key is in. */
@@ -93,7 +98,7 @@ const START: Saved = {
   hidden: [], kept: [],
   approvals: 1, aiService: "gemini-free",
   previewFellow: false,
-  asCurator: false, curatorPillars: ["body"], suggestions: [], queue: [], follows: [], thumbDraft: null, reveal: { on: true, doorways: true, sound: "C", volume: 0.8 },
+  asCurator: false, curatorPillars: ["body"], suggestions: [], queue: [], follows: [], thumbDraft: null, uniChannels: UNIVERSITY_CHANNELS, reveal: { on: true, doorways: true, sound: "C", volume: 0.8 },
   edLive: { at: null, mins: 90, grow: "day", days: 2 },
 };
 const KEY = "bic-bench-v1";

@@ -6,7 +6,10 @@ import type { PillarId } from "./content";
 export type Found = {
   id: string; title: string; speakers: string[]; channel: string; mins: number; date: string;
   embeddable: boolean; captions: boolean; pillar: PillarId; topics: string[]; about: string;
-  /** Real YouTube results only: the picture and the link. */ thumb?: string; url?: string;
+  /** Real results only: the picture and the link to where it lives. */ thumb?: string; url?: string;
+  /** Where it was found, its licence (Archive and Commons), whether that licence is clearly free to use, and a
+   *  playable file when we can play it ourselves (Commons gives one; the Archive's is looked up when it's queued). */
+  source?: "youtube" | "archive" | "commons" | "sample"; licence?: string; free?: boolean; file?: string;
 };
 
 export const SAMPLE_VIDEOS: Found[] = [
