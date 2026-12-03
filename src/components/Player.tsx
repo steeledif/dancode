@@ -4,7 +4,9 @@
 // Nothing plays until it's pressed. The one exception (owner, 30 Nov 2026): when the 3-minute intro ends,
 // it moves on into its own full video after a 5-second notice that can be cancelled ("Stay here").
 // Only one video plays at a time anywhere on the site.
-import { useEffect, useId, useState, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import { revealFile, useBench } from "@/lib/bench";
+import { useSiteMode } from "./ModeSwitch";
 import { btn } from "./ui";
 
 export type Mode = "intro" | "full";
@@ -58,7 +60,21 @@ export default function Player({ title, mins, doorway, mode, setMode, t, setT, p
   useEffect(() => { if (left === 0) toFull(); }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!introOver) setStayed(false); }, [introOver]);
 
-  const toggle = () => (finished ? (setT(a), setPlaying(true)) : setPlaying(!playing));
+  // The logo reveal (owner, 3 Dec 2026): before a video starts from the beginning, once per video and length on this
+  // page. Full before full lectures and classes, short before Doorways; Skip always; silent in Quiet mode.
+  const { reveal } = useBench();
+  const [quietMode] = useSiteMode();
+  const [ident, setIdent] = useState<null | "full" | "short">(null);
+  const [identSeen, setIdentSeen] = useState<Record<string, boolean>>({});
+  const identVideo = useRef<HTMLVideoElement>(null);
+  const wantsIdent = !clip && !tiny && pos === 0 && !identSeen[mode] && (mode === "intro" ? reveal.on && reveal.doorways : reveal.on);
+  const identDone = () => { setIdentSeen((x) => ({ ...x, [mode]: true })); setIdent(null); setPlaying(true); };
+  useEffect(() => { if (identVideo.current) identVideo.current.volume = reveal.volume; }, [ident, reveal.volume]);
+  useEffect(() => { if (ident) window.dispatchEvent(new CustomEvent("bic-play", { detail: uid })); }, [ident, uid]);
+  const toggle = () => {
+    if (!playing && !finished && wantsIdent) { setIdent(mode === "intro" ? "short" : "full"); return; }
+    return finished ? (setT(a), setPlaying(true)) : setPlaying(!playing);
+  };
   const scrub = (e: MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     setT(a + Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * len);
@@ -103,6 +119,13 @@ export default function Player({ title, mins, doorway, mode, setMode, t, setT, p
   return (
     <div className="flex flex-col gap-3">
       <div className="stripes relative aspect-video overflow-hidden">
+        {ident && (
+          <div className="absolute inset-0 z-30 bg-paper">
+            <video ref={identVideo} src={revealFile(reveal.sound, ident === "short")} autoPlay playsInline muted={quietMode === "quiet"} onEnded={identDone} onError={identDone}
+              className="h-full w-full object-contain" aria-label="Best in Class" />
+            <button type="button" onClick={identDone} className="absolute bottom-3 right-3 min-h-9 border border-line bg-card px-3 text-xs font-medium text-ink hover:border-ink">Skip ›</button>
+          </div>
+        )}
         {/* The length switch sits inside the picture, as on the Classes tiles (owner, 30 Nov 2026). */}
         {!clip && (
           <div className="absolute left-3 top-3 z-20 flex sm:left-4 sm:top-4" role="group" aria-label="Length">

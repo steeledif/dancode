@@ -28,6 +28,15 @@ export type QueueItem = {
   thumb?: Thumb;
 };
 
+export type RevealSound = "A" | "B" | "C" | "D";
+export const REVEAL_SOUNDS: { id: RevealSound; name: string; what: string }[] = [
+  { id: "A", name: "Stone and bell", what: "A soft knock as each brick lands, a low swell as the arch rises, a clear bell on the name." },
+  { id: "B", name: "Six notes", what: "One piano note per brick, one for each pillar, then a warm chord on the name." },
+  { id: "C", name: "Singing bowl", what: "Silence while it builds, then one deep singing-bowl tone as the arch closes." },
+  { id: "D", name: "One bell", what: "A silent build, then a single soft bell on the name." },
+];
+export const revealFile = (s: RevealSound, short: boolean) => `/brand/reveal/reveal-${short ? "short-" : ""}${s}.mp4`;
+
 export const YOU = { id: "m-you", name: "You (preview Fellow)" };
 
 type Saved = {
@@ -57,6 +66,8 @@ type Saved = {
   queue: QueueItem[];
   /** A thumbnail being made on its own, not for a queued lecture. */
   thumbDraft: Thumb | null;
+  /** The logo reveal before videos (owner, 3 Dec 2026): which sound, how loud, full before lectures and classes, short before Doorways. */
+  reveal: { on: boolean; doorways: boolean; sound: RevealSound; volume: number };
   /** Saved searches: checked daily for new videos once the YouTube key is in. */
   follows: { id: string; person: string; topic: string; since: string }[];
   suggestions: { id: string; title: string; link: string; pillar: PillarId; ev: Evidence; why: string; by: string; date: string; status: "new" | "accepted" | "aside" }[];
@@ -79,7 +90,7 @@ const START: Saved = {
   hidden: [], kept: [],
   approvals: 1, aiService: "gemini-free",
   previewFellow: false,
-  asCurator: false, curatorPillars: ["body"], suggestions: [], queue: [], follows: [], thumbDraft: null,
+  asCurator: false, curatorPillars: ["body"], suggestions: [], queue: [], follows: [], thumbDraft: null, reveal: { on: true, doorways: true, sound: "A", volume: 0.8 },
   edLive: { at: null, mins: 90, grow: "day", days: 2 },
 };
 const KEY = "bic-bench-v1";

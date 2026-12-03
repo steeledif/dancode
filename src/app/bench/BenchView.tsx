@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Kicker, PillarGlyph, SectionBar, btn, chipClass, tint } from "@/components/ui";
-import { YOU, edLiveLarge, newId, useBench, type PlannedEditorial } from "@/lib/bench";
+import { REVEAL_SOUNDS, YOU, edLiveLarge, newId, revealFile, useBench, type PlannedEditorial } from "@/lib/bench";
 import {
   CLASSES, EDITORIALS, EVIDENCE, MEMBERS, PILLARS, SHARED, WORKS, dayMonth, endOf, fullDate, pillarOf,
   type ClassItem, type Evidence, type PillarId,
@@ -16,7 +16,7 @@ const input = "min-h-10 border border-line bg-card px-3 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
 const TABS = [
   ["editorials", "Editorials"], ["suggest", "Suggest works"], ["tags", "Pillars & tags"], ["margin", "Community Margin"], ["classes", "Lectures"],
-  ["review", "Review"], ["fellows", "Fellows & Hosts"], ["moderation", "Moderation"], ["settings", "Settings"],
+  ["review", "Review"], ["fellows", "Fellows & Hosts"], ["moderation", "Moderation"], ["reveal", "Logo reveal"], ["settings", "Settings"],
 ] as const;
 /** The five curator jobs (owner, 30 Nov 2026). The editor sees everything except "Suggest works", which is the curator's form. */
 const CURATOR_TABS = ["review", "moderation", "suggest", "classes", "margin", "tags"];
@@ -80,6 +80,7 @@ export default function BenchView() {
           {tab === "review" && <Review />}
           {tab === "fellows" && <Fellows />}
           {tab === "moderation" && <Moderation />}
+          {tab === "reveal" && <Reveal />}
           {tab === "settings" && <Settings />}
         </>
       )}
@@ -503,9 +504,41 @@ function Moderation() {
 
 /* ---------- Settings ---------- */
 
+function Reveal() {
+  const b = useBench();
+  const r = b.reveal;
+  const set = (p: Partial<typeof r>) => b.set((s) => ({ reveal: { ...s.reveal, ...p } }));
+  return (
+    <Section title="Logo reveal" colour={pillarOf("body").colour} note="Plays in our player before every video. The full reveal (6 seconds) comes before full lectures and classes; a short one (2.5 seconds) before Doorways. Viewers can always skip it, and in Quiet mode it plays without sound. It never plays by itself: only after someone presses play.">
+      <div className="mb-6 flex flex-wrap gap-x-8 gap-y-3 text-[15px]">
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={r.on} onChange={(e) => set({ on: e.target.checked })} className="h-5 w-5 accent-[#1B4332]" />Play before full lectures and classes</label>
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={r.doorways} onChange={(e) => set({ doorways: e.target.checked })} className="h-5 w-5 accent-[#1B4332]" />Short version before Doorways</label>
+        <label className="flex min-h-11 items-center gap-3">Volume<input type="range" min={0} max={1} step={0.05} value={r.volume} onChange={(e) => set({ volume: Number(e.target.value) })} className="accent-[#1B4332]" /><span className="w-10 text-sm tabular-nums text-muted">{Math.round(r.volume * 100)}%</span></label>
+      </div>
+      <p className="mb-3 text-[13px] text-muted">Press play on each to hear it (turn your sound up), then choose one.</p>
+      <div className="grid gap-5 md:grid-cols-2">
+        {REVEAL_SOUNDS.map((x) => (
+          <div key={x.id} className={`flex flex-col gap-3 border p-4 ${r.sound === x.id ? "border-green bg-[#EEF3EC]" : "border-line bg-sheet"}`}>
+            <video src={revealFile(x.id, false)} poster="/brand/reveal/poster.jpg" controls preload="metadata" playsInline className="aspect-video w-full bg-paper" aria-label={`Logo reveal with sound ${x.id}: ${x.name}`} />
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-[1_1_220px]"><div className="font-serif text-lg">{x.id}: {x.name}</div><p className="text-[13px] text-ink2">{x.what}</p></div>
+              {r.sound === x.id ? <span className="text-sm font-medium text-green">✓ In use</span>
+                : <button type="button" className={btn.outline} onClick={() => set({ sound: x.id })}>Use this one</button>}
+            </div>
+            <details className="text-[13px]"><summary className="cursor-pointer text-green">Hear the short version (before Doorways)</summary>
+              <video src={revealFile(x.id, true)} poster="/brand/reveal/poster.jpg" controls preload="none" playsInline className="mt-2 aspect-video w-full max-w-sm bg-paper" aria-label={`Short logo reveal with sound ${x.id}`} />
+            </details>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 function Settings() {
   const b = useBench();
   return (
+    <>
     <Section title="Settings" colour={pillarOf("frontier").colour}>
       <div className="flex flex-col gap-6">
         <div>
@@ -525,6 +558,7 @@ function Settings() {
         </div>
       </div>
     </Section>
+    </>
   );
 }
 
