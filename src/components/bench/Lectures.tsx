@@ -209,14 +209,16 @@ const PIECE_COLOURS = ["#1B4332", "#9A3412", "#24506A", "#6E3157"];
 const PAPER_C = "#F8F7F4";
 
 /** How one piece leads into the next. Times in seconds: fade out, hold, fade in. The sound always fades too. */
-export type JoinId = "dip" | "black" | "title" | "cut";
+export type JoinId = "dip" | "black" | "title" | "cut" | "cross";
 export const TRANSITIONS: Record<JoinId, { id: JoinId; name: string; what: string; out: number; hold: number; in: number }> = {
   dip: { id: "dip", name: "Soft dip", what: "Fades to the paper colour and back.", out: 0.5, hold: 0.2, in: 0.5 },
   black: { id: "black", name: "Dip to black", what: "Fades through black, like a film.", out: 0.5, hold: 0.25, in: 0.5 },
   title: { id: "title", name: "Title card", what: "A card in the pillar colour with the next piece’s note.", out: 0.4, hold: 1.8, in: 0.4 },
   cut: { id: "cut", name: "Straight cut", what: "No picture change; only the sound dips briefly.", out: 0.15, hold: 0, in: 0.15 },
+  // Crossfade (owner, 4 Dec 2026): the next piece is already playing underneath and the two blend, picture and sound.
+  cross: { id: "cross", name: "Crossfade", what: "The end of one piece blends into the start of the next, picture and sound together.", out: 1.2, hold: 0, in: 0 },
 };
-const JOIN_ORDER: JoinId[] = ["dip", "black", "title", "cut"];
+const JOIN_ORDER: JoinId[] = ["dip", "cross", "black", "title", "cut"];
 const joinOf = (q: QueueItem, i: number): JoinId => q.joins?.[i] ?? q.joinDefault ?? "dip";
 
 function Veil({ v }: { v: { a: number; colour: string; text?: string } }) {
@@ -248,6 +250,10 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
   const ytId = item.videoId.startsWith("yt-") ? item.videoId.slice(3) : null;
   const ytBox = useRef<HTMLDivElement>(null);
   const yt = useRef<YTPlayer | null>(null);
+  // A second player under the first, only for crossfades: it waits at the next piece and the two blend.
+  const ytBox2 = useRef<HTMLDivElement>(null);
+  const yt2 = useRef<YTPlayer | null>(null);
+  const hasCross = item.pieces.length > 1 && item.pieces.slice(1).some((_, i) => (item.joins?.[i] ?? item.joinDefault ?? "dip") === "cross");
   const [ytLen, setYtLen] = useState(0);
   const [ytProblem, setYtProblem] = useState("");
   const len = ytId ? ytLen || item.mins * 60 : item.mins * 60;
@@ -277,6 +283,17 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
     }).catch(() => setYtProblem("YouTube’s player couldn’t be loaded."));
     return () => { live = false; window.clearInterval(poll); yt.current?.destroy(); yt.current = null; holder.remove(); };
   }, [ytId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!ytId || !hasCross || !ytBox2.current) return;
+    let live = true;
+    const holder = document.createElement("div"); ytBox2.current.appendChild(holder);
+    loadYT().then((YT) => {
+      if (!live) return;
+      const pl = new YT.Player(holder, { videoId: ytId, host: "https://www.youtube-nocookie.com", width: "100%", height: "100%",
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, controls: 0 }, events: { onReady: () => { pl.setVolume(0); yt2.current = pl; } } });
+    }).catch(() => {});
+    return () => { live = false; yt2.current?.destroy(); yt2.current = null; holder.remove(); };
+  }, [ytId, hasCross]);
   const [speed, setSpeed] = useState(1);
   const [markIn, setMarkIn] = useState<number | null>(null);
   const [preview, setPreview] = useState<{ i: number; fade: boolean } | null>(null);
@@ -304,26 +321,44 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
   useEffect(() => {
     if (!playingPreview) return;
     let i = 0, phase: "play" | "out" | "hold" | "in" = "play", since = performance.now(), raf = 0, ended = false;
-    const vol = (k: number) => yt.current?.setVolume(Math.round(Math.max(0, Math.min(1, k)) * 100));
-    const now = () => (yt.current ? yt.current.getCurrentTime() : tRef.current);
+    let act = 0; // which player is on top: 0 = the main one, 1 = the crossfade one
+    const players = () => [yt.current, yt2.current] as (YTPlayer | null)[];
+    const top = () => players()[act];
+    const layer = (k: number) => { if (ytBox2.current) ytBox2.current.style.opacity = String(k); };
+    const vol = (k: number) => top()?.setVolume(Math.round(Math.max(0, Math.min(1, k)) * 100));
+    const now = () => (top() ? top()!.getCurrentTime() : tRef.current);
+    const cued: Record<number, boolean> = {};
     const step = () => {
       if (ended) return;
       const p = pieces[i], next = pieces[i + 1];
       const tr = TRANSITIONS[next ? joinOf(item, i) : "dip"];
       const clock_ = performance.now(), el = (clock_ - since) / 1000;
       const veilFor = (a: number) => setVeil({ a, colour: tr.id === "black" ? "#000" : tr.id === "title" ? pillarOf(item.pillar).colour : PAPER_C, text: tr.id === "title" && next ? next.label.trim() || `Part ${i + 2}` : undefined });
+      const other = players()[1 - act];
+      const crossing = tr.id === "cross" && !!next && !!other;
       if (phase === "play") {
-        if (now() >= p.end - tr.out) { phase = "out"; since = clock_; }
+        // Get the other player ready at the next piece a few seconds early, paused and silent.
+        if (crossing && !cued[i] && now() >= p.end - tr.out - 4) { cued[i] = true; other!.setVolume(0); other!.seekTo(next!.start, true); other!.pauseVideo(); }
+        if (now() >= p.end - tr.out) { phase = "out"; since = clock_; if (crossing) other!.playVideo(); }
+      } else if (phase === "out" && crossing) {
+        const k = Math.min(1, el / tr.out);
+        top()?.setVolume(Math.round((1 - k) * 100)); other!.setVolume(Math.round(k * 100));
+        layer(act === 0 ? k : 1 - k);
+        if (k >= 1) {
+          top()?.pauseVideo(); act = 1 - act; i += 1; phase = "play"; since = clock_;
+          setPreview({ i, fade: false });
+        }
       } else if (phase === "out") {
         const k = Math.min(1, el / tr.out);
         if (tr.id !== "cut" || !next) veilFor(k); vol(1 - k);
         if (k >= 1) {
-          setPlaying(false);
+          top()?.pauseVideo(); setPlayingState(false);
           if (!next) { ended = true; setVeil((v) => ({ ...v, a: 0 })); vol(1); setPreview(null); return; }
-          setT(next.start); phase = "hold"; since = clock_;
+          if (act === 0) setT(next.start); else top()?.seekTo(next.start, true);
+          phase = "hold"; since = clock_;
         }
       } else if (phase === "hold") {
-        if (el >= tr.hold) { setPlaying(true); phase = "in"; since = clock_; setPreview({ i: i + 1, fade: false }); }
+        if (el >= tr.hold) { top()?.playVideo(); if (act === 0) setPlaying(true); phase = "in"; since = clock_; setPreview({ i: i + 1, fade: false }); }
       } else {
         const k = Math.min(1, el / tr.in);
         if (tr.id !== "cut") veilFor(1 - k); vol(k);
@@ -332,7 +367,12 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
-    return () => { ended = true; cancelAnimationFrame(raf); vol(1); setVeil((v) => ({ ...v, a: 0 })); };
+    return () => {
+      ended = true; cancelAnimationFrame(raf); setVeil((v) => ({ ...v, a: 0 }));
+      // Hand back to the main player where the preview ended, and hide the crossfade one.
+      if (act === 1 && yt.current && yt2.current) { const at = yt2.current.getCurrentTime(); yt2.current.pauseVideo(); yt.current.seekTo(at, true); setTState(at); }
+      yt2.current?.setVolume(0); layer(0); yt.current?.setVolume(100);
+    };
   }, [playingPreview]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!ytId && len && t >= len) setPlayingState(false); }, [t, len, ytId]);
 
@@ -376,6 +416,7 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
           {ytId ? (
             <div className="relative aspect-video overflow-hidden bg-ink">
               <div ref={ytBox} className="absolute inset-0 [&>iframe]:h-full [&>iframe]:w-full" />
+              <div ref={ytBox2} className="pointer-events-none absolute inset-0 [&>iframe]:h-full [&>iframe]:w-full" style={{ opacity: 0 }} aria-hidden="true" />
               {preview && <span className="pointer-events-none absolute left-3 top-3 bg-paper px-2 py-1 text-[11px] font-medium text-ink">Doorway preview · piece {Math.min(preview.i + 1, pieces.length)} of {pieces.length}</span>}
               <Veil v={veil} />
               {ytProblem && <div className="absolute inset-0 flex items-center justify-center bg-paper p-6 text-center text-sm text-ink2">{ytProblem}</div>}
