@@ -121,7 +121,7 @@ export default function Player({ title, mins, doorway, mode, setMode, t, setT, p
       <div className="stripes relative aspect-video overflow-hidden">
         {ident && (
           <div className="absolute inset-0 z-30 bg-paper">
-            <video ref={identVideo} src={revealFile(reveal.sound, ident === "short")} autoPlay playsInline muted={quietMode === "quiet"} onEnded={identDone} onError={identDone}
+            <video ref={identVideo} src={revealFile(reveal.sound, ident === "short")} autoPlay playsInline muted={quietMode === "quiet" || ident === "short"} onEnded={identDone} onError={identDone}
               className="h-full w-full object-contain" aria-label="Best in Class" />
             <button type="button" onClick={identDone} className="absolute bottom-3 right-3 min-h-9 border border-line bg-card px-3 text-xs font-medium text-ink hover:border-ink">Skip ›</button>
           </div>

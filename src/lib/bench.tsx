@@ -35,7 +35,8 @@ export const REVEAL_SOUNDS: { id: RevealSound; name: string; what: string }[] = 
   { id: "C", name: "Singing bowl", what: "Silence while it builds, then one deep singing-bowl tone as the arch closes, ringing out slowly to silence while the logo holds." },
   { id: "D", name: "One bell", what: "A silent build, then a single soft bell on the name." },
 ];
-export const revealFile = (s: RevealSound, short: boolean) => `/brand/reveal/reveal-${short ? "short-" : ""}${s}.mp4`;
+/** Before Doorways: one quick silent version, whatever the sound (owner, 3 Dec 2026). */
+export const revealFile = (s: RevealSound, short: boolean) => (short ? "/brand/reveal/reveal-short.mp4" : `/brand/reveal/reveal-${s}.mp4`);
 
 export const YOU = { id: "m-you", name: "You (preview Fellow)" };
 

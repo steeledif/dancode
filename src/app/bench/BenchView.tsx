@@ -509,10 +509,10 @@ function Reveal() {
   const r = b.reveal;
   const set = (p: Partial<typeof r>) => b.set((s) => ({ reveal: { ...s.reveal, ...p } }));
   return (
-    <Section title="Logo reveal" colour={pillarOf("body").colour} note="Plays in our player before every video. The full reveal comes before full lectures and classes; a short one before Doorways. Viewers can always skip it, and in Quiet mode it plays without sound. It never plays by itself: only after someone presses play.">
+    <Section title="Logo reveal" colour={pillarOf("body").colour} note="Plays in our player before every video. The full reveal, with its sound, comes before full lectures and classes. Before Doorways there is a quick silent one instead (below). Viewers can always skip it, and in Quiet mode it plays without sound. It never plays by itself: only after someone presses play.">
       <div className="mb-6 flex flex-wrap gap-x-8 gap-y-3 text-[15px]">
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={r.on} onChange={(e) => set({ on: e.target.checked })} className="h-5 w-5 accent-[#1B4332]" />Play before full lectures and classes</label>
-        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={r.doorways} onChange={(e) => set({ doorways: e.target.checked })} className="h-5 w-5 accent-[#1B4332]" />Short version before Doorways</label>
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={r.doorways} onChange={(e) => set({ doorways: e.target.checked })} className="h-5 w-5 accent-[#1B4332]" />Quick version before Doorways</label>
         <label className="flex min-h-11 items-center gap-3">Volume<input type="range" min={0} max={1} step={0.05} value={r.volume} onChange={(e) => set({ volume: Number(e.target.value) })} className="accent-[#1B4332]" /><span className="w-10 text-sm tabular-nums text-muted">{Math.round(r.volume * 100)}%</span></label>
       </div>
       <p className="mb-3 text-[13px] text-muted">Press play on each to hear it (turn your sound up), then choose one.</p>
@@ -525,11 +525,12 @@ function Reveal() {
               {r.sound === x.id ? <span className="text-sm font-medium text-green">✓ In use</span>
                 : <button type="button" className={btn.outline} onClick={() => set({ sound: x.id })}>Use this one</button>}
             </div>
-            <details className="text-[13px]"><summary className="cursor-pointer text-green">Hear the short version (before Doorways)</summary>
-              <video src={revealFile(x.id, true)} poster="/brand/reveal/poster.jpg" controls preload="none" playsInline className="mt-2 aspect-video w-full max-w-sm bg-paper" aria-label={`Short logo reveal with sound ${x.id}`} />
-            </details>
           </div>
         ))}
+      </div>
+      <div className="mt-8 grid items-center gap-4 border border-line bg-sheet p-4 md:grid-cols-[320px_minmax(0,1fr)]">
+        <video src={revealFile(r.sound, true)} controls muted preload="metadata" playsInline poster="/brand/reveal/poster.jpg" className="aspect-video w-full bg-paper" aria-label="The quick logo before Doorways" />
+        <div><div className="font-serif text-lg">Before Doorways: the quick one</div><p className="text-[13px] text-ink2">Under two seconds and silent: the logo fades in with its name. The same whichever sound is chosen above.</p></div>
       </div>
     </Section>
   );
