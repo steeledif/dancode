@@ -26,6 +26,8 @@ export type QueueItem = {
   pieces: { start: number; end: number; label: string }[];
   pillar: PillarId; topicId: string; ev: Evidence; mechanism: string; prompt: string;
   thumb?: Thumb;
+  /** How each piece leads into the next (index 0 = piece 1 into piece 2), and the default for new joins. */
+  joins?: ("dip" | "black" | "title" | "cut")[]; joinDefault?: "dip" | "black" | "title" | "cut";
 };
 
 export type RevealSound = "A" | "B" | "C" | "D";

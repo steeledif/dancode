@@ -206,10 +206,31 @@ export function LectureQueue({ open, setOpen }: { open: string | null; setOpen: 
 
 type Piece = QueueItem["pieces"][number];
 const PIECE_COLOURS = ["#1B4332", "#9A3412", "#24506A", "#6E3157"];
+const PAPER_C = "#F8F7F4";
+
+/** How one piece leads into the next. Times in seconds: fade out, hold, fade in. The sound always fades too. */
+export type JoinId = "dip" | "black" | "title" | "cut";
+export const TRANSITIONS: Record<JoinId, { id: JoinId; name: string; what: string; out: number; hold: number; in: number }> = {
+  dip: { id: "dip", name: "Soft dip", what: "Fades to the paper colour and back.", out: 0.5, hold: 0.2, in: 0.5 },
+  black: { id: "black", name: "Dip to black", what: "Fades through black, like a film.", out: 0.5, hold: 0.25, in: 0.5 },
+  title: { id: "title", name: "Title card", what: "A card in the pillar colour with the next piece’s note.", out: 0.4, hold: 1.8, in: 0.4 },
+  cut: { id: "cut", name: "Straight cut", what: "No picture change; only the sound dips briefly.", out: 0.15, hold: 0, in: 0.15 },
+};
+const JOIN_ORDER: JoinId[] = ["dip", "black", "title", "cut"];
+const joinOf = (q: QueueItem, i: number): JoinId => q.joins?.[i] ?? q.joinDefault ?? "dip";
+
+function Veil({ v }: { v: { a: number; colour: string; text?: string } }) {
+  if (v.a <= 0.001) return null;
+  return (
+    <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-8" style={{ background: v.colour, opacity: v.a }} aria-hidden="true">
+      {v.text && <span className="max-w-[80%] text-center font-serif text-[clamp(20px,3vw,34px)] leading-snug text-paper">{v.text}</span>}
+    </div>
+  );
+}
 
 /* The real YouTube player for lectures found on YouTube (owner, 3 Dec 2026). The IFrame API lets us read the time,
    seek and play or pause, so pieces are marked on the actual video. Plays from youtube-nocookie.com. */
-type YTPlayer = { getCurrentTime(): number; getDuration(): number; getPlayerState(): number; seekTo(s: number, allow: boolean): void; playVideo(): void; pauseVideo(): void; setPlaybackRate(r: number): void; destroy(): void };
+type YTPlayer = { setVolume(v: number): void; getCurrentTime(): number; getDuration(): number; getPlayerState(): number; seekTo(s: number, allow: boolean): void; playVideo(): void; pauseVideo(): void; setPlaybackRate(r: number): void; destroy(): void };
 type YTApi = { Player: new (el: HTMLElement, o: Record<string, unknown>) => YTPlayer };
 function loadYT(): Promise<YTApi> {
   const w = window as unknown as { YT?: YTApi & { loaded?: number }; onYouTubeIframeAPIReady?: () => void; __ytWait?: Promise<YTApi> };
@@ -259,6 +280,8 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
   const [speed, setSpeed] = useState(1);
   const [markIn, setMarkIn] = useState<number | null>(null);
   const [preview, setPreview] = useState<{ i: number; fade: boolean } | null>(null);
+  const [veil, setVeil] = useState<{ a: number; colour: string; text?: string }>({ a: 0, colour: PAPER_C });
+  const tRef = useRef(0);
   const [msg, setMsg] = useState("");
   const pieces = item.pieces;
   const save = (patch: Partial<QueueItem>) => b.set((s) => ({ queue: s.queue.map((q) => (q.id === item.id ? { ...q, ...patch } : q)) }));
@@ -274,16 +297,43 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
     return () => window.clearInterval(tick.current);
   }, [playing, speed, len, ytId]);
   useEffect(() => { yt.current?.setPlaybackRate(speed === 1 ? 1 : 2); }, [speed]);
+  useEffect(() => { tRef.current = t; }, [t]);
+  // The Doorway preview: plays the pieces in order and makes each join with its transition (owner, 3 Dec 2026).
+  // Every transition also fades the sound down and back up. Runs on the screen's own clock, so fades are smooth.
+  const playingPreview = !!preview;
   useEffect(() => {
-    if (!preview || preview.fade) return;
-    const p = pieces[preview.i];
-    if (!p) { setPreview(null); setPlaying(false); return; }
-    if (t >= p.end) {
-      setPlaying(false);
-      setPreview({ i: preview.i + 1, fade: true });
-      window.setTimeout(() => { const n = pieces[preview.i + 1]; if (n) { setT(n.start); setPlaying(true); setPreview({ i: preview.i + 1, fade: false }); } else setPreview(null); }, 600);
-    }
-  }, [t, preview, pieces]);
+    if (!playingPreview) return;
+    let i = 0, phase: "play" | "out" | "hold" | "in" = "play", since = performance.now(), raf = 0, ended = false;
+    const vol = (k: number) => yt.current?.setVolume(Math.round(Math.max(0, Math.min(1, k)) * 100));
+    const now = () => (yt.current ? yt.current.getCurrentTime() : tRef.current);
+    const step = () => {
+      if (ended) return;
+      const p = pieces[i], next = pieces[i + 1];
+      const tr = TRANSITIONS[next ? joinOf(item, i) : "dip"];
+      const clock_ = performance.now(), el = (clock_ - since) / 1000;
+      const veilFor = (a: number) => setVeil({ a, colour: tr.id === "black" ? "#000" : tr.id === "title" ? pillarOf(item.pillar).colour : PAPER_C, text: tr.id === "title" && next ? next.label.trim() || `Part ${i + 2}` : undefined });
+      if (phase === "play") {
+        if (now() >= p.end - tr.out) { phase = "out"; since = clock_; }
+      } else if (phase === "out") {
+        const k = Math.min(1, el / tr.out);
+        if (tr.id !== "cut" || !next) veilFor(k); vol(1 - k);
+        if (k >= 1) {
+          setPlaying(false);
+          if (!next) { ended = true; setVeil((v) => ({ ...v, a: 0 })); vol(1); setPreview(null); return; }
+          setT(next.start); phase = "hold"; since = clock_;
+        }
+      } else if (phase === "hold") {
+        if (el >= tr.hold) { setPlaying(true); phase = "in"; since = clock_; setPreview({ i: i + 1, fade: false }); }
+      } else {
+        const k = Math.min(1, el / tr.in);
+        if (tr.id !== "cut") veilFor(1 - k); vol(k);
+        if (k >= 1) { i += 1; phase = "play"; since = clock_; setVeil((v) => ({ ...v, a: 0 })); }
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => { ended = true; cancelAnimationFrame(raf); vol(1); setVeil((v) => ({ ...v, a: 0 })); };
+  }, [playingPreview]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!ytId && len && t >= len) setPlayingState(false); }, [t, len, ytId]);
 
   const startPreview = () => { if (!pieces.length) return; setT(pieces[0].start); setPreview({ i: 0, fade: false }); setPlaying(true); };
@@ -306,7 +356,7 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
       id: newId("imp"), topicId: item.topicId, pillar: item.pillar, title: item.title, by: item.speakers.join(", "), role: "Lecture",
       mins: item.mins, ev: item.ev, mechanism: item.mechanism.trim(), body: [], prompt: item.prompt.trim(), date: today(),
       credit: { channel: item.channel, platform: "YouTube" }, transcript: [], transcriptKind: "key",
-      doorway: [pieces[0].start, pieces[0].end], pieces: pieces.map((p) => [p.start, p.end] as [number, number]), thumb: item.thumb,
+      doorway: [pieces[0].start, pieces[0].end], pieces: pieces.map((p) => [p.start, p.end] as [number, number]), joins: pieces.slice(1).map((_, i) => joinOf(item, i)), thumb: item.thumb,
     };
     b.set((s) => ({ imported: [c, ...s.imported], queue: s.queue.filter((q) => q.id !== item.id) }));
     onBack();
@@ -327,7 +377,7 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
             <div className="relative aspect-video overflow-hidden bg-ink">
               <div ref={ytBox} className="absolute inset-0 [&>iframe]:h-full [&>iframe]:w-full" />
               {preview && <span className="pointer-events-none absolute left-3 top-3 bg-paper px-2 py-1 text-[11px] font-medium text-ink">Doorway preview · piece {Math.min(preview.i + 1, pieces.length)} of {pieces.length}</span>}
-              {preview?.fade && <span className="absolute inset-0 bg-ink" aria-hidden="true" />}
+              <Veil v={veil} />
               {ytProblem && <div className="absolute inset-0 flex items-center justify-center bg-paper p-6 text-center text-sm text-ink2">{ytProblem}</div>}
             </div>
           ) : (
@@ -335,7 +385,7 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
             <span className="absolute left-3 top-3 bg-paper px-2 py-1 text-[11px] font-medium text-ink">{preview ? `Doorway preview · piece ${Math.min(preview.i + 1, pieces.length)} of ${pieces.length}` : "Stand-in for the YouTube player"}</span>
             <span className="absolute bottom-3 left-3 font-mono text-xs text-[#8e8c84]">{now?.label || item.title.toLowerCase()}</span>
             <span className="absolute bottom-3 right-3 bg-ink/75 px-2 py-0.5 font-mono text-sm tabular-nums text-paper">{clock(t)} / {clock(len)}</span>
-            {preview?.fade && <span className="absolute inset-0 bg-ink/80 transition-opacity" aria-hidden="true" />}
+            <Veil v={veil} />
             {!playing && !preview && <button type="button" onClick={() => setPlaying(true)} aria-label="Play" className="absolute inset-0 flex items-center justify-center"><span className="flex h-16 w-16 items-center justify-center rounded-full border-[1.5px] border-paper pl-1 text-xl text-paper">▶</span></button>}
           </div>
           )}
@@ -368,6 +418,14 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
             <Kicker>The pieces, in playing order</Kicker>
             <span className={`text-sm tabular-nums ${okLen ? "text-green" : "text-muted"}`}>{clock(sum)} of 2:00–4:00</span>
           </div>
+          {pieces.length > 1 && (
+            <label className="flex flex-wrap items-center gap-2 text-xs text-ink2">Transition between pieces
+              <select className={`${input} min-h-9`} value={item.joinDefault ?? "dip"} onChange={(e) => save({ joinDefault: e.target.value as JoinId, joins: [] })}>
+                {JOIN_ORDER.map((id) => <option key={id} value={id}>{TRANSITIONS[id].name}</option>)}
+              </select>
+              <span className="text-muted">{TRANSITIONS[item.joinDefault ?? "dip"].what} Change any single join below.</span>
+            </label>
+          )}
           {pieces.length === 0 && <p className="border border-dashed border-line px-4 py-6 text-center text-sm text-muted">No pieces yet.</p>}
           {pieces.map((p, i) => (
             <div key={i} className="flex flex-col gap-2 border border-line bg-card p-3" style={{ borderLeft: `4px solid ${PIECE_COLOURS[i]}` }}>
@@ -392,6 +450,13 @@ function DoorwayEditor({ item, onBack }: { item: QueueItem; onBack: () => void }
                   </div>
                 ))}
               </div>
+              {i < pieces.length - 1 && (
+                <label className="mt-1 flex flex-wrap items-center gap-2 border-t border-line2 pt-2 text-xs text-ink2">Then, into piece {i + 2}:
+                  <select className={`${input} min-h-9`} value={joinOf(item, i)} onChange={(e) => { const j = [...(item.joins ?? [])]; j[i] = e.target.value as JoinId; save({ joins: j }); }}>
+                    {JOIN_ORDER.map((id) => <option key={id} value={id}>{TRANSITIONS[id].name}</option>)}
+                  </select>
+                </label>
+              )}
             </div>
           ))}
           <button type="button" className={btn.outline} disabled={!pieces.length} onClick={() => (preview ? stop() : startPreview())}>{preview ? "Stop the preview" : "Preview the Doorway"}</button>

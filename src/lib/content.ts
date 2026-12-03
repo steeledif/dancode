@@ -199,6 +199,7 @@ export type ClassItem = {
   credit?: { channel: string; platform: string }; transcript: Passage[]; transcriptKind: "full" | "key";
   /** A Doorway made of up to four pieces that play back to back (start, end in seconds). */ pieces?: [number, number][];
   /** Its thumbnail, made on the Bench. */ thumb?: import("./thumbs").Thumb;
+  /** How the Doorway pieces join (one per join). */ joins?: ("dip" | "black" | "title" | "cut")[];
   doorway?: [number, number];
 };
 
