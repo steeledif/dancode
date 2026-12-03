@@ -64,6 +64,12 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
   const [live, setLive] = useState<{ on: boolean; items: Found[] | null; loading: boolean; error: string }>({ on: false, items: null, loading: false, error: "" });
   const res = useMemo(() => (ran && !live.loading ? search({ ...ran, min: f.min, embeddable: f.embeddable, captions: f.captions, sort: f.sort }, live.on ? live.items ?? [] : undefined) : null), [ran, f.min, f.embeddable, f.captions, f.sort, live]);
   const queued = (id: string) => b.queue.find((q) => q.videoId === id);
+  // Ask the server whether the YouTube key is in, as soon as the page opens (an empty query costs no YouTube quota).
+  useEffect(() => {
+    let on = true;
+    fetch("/api/youtube").then((r) => r.json()).then((j: { live: boolean }) => { if (on) setLive((l) => ({ ...l, on: j.live })); }).catch(() => {});
+    return () => { on = false; };
+  }, []);
   const go = async (x: Filters = f) => {
     if (!x.person.trim() && !x.topic.trim()) return;
     setRan(x); setLive((l) => ({ ...l, loading: true, error: "" }));
