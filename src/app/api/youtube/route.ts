@@ -6,6 +6,15 @@ import type { PillarId } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
+/** YouTube's own short reason for a refusal (never includes the key). */
+function reasonOf(status: number, body: string) {
+  try {
+    const e = (JSON.parse(body) as { error?: { message?: string; errors?: { reason?: string }[]; details?: { reason?: string }[] } }).error;
+    const r = e?.details?.[0]?.reason ?? e?.errors?.[0]?.reason ?? "";
+    return `${status}${r ? `, ${r}` : ""}${e?.message ? `: ${e.message.replace(/key=[^&\s]+/g, "key=…").slice(0, 160)}` : ""}`;
+  } catch { return String(status); }
+}
+
 const GUESS: [PillarId, RegExp][] = [
   ["medicine", /\b(medic|clinic|disease|vaccin|immun|doctor|patient|health|cancer|drug|surgery|nurs)/i],
   ["psychology", /\b(psycholog|mind|brain|behavio|memory|emotion|stress|anxiety|habit|neuro|cogniti)/i],
@@ -37,7 +46,8 @@ export async function GET(req: Request) {
       const error = sr.status === 400 && /API key not valid|keyInvalid/i.test(why) ? "The YouTube key isn’t working. Check the YOUTUBE_API_KEY value in Vercel, then redeploy."
         : sr.status === 403 && /quota/i.test(why) ? "YouTube’s free daily limit has been used up. It resets tomorrow."
         : sr.status === 403 ? "The YouTube key isn’t allowed to search. In Google Cloud, check that YouTube Data API v3 is enabled and ticked on the key."
-        : "YouTube didn’t answer. Try again in a moment.";
+        : `YouTube said no (${reasonOf(sr.status, why)}).`;
+      console.error("YouTube search failed", sr.status, why.slice(0, 500));
       return Response.json({ live: true, error });
     }
     const sj = await sr.json() as { items?: { id: { videoId: string } }[] };
@@ -46,7 +56,7 @@ export async function GET(req: Request) {
     const v = new URL("https://www.googleapis.com/youtube/v3/videos");
     Object.entries({ part: "snippet,contentDetails,status", id: ids.join(","), key }).forEach(([k, val]) => v.searchParams.set(k, val));
     const vr = await fetch(v, { next: { revalidate: 3600 } });
-    if (!vr.ok) return Response.json({ live: true, error: "YouTube didn’t answer. Try again in a moment." });
+    if (!vr.ok) { const why = await vr.text().catch(() => ""); console.error("YouTube details failed", vr.status, why.slice(0, 500)); return Response.json({ live: true, error: `YouTube said no to the video details (${reasonOf(vr.status, why)}).` }); }
     const vj = await vr.json() as { items?: { id: string; snippet: { title: string; channelTitle: string; publishedAt: string; description: string; thumbnails?: { medium?: { url: string } } }; contentDetails: { duration: string; caption: string }; status: { embeddable: boolean } }[] };
     const items: Found[] = (vj.items ?? []).map((x) => {
       const title = decode(x.snippet.title);
@@ -60,7 +70,8 @@ export async function GET(req: Request) {
       };
     });
     return Response.json({ live: true, items });
-  } catch {
-    return Response.json({ live: true, error: "YouTube couldn’t be reached. Try again in a moment." });
+  } catch (e) {
+    console.error("YouTube unreachable", e);
+    return Response.json({ live: true, error: `YouTube couldn’t be reached (${e instanceof Error ? e.message.slice(0, 120) : "unknown"}).` });
   }
 }
