@@ -51,7 +51,7 @@ function Still({ v }: { v: { mins: number; title: string; thumb?: string } }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {v.thumb && <img src={v.thumb} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />}
       <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true"><span className="flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-paper pl-0.5 text-sm text-paper">▶</span></span>
-      <span className="absolute bottom-2 right-2 bg-ink/75 px-1.5 text-[11px] tabular-nums text-paper">{v.mins} min</span>
+      {v.mins > 0 && <span className="absolute bottom-2 right-2 bg-ink/75 px-1.5 text-[11px] tabular-nums text-paper">{v.mins} min</span>}
     </div>
   );
 }
@@ -61,8 +61,8 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
   const [f, setF] = useState<Filters>(START);
   const [ran, setRan] = useState<Filters | null>(null);
   const set = (p: Partial<Filters>) => setF((x) => ({ ...x, ...p }));
-  const [live, setLive] = useState<{ on: boolean; items: Found[] | null; loading: boolean; error: string }>({ on: false, items: null, loading: false, error: "" });
-  const res = useMemo(() => (ran && !live.loading ? search({ ...ran, min: f.min, embeddable: f.embeddable, captions: f.captions, sort: f.sort }, live.on ? live.items ?? [] : undefined) : null), [ran, f.min, f.embeddable, f.captions, f.sort, live]);
+  const [live, setLive] = useState<{ on: boolean; items: Found[] | null; loading: boolean; error: string; partial?: boolean }>({ on: false, items: null, loading: false, error: "" });
+  const res = useMemo(() => (ran && !live.loading ? search({ ...ran, min: live.partial ? 0 : f.min, embeddable: f.embeddable, captions: live.partial ? false : f.captions, sort: f.sort }, live.on ? live.items ?? [] : undefined) : null), [ran, f.min, f.embeddable, f.captions, f.sort, live]);
   const queued = (id: string) => b.queue.find((q) => q.videoId === id);
   // Ask the server whether the YouTube key is in, as soon as the page opens (an empty query costs no YouTube quota).
   useEffect(() => {
@@ -75,8 +75,8 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
     setRan(x); setLive((l) => ({ ...l, loading: true, error: "" }));
     try {
       const r = await fetch(`/api/youtube?${new URLSearchParams({ person: x.person, topic: x.topic, length: x.min >= 20 ? "long" : "any" })}`);
-      const j = await r.json() as { live: boolean; items?: Found[]; error?: string };
-      setLive({ on: j.live, items: j.items ?? [], loading: false, error: j.error ?? "" });
+      const j = await r.json() as { live: boolean; items?: Found[]; error?: string; partial?: boolean };
+      setLive({ on: j.live, items: j.items ?? [], loading: false, error: j.error ?? "", partial: !!j.partial });
     } catch { setLive({ on: false, items: null, loading: false, error: "" }); }
   };
   const add = (v: Found) => {
@@ -109,7 +109,7 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
       {live.on ? <p className="-mt-3 border-l-2 border-green pl-3 text-[13px] text-ink2"><strong className="font-medium">Searching YouTube.</strong> Lectures that can’t be shown on other sites are left out unless you untick “Can be shown here”. The pillar shown is only a guess; you choose it in the queue.</p>
         : <p className="-mt-3 border-l-2 border-sienna pl-3 text-[13px] text-ink2"><strong className="font-medium">Not connected to YouTube yet.</strong> For now it searches made-up sample lectures only, so the screens can be tried. Real results arrive once the free YouTube key is added.</p>}
       {live.loading && <p className="text-sm text-muted" role="status">Searching…</p>}
-      {live.error && <p className="text-sm text-sienna" role="alert">{live.error}</p>}
+      {live.error && <p className={`text-sm ${live.partial ? "text-ink2" : "text-sienna"}`} role="alert">{live.error}</p>}
 
       {res && (
         <section aria-live="polite">
@@ -137,8 +137,8 @@ export function LectureFinder({ onOpen }: { onOpen: (queueId: string) => void })
                     <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: pillarOf(v.pillar).colour }}><PillarGlyph id={v.pillar} size={9} />{live.on ? "Pillar guess" : "Suggested"}: {pillarOf(v.pillar).short}</span>
                     <span className="font-serif text-lg leading-snug">{v.title}</span>
                     <span className="text-[13px] text-ink2">{v.speakers.join(", ")}</span>
-                    <span className="text-xs text-muted">{v.channel} · {v.mins} min · {new Date(v.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
-                    <span className="text-xs text-muted">{v.captions ? "Captions" : "No captions"}{v.embeddable ? "" : " · Can’t be shown on other sites"}{v.url && <> · <a href={v.url} target="_blank" rel="noreferrer" className="text-green underline underline-offset-4">Watch on YouTube</a></>}</span>
+                    <span className="text-xs text-muted">{v.channel}{v.mins > 0 ? ` · ${v.mins} min` : ""} · {new Date(v.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+                    <span className="text-xs text-muted">{live.partial ? "Not checked yet" : <>{v.captions ? "Captions" : "No captions"}{v.embeddable ? "" : " · Can’t be shown on other sites"}</>}{v.url && <> · <a href={v.url} target="_blank" rel="noreferrer" className="text-green underline underline-offset-4">Watch on YouTube</a></>}</span>
                     <div className="mt-auto pt-2">
                       {q ? <button type="button" className={btn.quiet} onClick={() => onOpen(q.id)}>In the queue · open it</button>
                         : <button type="button" className={btn.outline} disabled={!v.embeddable} onClick={() => add(v)}>Add to the queue</button>}

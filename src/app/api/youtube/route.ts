@@ -44,19 +44,31 @@ export async function GET(req: Request) {
     if (!sr.ok) {
       const why = await sr.text().catch(() => "");
       const error = sr.status === 400 && /API key not valid|keyInvalid/i.test(why) ? "The YouTube key isn’t working. Check the YOUTUBE_API_KEY value in Vercel, then redeploy."
-        : sr.status === 403 && /quota/i.test(why) ? "YouTube’s free daily limit has been used up. It resets tomorrow."
+        : sr.status === 403 && /quota/i.test(why) ? "YouTube’s free daily allowance has been used up. It resets at about 8am UK time."
         : sr.status === 403 ? "The YouTube key isn’t allowed to search. In Google Cloud, check that YouTube Data API v3 is enabled and ticked on the key."
         : `YouTube said no (${reasonOf(sr.status, why)}).`;
       console.error("YouTube search failed", sr.status, why.slice(0, 500));
       return Response.json({ live: true, error });
     }
-    const sj = await sr.json() as { items?: { id: { videoId: string } }[] };
+    const sj = await sr.json() as { items?: { id: { videoId: string }; snippet?: { title: string; channelTitle: string; publishedAt: string; description: string; thumbnails?: { medium?: { url: string } } } }[] };
     const ids = (sj.items ?? []).map((x) => x.id.videoId).filter(Boolean);
     if (!ids.length) return Response.json({ live: true, items: [] });
     const v = new URL("https://www.googleapis.com/youtube/v3/videos");
     Object.entries({ part: "snippet,contentDetails,status", id: ids.join(","), key }).forEach(([k, val]) => v.searchParams.set(k, val));
     const vr = await fetch(v, { next: { revalidate: 3600 } });
-    if (!vr.ok) { const why = await vr.text().catch(() => ""); console.error("YouTube details failed", vr.status, why.slice(0, 500)); return Response.json({ live: true, error: `YouTube said no to the video details (${reasonOf(vr.status, why)}).` }); }
+    if (!vr.ok) {
+      // The search worked but the details step was refused: still show what was found, with a plain note.
+      const why = await vr.text().catch(() => ""); console.error("YouTube details failed", vr.status, why.slice(0, 500));
+      const items: Found[] = (sj.items ?? []).filter((x) => x.snippet).map((x) => {
+        const sn = x.snippet!, title = decode(sn.title);
+        return { id: `yt-${x.id.videoId}`, title, speakers: person ? [person] : [sn.channelTitle], channel: sn.channelTitle, mins: 0, date: sn.publishedAt.slice(0, 10),
+          embeddable: true, captions: false, pillar: guessPillar(`${title} ${topic} ${sn.description}`), topics: topic ? [topic] : [],
+          about: decode(sn.description).slice(0, 200), thumb: sn.thumbnails?.medium?.url, url: `https://www.youtube.com/watch?v=${x.id.videoId}` };
+      });
+      const note = /quota/i.test(why) ? "YouTube’s daily allowance has run out, so lengths and captions can’t be checked until it resets (about 8am UK time). The lectures it found are shown below, unchecked."
+        : `YouTube wouldn’t give the video details (${reasonOf(vr.status, why)}). The lectures it found are shown below, unchecked.`;
+      return Response.json({ live: true, items, error: note, partial: true });
+    }
     const vj = await vr.json() as { items?: { id: string; snippet: { title: string; channelTitle: string; publishedAt: string; description: string; thumbnails?: { medium?: { url: string } } }; contentDetails: { duration: string; caption: string }; status: { embeddable: boolean } }[] };
     const items: Found[] = (vj.items ?? []).map((x) => {
       const title = decode(x.snippet.title);
