@@ -37,6 +37,9 @@ export default function Header() {
             className={n.href === "/" ? `my-1.5 rounded-full border px-4 py-1.5 md:my-0 md:py-2 ${n.match(path) ? "border-ink" : "border-chip hover:border-ink"}` : "py-3 md:py-5"} />)}
         </nav>
         <div className="col-start-2 row-start-1 flex items-center gap-4 justify-self-end md:col-start-3">
+          <Link href="/search" aria-label="Search" title="Search" className="flex h-11 w-11 items-center justify-center rounded-full text-ink2 hover:bg-hover hover:text-ink">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+          </Link>
           <ModeIcon />
           <MenuLink href="/join" label="Join" colour="philosophy" on={join} className="py-2" />
           {/* The menu button goes to the My Studio page; the floating button opens the pop-up (owner, 30 Nov 2026). */}
