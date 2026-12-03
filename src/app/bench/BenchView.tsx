@@ -509,7 +509,7 @@ function Reveal() {
   const r = b.reveal;
   const set = (p: Partial<typeof r>) => b.set((s) => ({ reveal: { ...s.reveal, ...p } }));
   return (
-    <Section title="Logo reveal" colour={pillarOf("body").colour} note="Plays in our player before every video. The full reveal (6 seconds) comes before full lectures and classes; a short one (2.5 seconds) before Doorways. Viewers can always skip it, and in Quiet mode it plays without sound. It never plays by itself: only after someone presses play.">
+    <Section title="Logo reveal" colour={pillarOf("body").colour} note="Plays in our player before every video. The full reveal comes before full lectures and classes; a short one before Doorways. Viewers can always skip it, and in Quiet mode it plays without sound. It never plays by itself: only after someone presses play.">
       <div className="mb-6 flex flex-wrap gap-x-8 gap-y-3 text-[15px]">
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={r.on} onChange={(e) => set({ on: e.target.checked })} className="h-5 w-5 accent-[#1B4332]" />Play before full lectures and classes</label>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={r.doorways} onChange={(e) => set({ doorways: e.target.checked })} className="h-5 w-5 accent-[#1B4332]" />Short version before Doorways</label>

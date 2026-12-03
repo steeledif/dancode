@@ -32,7 +32,7 @@ export type RevealSound = "A" | "B" | "C" | "D";
 export const REVEAL_SOUNDS: { id: RevealSound; name: string; what: string }[] = [
   { id: "A", name: "Stone and bell", what: "A soft knock as each brick lands, a low swell as the arch rises, a clear bell on the name." },
   { id: "B", name: "Six notes", what: "One piano note per brick, one for each pillar, then a warm chord on the name." },
-  { id: "C", name: "Singing bowl", what: "Silence while it builds, then one deep singing-bowl tone as the arch closes." },
+  { id: "C", name: "Singing bowl", what: "Silence while it builds, then one deep singing-bowl tone as the arch closes, ringing out slowly to silence while the logo holds." },
   { id: "D", name: "One bell", what: "A silent build, then a single soft bell on the name." },
 ];
 export const revealFile = (s: RevealSound, short: boolean) => `/brand/reveal/reveal-${short ? "short-" : ""}${s}.mp4`;
@@ -90,7 +90,7 @@ const START: Saved = {
   hidden: [], kept: [],
   approvals: 1, aiService: "gemini-free",
   previewFellow: false,
-  asCurator: false, curatorPillars: ["body"], suggestions: [], queue: [], follows: [], thumbDraft: null, reveal: { on: true, doorways: true, sound: "A", volume: 0.8 },
+  asCurator: false, curatorPillars: ["body"], suggestions: [], queue: [], follows: [], thumbDraft: null, reveal: { on: true, doorways: true, sound: "C", volume: 0.8 },
   edLive: { at: null, mins: 90, grow: "day", days: 2 },
 };
 const KEY = "bic-bench-v1";
