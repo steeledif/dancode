@@ -61,6 +61,7 @@ function Platform() {
       <div className="flex flex-col gap-5 font-serif text-[18px] leading-relaxed text-ink2">
         <P h="What this protects.">Members are spared careless influence. People who create content are held to a standard that matches how far their words can travel. And the conversation stays worth having.</P>
         <p className="font-medium text-ink">On a civil medium, reach follows effort and care, not volume.</p>
+        <P h="What we count, and why.">We count visits, videos watched and notes written as plain totals, with no names and no cookies, so we can see which parts of the library help people think. We count to understand the site, never to make people stay longer.</P>
         <p className="font-sans text-sm"><Link href="/join" className="text-green underline underline-offset-4">See the growth journey on the Join page →</Link></p>
       </div>
     </>
