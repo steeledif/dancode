@@ -25,6 +25,36 @@ Owner's idea, developed in conversation, 4 December 2026. **Not built. Not final
 
 Signal (the words) → Sending frame → Receiving frame → Dose → Behaviour (application point) → Environment (works or fails)
 
+## The stack: translation and interpretation (owner, 4 Dec 2026)
+
+Translation runs **up** the stack, each layer translating the one below, each looser than the last:
+
+1. **Energy**: the original state
+2. **Matter and the physical world**: what the universe engineered
+3. **Perception**: the senses translate the world into experience (shared species hardware, the human "Umwelt")
+4. **Language and culture**: experience translated into words; the shared zeitgeist, the most fungible layer
+5. **Interpretation**: each individual's own reading
+
+Fungibility rises as you climb; reality's grip weakens. Application runs back **down**: interpretation, words, action,
+matter. **Engineering is words travelling all the way back to the bottom layer**, which is why reality marks the work.
+Much social language never makes the return trip and floats in layers 4 and 5.
+
+- **Check down the stack:** trace any word down a layer: what experience is it about, and what in the world is that of?
+- **Translation is collective and inherited** (you are born into a language). **Interpretation is individual and active**,
+  the only layer a person controls. Stewardship = maintaining the translation together + owning the interpretation.
+- **Convergence, not majority rule:** agreement at the senses layer comes from shared hardware and reality's constraint
+  (trustworthy); agreement at the words layer can come from trends and echo chambers (not trustworthy on its own).
+  Test: is this shared because it's real, or real-seeming because it's shared?
+- **We are converging on an application point we haven't reached yet**, so we are still optimising, sensors and senses.
+  **Why the individual exists:** to modulate that convergence, refining and getting the most from the affordances,
+  capacities and capabilities of itself and its environment.
+- **Independence matters:** many independent sensors give a better reading than one (sensor fusion; "wisdom of crowds"
+  only works when errors are independent). Echo chambers make interpreters copy each other, so errors line up and the
+  convergence is fake. Individual interpretation is the species' sensor array.
+- Grounding: Kant (things in themselves vs appearances), von Uexküll (Umwelt), predictive processing (Clark, Seth:
+  perception as "controlled hallucination"), Shannon (every channel is lossy), Berger and Luckmann (social construction
+  of reality). None joins it into one practical framework with an application point and a duty attached.
+
 ## The frames and their application points
 
 Ordered from the lowest application point to the highest. The higher the rung and the further the reach, the more
