@@ -68,6 +68,20 @@ html[data-mode="quiet"] *, html[data-mode="quiet"] *::before, html[data-mode="qu
 .dim-coming [data-pic] { opacity: 0.45; }
 .dim-past:hover [data-pic], .dim-coming:hover [data-pic], .dim-past:focus-within [data-pic], .dim-coming:focus-within [data-pic] { opacity: 1; }
 
+/* The live book preview: a page turning (owner, 4 Dec 2026). */
+@keyframes bic-leaf-fwd { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+@keyframes bic-leaf-back { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
+@keyframes bic-lift-fwd { from { transform: rotateY(0deg); opacity: 1; } to { transform: rotateY(-100deg); opacity: 0; } }
+@keyframes bic-lift-back { from { transform: rotateY(-100deg); opacity: 0; } to { transform: rotateY(0deg); opacity: 1; } }
+/* A turn only happens when the reader asks for it, so it plays in Quiet too; a device asking for reduced motion gets an instant turn. */
+.bic-leaf { transform-style: preserve-3d; }
+.bic-leaf.turn-fwd { animation: bic-leaf-fwd 700ms cubic-bezier(.35,.1,.25,1) forwards !important; }
+.bic-leaf.turn-back { animation: bic-leaf-back 700ms cubic-bezier(.35,.1,.25,1) forwards !important; }
+.bic-leaf.lift-fwd { animation: bic-lift-fwd 450ms ease-in forwards !important; }
+.bic-leaf.lift-back { animation: bic-lift-back 450ms ease-out forwards !important; }
+.bic-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .bic-leaf.turn-fwd, .bic-leaf.turn-back, .bic-leaf.lift-fwd, .bic-leaf.lift-back { animation-duration: 1ms !important; } }
+
 /* Printing (the commonplace book and study guides; owner, 4 Dec 2026): white paper, real page breaks. */
 @media print {
   @page { size: A4; margin: 18mm 16mm; }

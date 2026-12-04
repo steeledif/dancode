@@ -22,6 +22,13 @@ const START: Saved = { notes: SEED_NOTES, citations: [], flagged: [], reports: {
 export function pillarOfNote(n: Note): PillarId | undefined {
   return WORKS[n.workId]?.pillar ?? CLASSES.find((c) => c.id === n.workId)?.pillar ?? SHARED.find((s) => s.id === n.workId)?.pillar;
 }
+/** The topic a note belongs to, for "chapters by topic": the work's or class's tag, else its pillar's name. */
+export function topicOfNote(n: Note, pillarName: (p: PillarId) => string): string | undefined {
+  const tag = WORKS[n.workId]?.tag ?? CLASSES.find((c) => c.id === n.workId)?.tag;
+  if (tag) return tag;
+  const p = pillarOfNote(n);
+  return p ? pillarName(p) : undefined;
+}
 
 export function progressOf(notes: Note[]) {
   const pillars = new Set(notes.map(pillarOfNote).filter(Boolean)).size;

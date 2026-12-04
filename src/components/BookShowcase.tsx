@@ -25,7 +25,7 @@ const themeOf = (f: BookFacts) => f.theme ?? COVERS[0];
 
 const VIEWS = [["front", "Front", 28], ["spine", "Spine", 72], ["back", "Back", 208], ["edge", "Pages", -58]] as const;
 
-function Cover({ f, flat }: { f: BookFacts; flat?: boolean }) {
+export function Cover({ f, flat }: { f: BookFacts; flat?: boolean }) {
   const t = themeOf(f);
   return (
     <div className="relative flex h-full flex-col justify-between p-6" style={{ color: t.text, background: flat ? undefined : t.bg }}>
@@ -44,7 +44,7 @@ function Cover({ f, flat }: { f: BookFacts; flat?: boolean }) {
   );
 }
 
-function Back({ f, flat }: { f: BookFacts; flat?: boolean }) {
+export function Back({ f, flat }: { f: BookFacts; flat?: boolean }) {
   const t = themeOf(f);
   return (
     <div className="relative flex h-full flex-col justify-between p-6" style={{ color: t.text, background: flat ? undefined : t.bg }}>

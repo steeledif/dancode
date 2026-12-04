@@ -7,25 +7,29 @@
 // browser until accounts exist.
 import { count } from "@/lib/counter";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Mark } from "@/components/Logo";
-import { COVERS, COVER_COLOURS, OpenSpread, TurningBook, type BookFacts } from "@/components/BookShowcase";
+import { COVERS, COVER_COLOURS, TurningBook, type BookFacts } from "@/components/BookShowcase";
+import LiveBook, { type LiveBookData } from "@/components/LiveBook";
 import { btn, chipClass } from "@/components/ui";
 import { EDITORIALS, PILLARS, dayMonth, done, fullDate, pillarOf, sourceOf, type Note, type PillarId } from "@/lib/content";
-import { pillarOfNote, useStudio } from "@/lib/studio";
+import { pillarOfNote, topicOfNote, useStudio } from "@/lib/studio";
 import { BINDINGS, SIZES, estimate, pagesFor, pounds, type BindingId, type SizeId } from "@/lib/print";
 
-type By = "pillar" | "issue" | "date";
+type By = "pillar" | "topic" | "issue" | "date" | "own";
+/** The author's own chapters: their names and order, and which chapter each note sits in (anything new waits in Unsorted). */
+type Own = { chapters: { id: string; title: string }[]; place: Record<string, string> };
+type Part = { key: string; title: string; colour?: string; notes: Note[] };
 type Ornament = "none" | "rule" | "star" | "leaf";
 type Settings = {
-  by: By; order: Partial<Record<By, string[]>>; name: string; withCites: boolean;
+  by: By; order: Partial<Record<By, string[]>>; noteOrder: Record<string, string[]>; own: Own | null; name: string; withCites: boolean;
   from: string; to: string; skipParts: string[]; skipNotes: string[]; sketches: boolean;
   cover: string; subtitle: string; dedication: string; epigraph: string; epigraphBy: string; foreword: string; backLine: string;
   bands: "pillar" | "one" | "none"; bandColour: string; bandFor: Record<string, string>; ornament: Ornament;
 };
 const KEY = "bic-book-v2";
 const START: Settings = {
-  by: "pillar", order: {}, name: "", withCites: true, from: "", to: "", skipParts: [], skipNotes: [], sketches: true,
+  by: "pillar", order: {}, noteOrder: {}, own: null, name: "", withCites: true, from: "", to: "", skipParts: [], skipNotes: [], sketches: true,
   cover: "forest", subtitle: "", dedication: "", epigraph: "", epigraphBy: "", foreword: "", backLine: "", bands: "pillar", bandColour: "#1B4332", bandFor: {}, ornament: "rule",
 };
 /** Brand colours for chapter bands: the house colours and the six pillar colours. */
@@ -76,20 +80,98 @@ export default function BookView() {
   const sorted = [...notes].sort((a, b) => a.date.localeCompare(b.date));
   const inRange = sorted.filter((n) => (!s.from || n.date >= s.from) && (!s.to || n.date <= s.to) && (s.sketches || !n.img));
   const kept = inRange.filter((n) => !s.skipNotes.includes(n.id));
-  const groups = (list: Note[]) => {
-    if (by === "date") return [{ key: "all", title: "In the order you wrote them", colour: undefined as string | undefined, notes: list }];
-    if (by === "pillar") return [...PILLARS.map((p) => ({ key: p.id as string, title: p.name, colour: p.colour as string | undefined, notes: list.filter((n) => pillarOfNote(n) === p.id) })),
-      { key: "free", title: "Free-standing notes", colour: undefined, notes: list.filter((n) => !pillarOfNote(n)) }].filter((x) => x.notes.length);
+  const slug = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const autoGroups = (list: Note[], mode: Exclude<By, "own">): Part[] => {
+    if (mode === "date") return [{ key: "all", title: "In the order you wrote them", notes: list }];
+    if (mode === "pillar") return [...PILLARS.map((p) => ({ key: p.id as string, title: p.name, colour: p.colour as string | undefined, notes: list.filter((n) => pillarOfNote(n) === p.id) })),
+      { key: "free", title: "Free-standing notes", notes: list.filter((n) => !pillarOfNote(n)) }].filter((x) => x.notes.length);
+    if (mode === "topic") {
+      const topic = (n: Note) => topicOfNote(n, (p) => pillarOf(p).name);
+      const names = [...new Set(list.map(topic).filter((x): x is string => !!x))];
+      return [...names.map((t) => { const first = list.find((n) => topic(n) === t)!; const pid = pillarOfNote(first); return { key: `t-${slug(t)}`, title: t, colour: pid ? pillarOf(pid).colour as string : undefined, notes: list.filter((n) => topic(n) === t) }; }),
+        { key: "free", title: "Free-standing notes", notes: list.filter((n) => !topic(n)) }].filter((x) => x.notes.length);
+    }
     const issueOf = (n: Note) => { const src = sourceOf(n.workId); return src ? EDITORIALS.find((e) => e.id === src.topicId) : undefined; };
-    return [...EDITORIALS.map((e) => ({ key: e.id, title: `Issue ${e.issue}: ${e.title}`, colour: undefined as string | undefined, notes: list.filter((n) => issueOf(n)?.id === e.id) })),
-      { key: "other", title: "Beyond the issues", colour: undefined, notes: list.filter((n) => !issueOf(n)) }].filter((x) => x.notes.length);
+    return [...EDITORIALS.map((e) => ({ key: e.id, title: `Issue ${e.issue}: ${e.title}`, notes: list.filter((n) => issueOf(n)?.id === e.id) })),
+      { key: "other", title: "Beyond the issues", notes: list.filter((n) => !issueOf(n)) }].filter((x) => x.notes.length);
   };
-  const order = s.order[by];
-  const ordered = <T extends { key: string }>(xs: T[]) => { if (!order) return xs; const at = (k: string) => { const i = order.indexOf(k); return i < 0 ? 999 : i; }; return [...xs].sort((a, b) => at(a.key) - at(b.key)); };
-  const allParts = useMemo(() => ordered(groups(inRange)), [by, notes, s.from, s.to, s.sketches, order]); // eslint-disable-line react-hooks/exhaustive-deps
-  const parts = ordered(groups(kept)).filter((p) => !s.skipParts.includes(p.key));
+  // The author's own chapters: every chapter shows (even empty, so notes can be dropped in), then Unsorted if needed.
+  const ownGroups = (list: Note[], own: Own): Part[] => {
+    const ids = new Set(own.chapters.map((c) => c.id));
+    const home = (n: Note) => (ids.has(own.place[n.id]) ? own.place[n.id] : "unsorted");
+    const out: Part[] = own.chapters.map((c) => ({ key: c.id, title: c.title.trim() || "Untitled chapter", notes: list.filter((n) => home(n) === c.id) }));
+    const loose = list.filter((n) => home(n) === "unsorted");
+    return loose.length ? [...out, { key: "unsorted", title: "Unsorted", notes: loose }] : out;
+  };
+  /** Start the author's own chapters from whatever grouping they had, so nothing has to be sorted from scratch. */
+  const ownFrom = (mode: Exclude<By, "own">): Own => {
+    const gs = ordered(autoGroups(sorted, mode), s.order[mode]);
+    return { chapters: gs.map((g) => ({ id: `c-${g.key}`, title: g.title })), place: Object.fromEntries(gs.flatMap((g) => g.notes.map((n) => [n.id, `c-${g.key}`]))) };
+  };
+  const ordered = <T extends { key: string }>(xs: T[], order?: string[]) => { if (!order) return xs; const at = (k: string) => { const i = order.indexOf(k); return i < 0 ? 999 : i; }; return [...xs].sort((a, b) => at(a.key) - at(b.key)); };
+  const sortNotes = (p: Part): Part => { const o = s.noteOrder[`${by}:${p.key}`]; if (!o) return p; const at = (id: string) => { const i = o.indexOf(id); return i < 0 ? 1e6 : i; }; return { ...p, notes: [...p.notes].sort((a, b) => at(a.id) - at(b.id) || a.date.localeCompare(b.date)) }; };
+  const groups = (list: Note[]) => (by === "own" ? ownGroups(list, s.own ?? { chapters: [], place: {} }) : ordered(autoGroups(list, by), s.order[by])).map(sortNotes);
+  const order = by === "own" ? undefined : s.order[by];
+  const allParts = useMemo(() => groups(inRange), [by, notes, s.from, s.to, s.sketches, order, s.own, s.noteOrder]); // eslint-disable-line react-hooks/exhaustive-deps
+  const parts = groups(kept).filter((p) => !s.skipParts.includes(p.key) && p.notes.length);
   const bookNotes = parts.flatMap((p) => p.notes);
-  const move = (i: number, d: -1 | 1) => { const keys = allParts.map((p) => p.key); const j = i + d; if (j < 0 || j >= keys.length) return; [keys[i], keys[j]] = [keys[j], keys[i]]; set({ order: { ...s.order, [by]: keys } }); };
+  /** Move a chapter to a new place in the list. */
+  const placeChapter = (key: string, to: number) => {
+    if (key === "unsorted") return;
+    if (by === "own" && s.own) { const cs = [...s.own.chapters]; const i = cs.findIndex((c) => c.id === key); if (i < 0) return; const [c] = cs.splice(i, 1); cs.splice(Math.max(0, Math.min(to, cs.length)), 0, c); set({ own: { ...s.own, chapters: cs } }); return; }
+    const keys = allParts.map((p) => p.key); const i = keys.indexOf(key); if (i < 0) return; keys.splice(i, 1); keys.splice(Math.max(0, Math.min(to, keys.length)), 0, key); set({ order: { ...s.order, [by]: keys } });
+  };
+  const move = (i: number, d: -1 | 1) => placeChapter(allParts[i].key, i + d);
+  /** Move a note within its chapter, or (own chapters only) into another chapter, before another note or at the end. */
+  const placeNote = (id: string, toPart: string, before: string | null) => {
+    const from = allParts.find((p) => p.notes.some((n) => n.id === id)); const target = allParts.find((p) => p.key === toPart);
+    if (!from || (!target && toPart !== "unsorted")) return;
+    if (from.key !== toPart && by !== "own") return;
+    const list = (target?.notes ?? []).map((n) => n.id).filter((x) => x !== id);
+    const at = before ? list.indexOf(before) : -1; list.splice(at < 0 ? list.length : at, 0, id);
+    const noteOrder = { ...s.noteOrder, [`${by}:${toPart}`]: list };
+    if (by === "own" && s.own && from.key !== toPart) { const place = { ...s.own.place }; if (toPart === "unsorted") delete place[id]; else place[id] = toPart; set({ noteOrder, own: { ...s.own, place } }); return; }
+    set({ noteOrder });
+  };
+  const moveNote = (p: Part, j: number, d: -1 | 1) => { const k = j + d; if (k < 0 || k >= p.notes.length) return; placeNote(p.notes[j].id, p.key, d < 0 ? p.notes[k].id : p.notes[k + 1]?.id ?? null); };
+  const chooseBy = (k: By) => { if (k === "own" && !s.own) set({ by: k, own: ownFrom(by === "own" ? "pillar" : by) }); else set({ by: k }); };
+  const renameChapter = (id: string, title: string) => s.own && set({ own: { ...s.own, chapters: s.own.chapters.map((c) => (c.id === id ? { ...c, title } : c)) } });
+  const addChapter = () => { if (!s.own) return; const id = `c-${Date.now().toString(36)}`; set({ own: { ...s.own, chapters: [...s.own.chapters, { id, title: "New chapter" }] } }); setOpenPart(id); };
+  const removeChapter = (id: string) => s.own && set({ own: { chapters: s.own.chapters.filter((c) => c.id !== id), place: Object.fromEntries(Object.entries(s.own.place).filter(([, c]) => c !== id)) } });
+
+  // Drag and drop with a finger or a mouse: hold the handle, slide, let go. Works the same on phones and computers.
+  const [drag, setDrag] = useState<{ kind: "chapter" | "note"; id: string } | null>(null);
+  const live = useRef({ allParts, placeChapter, placeNote, by });
+  live.current = { allParts, placeChapter, placeNote, by };
+  const startDrag = (e: React.PointerEvent, d: { kind: "chapter" | "note"; id: string }) => {
+    e.preventDefault(); setDrag(d);
+    const onMove = (ev: PointerEvent) => {
+      const el = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null; if (!el) return;
+      const L = live.current;
+      if (d.kind === "chapter") {
+        const row = el.closest<HTMLElement>("[data-chapter-key]"); const tk = row?.dataset.chapterKey; if (!row || !tk || tk === d.id || tk === "unsorted") return;
+        const r = row.getBoundingClientRect(); const keys = L.allParts.map((p) => p.key).filter((k) => k !== d.id);
+        const to = keys.indexOf(tk) + (ev.clientY > r.top + r.height / 2 ? 1 : 0);
+        if (L.allParts.findIndex((p) => p.key === d.id) !== to) L.placeChapter(d.id, to);
+        return;
+      }
+      const noteEl = el.closest<HTMLElement>("[data-note-id]");
+      if (noteEl) {
+        const tid = noteEl.dataset.noteId!, tpart = noteEl.dataset.part!; if (tid === d.id) return;
+        const part = L.allParts.find((p) => p.key === tpart); if (!part) return;
+        const r = noteEl.getBoundingClientRect(); const ids = part.notes.map((n) => n.id).filter((x) => x !== d.id);
+        const after = ev.clientY > r.top + r.height / 2; const before = after ? ids[ids.indexOf(tid) + 1] ?? null : tid;
+        const cur = part.notes.map((n) => n.id); const now = cur.indexOf(d.id);
+        if (now >= 0 && (before ? cur[now + 1] === before : now === cur.length - 1)) return;
+        L.placeNote(d.id, tpart, before);
+        return;
+      }
+      const head = el.closest<HTMLElement>("[data-chapter-key]");
+      if (head && L.by === "own" && head.dataset.chapterKey) { const k = head.dataset.chapterKey; const home = L.allParts.find((p) => p.notes.some((n) => n.id === d.id)); if (home?.key !== k) L.placeNote(d.id, k, null); }
+    };
+    const end = () => { setDrag(null); window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end); };
+    window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+  };
   const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
   const bandOf = (p: { key: string; colour?: string }) => s.bandFor[p.key] ?? (s.bands === "none" ? undefined : s.bands === "pillar" ? p.colour ?? s.bandColour : s.bandColour);
 
@@ -116,6 +198,13 @@ export default function BookView() {
   };
   const lines = useMemo(() => notes.flatMap((n) => (n.body ?? "").split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter((x) => x.length > 30 && x.length < 180)).slice(0, 40), [notes]);
   const orn = ORNAMENTS.find((o) => o.id === s.ornament)!;
+  const liveData: LiveBookData = {
+    theme, dedication: s.dedication, epigraph: s.epigraph, epigraphBy: s.epigraphBy, foreword: s.foreword, ornament: orn.mark,
+    parts: parts.map((p) => ({ key: p.key, title: p.title, band: bandOf(p), notes: p.notes.map((n) => { const pid = pillarOfNote(n); return {
+      id: n.id, kicker: `${done(n.format)} · ${dayMonth(n.date)}${n.stamp ? ` · at ${n.stamp}` : ""}`, colour: pid ? pillarOf(pid as PillarId).colour : "#63625D",
+      title: n.title, body: n.format === "Voice Note" ? `Transcript: ${n.body}` : n.body, img: n.img, poem: n.format === "Poem", source: sourceOf(n.workId)?.title }; }) })),
+    cites: s.withCites ? citations.map((c) => ({ id: c.id, passage: c.passage, author: c.author, source: c.source, note: c.note })) : [],
+  };
 
   return (
     <main className="mx-auto max-w-[820px] px-4 pb-24 pt-10 sm:px-8 print:max-w-none print:p-0">
@@ -157,28 +246,48 @@ export default function BookView() {
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Arrange by">
             <span className="w-full text-xs font-medium text-ink2">Chapters by</span>
-            {([["pillar", "Pillar"], ["issue", "Issue"], ["date", "Date"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={by === k} className={chipClass(by === k)} onClick={() => set({ by: k })}>{l}</button>)}
+            {([["pillar", "Pillar"], ["topic", "Topic"], ["issue", "Issue"], ["date", "Date"], ["own", "My own chapters"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={by === k} className={chipClass(by === k)} data-testid={`book-by-${k}`} onClick={() => chooseBy(k)}>{l}</button>)}
+            {by === "own" && <p className="w-full text-[13px] text-ink2">Your chapters start from how they were grouped before. Rename them, add new ones, and drag notes between them. New notes wait in <em>Unsorted</em> until you place them.</p>}
           </div>
           {allParts.length > 0 && (
             <div className="flex flex-col gap-2" data-testid="chapter-order">
-              <div className="flex items-baseline justify-between gap-3"><span className="text-xs font-medium text-ink2">Chapters: untick to leave one out, ▲ ▼ to move, open to pick notes</span>{order && <button type="button" className={`${btn.quiet} text-xs`} onClick={() => { const o = { ...s.order }; delete o[by]; set({ order: o }); }}>Reset the order</button>}</div>
-              <ol className="flex flex-col border border-line">
-                {allParts.map((p, i) => { const on = !s.skipParts.includes(p.key); const keptHere = p.notes.filter((n) => !s.skipNotes.includes(n.id)).length; return (
-                  <li key={p.key} className="border-b border-line last:border-b-0" data-testid={`chapter-${p.key}`}>
-                    <div className="flex items-center gap-2 px-3 py-1.5">
-                      <input type="checkbox" checked={on} onChange={() => set({ skipParts: toggle(s.skipParts, p.key) })} className="h-5 w-5 accent-[#1B4332]" aria-label={`Include “${p.title}”`} data-testid={`chapter-on-${p.key}`} />
-                      <button type="button" className={`min-h-10 min-w-0 flex-1 truncate text-left text-[15px] ${on ? "" : "text-muted line-through"}`} aria-expanded={openPart === p.key} onClick={() => setOpenPart(openPart === p.key ? null : p.key)}>{p.title} <span className="text-xs text-muted">· {keptHere}/{p.notes.length}</span></button>
-                      <button type="button" aria-label={`Move “${p.title}” up`} data-testid={`chapter-up-${p.key}`} disabled={i === 0} onClick={() => move(i, -1)} className="flex h-10 w-10 items-center justify-center border border-line text-ink2 hover:bg-hover disabled:opacity-30">▲</button>
-                      <button type="button" aria-label={`Move “${p.title}” down`} data-testid={`chapter-down-${p.key}`} disabled={i === allParts.length - 1} onClick={() => move(i, 1)} className="flex h-10 w-10 items-center justify-center border border-line text-ink2 hover:bg-hover disabled:opacity-30">▼</button>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><span className="text-xs font-medium text-ink2">Drag <span aria-hidden="true">⠿</span> to reorder (or use ▲ ▼). Untick to leave a chapter out. Open a chapter to order its notes.</span>
+                {order && <button type="button" className={`${btn.quiet} text-xs`} onClick={() => { const o = { ...s.order }; delete o[by]; set({ order: o }); }}>Reset the order</button>}
+                {by === "own" && <button type="button" className={`${btn.quiet} text-xs`} data-testid="own-restart" onClick={() => { if (confirm("Start your chapters again from the pillars? Your chapter names will go.")) set({ own: ownFrom("pillar"), noteOrder: Object.fromEntries(Object.entries(s.noteOrder).filter(([k]) => !k.startsWith("own:"))) }); }}>Start my chapters again</button>}</div>
+              <ol className={`flex flex-col border border-line ${drag ? "select-none" : ""}`}>
+                {allParts.map((p, i) => { const on = !s.skipParts.includes(p.key); const keptHere = p.notes.filter((n) => !s.skipNotes.includes(n.id)).length; const mine = by === "own" && p.key !== "unsorted"; const isOpen = openPart === p.key; return (
+                  <li key={p.key} className={`border-b border-line last:border-b-0 ${drag?.kind === "chapter" && drag.id === p.key ? "bg-wash" : ""}`} data-testid={`chapter-${p.key}`} data-chapter-key={p.key}>
+                    <div className="flex flex-wrap items-center gap-1.5 px-2 py-1.5">
+                      {p.key !== "unsorted" ? <span role="button" tabIndex={-1} aria-label={`Drag “${p.title}”`} title="Drag to move" onPointerDown={(e) => startDrag(e, { kind: "chapter", id: p.key })} className="flex h-10 w-8 shrink-0 cursor-grab touch-none items-center justify-center text-lg text-muted active:cursor-grabbing" data-testid={`chapter-drag-${p.key}`}>⠿</span> : <span className="w-8 shrink-0" />}
+                      <input type="checkbox" checked={on} onChange={() => set({ skipParts: toggle(s.skipParts, p.key) })} className="h-5 w-5 shrink-0 accent-[#1B4332]" aria-label={`Include “${p.title}”`} data-testid={`chapter-on-${p.key}`} />
+                      {mine ? <input className={`min-h-10 min-w-0 flex-1 basis-[calc(100%-4.5rem)] border border-transparent bg-transparent px-2 font-serif text-[16px] sm:basis-0 hover:border-line focus:border-line ${on ? "" : "text-muted line-through"}`} value={s.own!.chapters.find((c) => c.id === p.key)?.title ?? ""} maxLength={60} aria-label="Chapter name" onChange={(e) => renameChapter(p.key, e.target.value)} data-testid={`chapter-name-${p.key}`} />
+                        : <button type="button" className={`min-h-10 min-w-0 flex-1 basis-[calc(100%-4.5rem)] truncate text-left text-[15px] sm:basis-0 ${on ? "" : "text-muted line-through"}`} aria-expanded={isOpen} onClick={() => setOpenPart(isOpen ? null : p.key)}>{p.title}</button>}
+                      <button type="button" className="ml-auto min-h-10 shrink-0 px-1.5 text-xs text-muted hover:text-ink sm:ml-0" aria-expanded={isOpen} aria-label={`${isOpen ? "Close" : "Open"} the notes in “${p.title}”`} onClick={() => setOpenPart(isOpen ? null : p.key)} data-testid={`chapter-open-${p.key}`}>{keptHere}/{p.notes.length} <span aria-hidden="true">{isOpen ? "▴" : "▾"}</span></button>
+                      {p.key !== "unsorted" && <>
+                        <button type="button" aria-label={`Move “${p.title}” up`} data-testid={`chapter-up-${p.key}`} disabled={i === 0} onClick={() => move(i, -1)} className="flex h-10 w-9 shrink-0 items-center justify-center border border-line text-ink2 hover:bg-hover disabled:opacity-30">▲</button>
+                        <button type="button" aria-label={`Move “${p.title}” down`} data-testid={`chapter-down-${p.key}`} disabled={i >= allParts.filter((x) => x.key !== "unsorted").length - 1} onClick={() => move(i, 1)} className="flex h-10 w-9 shrink-0 items-center justify-center border border-line text-ink2 hover:bg-hover disabled:opacity-30">▼</button>
+                      </>}
+                      {mine && <button type="button" aria-label={`Remove the chapter “${p.title}”${p.notes.length ? " (its notes go to Unsorted)" : ""}`} title="Remove this chapter" data-testid={`chapter-remove-${p.key}`} onClick={() => { if (!p.notes.length || confirm(`Remove “${p.title}”? Its ${p.notes.length} ${p.notes.length === 1 ? "note goes" : "notes go"} to Unsorted.`)) removeChapter(p.key); }} className="flex h-10 w-9 shrink-0 items-center justify-center text-muted hover:text-ink">✕</button>}
                     </div>
-                    {openPart === p.key && (
-                      <ul className="flex flex-col gap-1 border-t border-line bg-sheet px-4 py-3">
-                        {p.notes.map((n) => <li key={n.id}><label className="flex min-h-9 items-center gap-2 text-[14px]"><input type="checkbox" checked={!s.skipNotes.includes(n.id)} onChange={() => set({ skipNotes: toggle(s.skipNotes, n.id) })} className="h-4 w-4 accent-[#1B4332]" data-testid={`note-on-${n.id}`} /><span className="min-w-0 flex-1 truncate">{n.title}</span><span className="shrink-0 text-xs text-muted">{dayMonth(n.date)}</span></label></li>)}
+                    {isOpen && (
+                      <ul className="flex flex-col border-t border-line bg-sheet px-2 py-2">
+                        {!p.notes.length && <li className="px-2 py-2 text-[13px] italic text-muted">No notes here yet. Drag a note onto this chapter, or move one here from another chapter.</li>}
+                        {p.notes.map((n, j) => (
+                          <li key={n.id} data-note-id={n.id} data-part={p.key} className={`flex flex-wrap items-center gap-x-1.5 gap-y-1 py-0.5 ${drag?.kind === "note" && drag.id === n.id ? "bg-wash" : ""}`} data-testid={`note-row-${n.id}`}>
+                            <span role="button" tabIndex={-1} aria-label={`Drag “${n.title}”`} title="Drag to move" onPointerDown={(e) => startDrag(e, { kind: "note", id: n.id })} className="flex h-9 w-7 shrink-0 cursor-grab touch-none items-center justify-center text-muted active:cursor-grabbing" data-testid={`note-drag-${n.id}`}>⠿</span>
+                            <label className="flex min-h-9 min-w-0 flex-1 items-center gap-2 text-[14px]"><input type="checkbox" checked={!s.skipNotes.includes(n.id)} onChange={() => set({ skipNotes: toggle(s.skipNotes, n.id) })} className="h-4 w-4 shrink-0 accent-[#1B4332]" data-testid={`note-on-${n.id}`} /><span className="min-w-0 flex-1 truncate">{n.title}</span><span className="hidden shrink-0 text-xs text-muted sm:inline">{dayMonth(n.date)}</span></label>
+                            <button type="button" aria-label={`Move “${n.title}” up`} disabled={j === 0} onClick={() => moveNote(p, j, -1)} className="flex h-9 w-8 shrink-0 items-center justify-center text-xs text-ink2 hover:bg-hover disabled:opacity-30" data-testid={`note-up-${n.id}`}>▲</button>
+                            <button type="button" aria-label={`Move “${n.title}” down`} disabled={j === p.notes.length - 1} onClick={() => moveNote(p, j, 1)} className="flex h-9 w-8 shrink-0 items-center justify-center text-xs text-ink2 hover:bg-hover disabled:opacity-30" data-testid={`note-down-${n.id}`}>▼</button>
+                            {by === "own" && <select className="min-h-9 max-w-[9.5rem] border border-line bg-card px-1 text-xs" value={p.key} aria-label={`Chapter for “${n.title}”`} onChange={(e) => placeNote(n.id, e.target.value, null)} data-testid={`note-move-${n.id}`}>
+                              {(s.own?.chapters ?? []).map((c) => <option key={c.id} value={c.id}>{c.title.trim() || "Untitled chapter"}</option>)}<option value="unsorted">Unsorted</option></select>}
+                          </li>
+                        ))}
                       </ul>
                     )}
                   </li>
                 ); })}
               </ol>
+              {by === "own" && <button type="button" className={`${btn.quiet} self-start text-sm`} onClick={addChapter} data-testid="chapter-add">+ Add a chapter</button>}
             </div>
           )}
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -231,8 +340,10 @@ export default function BookView() {
 
       <section className="mb-12 print:hidden">
         <div className="kicker mb-2 text-center">Inside the book</div>
-        <p className="mx-auto mb-8 max-w-md text-center text-[14px] text-ink2">{bookNotes.length ? "Your contents page, and one of your own notes, as they will print." : "This is how your contents page and your notes will be set."}</p>
-        <OpenSpread f={facts} />
+        <h2 className="mb-2 text-center font-serif text-[28px] font-normal">Turn the pages of your book</h2>
+        <p className="mx-auto mb-8 max-w-md text-center text-[14px] text-ink2">{bookNotes.length ? "Every page as it will print, at the size you’ve picked. Tap a page, swipe, or use the arrow keys. Every change you make above shows here straight away." : "Write a note in My Studio and your pages will appear here."}</p>
+        <LiveBook data={liveData} facts={facts} ratio={sizeInfo.ratio} wordsPerPage={sizeInfo.wordsPerPage} />
+        <p className="mx-auto mt-4 max-w-md text-center text-[12px] text-muted" data-testid="live-caveat">This preview is laid out at your chosen size, so it’s very close to the printed book. In the final print file, a page may break in a slightly different place.</p>
       </section>
 
       <section className="mb-10 grid gap-4 print:hidden">
@@ -273,10 +384,9 @@ export default function BookView() {
 
       {ready && !notes.length && <p className="font-serif text-lg italic text-muted">Your Studio is empty. Write a note first, and your book will begin. <Link href="/studio" className="not-italic text-green underline underline-offset-4">Go to My Studio</Link></p>}
       {ready && notes.length > 0 && !bookNotes.length && <p className="font-serif text-lg italic text-muted print:hidden">Nothing is in the book with these choices. Widen the dates or tick a chapter back in.</p>}
-      {bookNotes.length > 0 && <div className="kicker mb-4 print:hidden">Every page, as it will print</div>}
 
       {bookNotes.length > 0 && (
-        <article className="font-serif text-ink" data-testid="book-pages">
+        <article className="hidden font-serif text-ink print:block" data-testid="book-pages">
           {/* Cover */}
           <section className="flex min-h-[70vh] flex-col justify-between p-10 print:min-h-[250mm]" style={{ background: theme.bg, color: theme.text, WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}>
             <span className="self-start rounded-[2px] p-1.5" style={{ background: theme.chip }}><Mark size={44} /></span>
