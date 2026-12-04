@@ -189,6 +189,13 @@ Class are the eight frames and their colours.
   "How to read anything" and the reading practice.
 - **Shared parts:** the eight frames, the six steps, the grading words, the sense prompt (src/lib/reading.ts).
 
+## 6a. Before CM opens: the Frame Lab and the Sorting Room (owner, 4 Dec 2026)
+
+Best in Class opens first. Inside it, the **Frame Lab** has members sort real clips so the frames come from evidence
+(frames version 1 is locked from it), and the **Sorting Room** trains and qualifies moderators on the gold set and case
+book. Then Best in Class members are invited to CM with one-tap join. Full plan: docs/frame-lab/PLAN.md; brief:
+docs/frame-lab/BRIEF.md. All sites share one Supabase project and one account per person, with a memberships list.
+
 ## 7. Build stages
 
 | Stage | What | Needs | Status |
