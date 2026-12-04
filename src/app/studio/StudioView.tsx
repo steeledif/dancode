@@ -57,6 +57,7 @@ export default function StudioView({ note }: { note?: string }) {
         ))}
       </div>
         <Link href="/letters" className="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm font-medium text-muted no-underline hover:text-ink">Letters →</Link>
+        <Link href="/clubs" className="-mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm font-medium text-muted no-underline hover:text-ink">Book clubs →</Link>
       </div>
 
       {tab === "notes" && (

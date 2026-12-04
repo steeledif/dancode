@@ -44,6 +44,7 @@ export default function CommonsView({ start }: { start?: string }) {
       <PageTitle kicker="Shared notes from members" title="The Commons" motifs={<HeroMotifs a="laurel" b="neuron" accentA="philosophy" accentB="psychology" />}>
         Notes members have chosen to share: writing, poems, sketches and spoken reflections. Ordered by date, never by popularity. There are no likes or comments here. If something moves you, highlight it and cite it.
       </PageTitle>
+      <p className="-mt-4 mb-8 text-[15px] text-ink2">Prefer to read with others? <Link href="/clubs" className="text-green underline underline-offset-4">Join a book club</Link>.</p>
       <BrowseControls b={b} set={setB} search
         extra={
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Format">

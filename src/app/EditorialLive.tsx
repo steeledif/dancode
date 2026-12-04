@@ -223,7 +223,7 @@ export function IssueQuestion() {
   };
   return (
     <section id="issue-question" aria-labelledby="iq-h" className="scroll-mt-28 border border-line bg-sheet p-6 sm:p-8">
-      <div className="kicker mb-2 !text-green">This issue’s question · write first, then see</div>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3"><span className="kicker !text-green">This issue’s question · write first, then see</span><Link href="/clubs/editorial" className="text-[13px] text-green underline underline-offset-4">Read it together in the Editorial Book Club</Link></div>
       <h3 id="iq-h" className="mb-2 font-serif text-[clamp(26px,3vw,34px)] font-normal italic leading-tight text-green">{e.question}</h3>
       {!mine ? (
         <>
