@@ -382,6 +382,16 @@ export const CLASSMATE = { notes: 6, pillars: 3, formats: 2 };
 export const topicTitle = (id: string) => EDITORIALS.find((e) => e.id === id)?.title ?? CLASS_TOPICS.find((t) => t.id === id)?.title ?? "";
 export const topicDate = (id: string) => EDITORIALS.find((e) => e.id === id)?.start ?? CLASS_TOPICS.find((t) => t.id === id)?.date ?? "";
 /** Where a note's work or class lives, for links and labels. */
+/** Members' answers to each issue's big question, shown only after you've written your own ("write first, then see"; owner, 4 Dec 2026). Sample answers for now. */
+export const ISSUE_ANSWERS: Record<string, { by: string; date: string; text: string }[]> = {
+  endurance: [
+    { by: "m-mira", date: "2026-11-12", text: "In my clinic, what endures is whatever is loaded a little, recovers, and is loaded again. Tendons, confidence, habits: none of them last by being protected. They last by being used just inside what they can bear, then given time. Endurance is a rhythm, not a wall." },
+    { by: "m-tomas", date: "2026-11-15", text: "The archive taught me that paper outlasts the people who wrote on it only when someone keeps choosing to care for it. Things endure because a chain of small decisions keeps them in the world. A poem survives because it is read again." },
+    { by: "m-daniel", date: "2026-11-19", text: "After nights on the ward I think a thing endures when it can fail a little without failing completely. Shifts end, people swap in, the routine carries what no single nurse could. It is the redundancy, the handing over, that lasts." },
+    { by: "m-hana", date: "2026-11-24", text: "A dry-stone wall survives frost because each stone can move a little. The walls that crack are the ones built too rigid. I think endurance is flexibility with a shape you can return to." },
+  ],
+};
+
 export const sourceOf = (id: string) => {
   const w = WORKS[id];
   if (w) return { title: w.title, href: `/work/${id}`, pillar: w.pillar, topicId: w.topicId };

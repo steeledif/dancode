@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Motif, PILLAR_MOTIF } from "@/components/Motifs";
 import { PillarGlyph } from "@/components/ui";
-import { Kicker, SectionBar } from "@/components/ui";
+import { Kicker, SectionBar, btn } from "@/components/ui";
 import { useBench } from "@/lib/bench";
+import { useStudio } from "@/lib/studio";
 import { InlineMedia, PreviewButton, useMedia, VideoPlayer } from "@/components/Embed";
 import { Card } from "@/components/Card";
-import { MEMBERS, RUNNING, SHARED, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf, worksOfEditorial, WORKS, done } from "@/lib/content";
+import { ISSUE_ANSWERS, MEMBERS, RUNNING, SHARED, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf, worksOfEditorial, WORKS, done } from "@/lib/content";
 
 export function DatesLine({ issue }: { issue: number }) {
   const b = useBench();
@@ -196,5 +197,62 @@ export function ChapterWorks({ ids }: { ids: string[] }) {
         {ids.map((id) => <li key={id} className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-8px)]">{card(id)}</li>)}
       </ul>
     </div>
+  );
+}
+
+/** "Write first, then see" (owner, 4 Dec 2026): answer the issue's big question in your own words before reading
+ *  anyone else's. Your answer is kept as a note in My Studio; the others' answers then open beneath it. */
+export function IssueQuestion() {
+  const { addNote, notes, say } = useStudio();
+  const e = RUNNING;
+  const KEY = "bic-answered-v1";
+  const [answered, setAnswered] = useState<Record<string, string>>({});
+  const [text, setText] = useState("");
+  useEffect(() => { try { setAnswered(JSON.parse(localStorage.getItem(KEY) ?? "{}")); } catch { /* fine */ } }, []);
+  const mineId = answered[e.id];
+  const mine = notes.find((n) => n.id === mineId);
+  const n = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const MIN = 30;
+  const others = ISSUE_ANSWERS[e.id] ?? [];
+  const send = () => {
+    if (n < MIN) return;
+    const note = addNote({ format: "Write", title: `My answer: ${e.question}`, body: text.trim(), workId: "" });
+    const next = { ...answered, [e.id]: note.id };
+    setAnswered(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* fine */ }
+    setText(""); say("Your answer is in your Studio. Here is what others wrote.");
+  };
+  return (
+    <section id="issue-question" aria-labelledby="iq-h" className="scroll-mt-28 border border-line bg-sheet p-6 sm:p-8">
+      <div className="kicker mb-2 !text-green">This issue’s question · write first, then see</div>
+      <h3 id="iq-h" className="mb-2 font-serif text-[clamp(26px,3vw,34px)] font-normal italic leading-tight text-green">{e.question}</h3>
+      {!mine ? (
+        <>
+          <p className="mb-4 max-w-2xl text-[15px] text-ink2">Answer in your own words before you read anyone else’s. There’s no right answer; what matters is that the thinking is yours. Others’ answers open once you’ve written yours ({others.length} so far).</p>
+          <label htmlFor="iq" className="sr-only">Your answer</label>
+          <textarea id="iq" value={text} onChange={(ev) => setText(ev.target.value)} placeholder="What lets a thing endure? I think…" className="min-h-40 w-full resize-y border border-line bg-card px-4 py-3 font-serif text-[17px] leading-relaxed" />
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <span className={`text-[13px] tabular-nums ${n >= MIN ? "text-green" : "text-muted"}`}>{n} of at least {MIN} words</span>
+            <button type="button" className={btn.primary} disabled={n < MIN} onClick={send}>Keep my answer and see others</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="mb-6 border-l-4 border-green bg-card px-5 py-4">
+            <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-green">Your answer · private, in your Studio</div>
+            <p className="whitespace-pre-line font-serif text-[17px] leading-relaxed">{mine.body}</p>
+            <Link href={`/studio?note=${encodeURIComponent(mine.id)}`} className="mt-2 inline-block text-[13px] text-green underline underline-offset-4">Open it in My Studio</Link>
+          </div>
+          <div className="kicker mb-3">What others wrote</div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {others.map((a) => { const m = MEMBERS.find((x) => x.id === a.by); return (
+              <figure key={a.by} className="border border-line bg-card p-5">
+                <blockquote className="font-serif text-[16px] leading-relaxed text-ink2">{a.text}</blockquote>
+                <figcaption className="mt-3 text-[13px] text-muted">{m ? <Link href={`/members/${m.id}`} className="underline underline-offset-4">{m.name}</Link> : "A member"} · {dayMonth(a.date)}</figcaption>
+              </figure>
+            ); })}
+          </div>
+        </>
+      )}
+    </section>
   );
 }

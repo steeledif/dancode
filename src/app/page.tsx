@@ -1,6 +1,6 @@
 import Link from "next/link";
 import HomeTabs from "@/components/HomeTabs";
-import { ChapterWorks, ComingNext, DatesLine, DoorwayPlayer, IssueStrip, MarginList } from "./EditorialLive";
+import { ChapterWorks, ComingNext, DatesLine, IssueQuestion, DoorwayPlayer, IssueStrip, MarginList } from "./EditorialLive";
 import { InlineMedia, PreviewButton } from "@/components/Embed";
 import { Kicker, PillarLabel, SectionBar, btn } from "@/components/ui";
 import { Card } from "@/components/Card";
@@ -73,6 +73,8 @@ export default function EditorialPage() {
                 );
               })}
             </section>
+
+            <IssueQuestion />
 
             <Link href="/classroom" className="flex flex-wrap items-center justify-between gap-6 bg-green p-7 text-paper sm:p-9">
               <span className="block min-w-0 flex-[1_1_360px]">
