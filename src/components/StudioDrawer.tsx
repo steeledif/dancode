@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 // My Studio as a pop-up you can open from anywhere (owner, 29 Nov 2026): a button fixed to the corner of every page,
 // and the header's My Studio button. Slides in from the right on computers, up from the bottom on phones.
 import Link from "next/link";
@@ -10,7 +11,9 @@ import NotesBrowser from "./NotesBrowser";
 export function StudioButton() {
   const { open, openStudio, draft } = useStudio();
   const started = !!(draft.text || draft.poem || draft.sketch || draft.caption);
-  if (open) return null;
+  const path = usePathname() || "";
+  // Not over the Frame Lab and Sorting Room: their answer buttons sit at the foot of the screen.
+  if (open || path.startsWith("/lab") || path.startsWith("/sorting-room") || path.startsWith("/reading/sorting")) return null;
   return (
     <button type="button" onClick={openStudio}
       className="print:hidden fixed bottom-5 right-5 z-40 flex min-h-12 items-center gap-2 rounded-full border border-ink bg-paper px-5 text-sm font-medium text-ink shadow-[0_10px_30px_-12px_rgba(24,24,27,0.45)] hover:bg-ink hover:text-paper">

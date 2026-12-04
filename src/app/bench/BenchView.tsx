@@ -66,6 +66,7 @@ export default function BenchView() {
           </div>
         </div>
       )}
+      <p className="mb-4 text-sm"><Link href="/bench/lab" className="text-green underline underline-offset-4" data-testid="bench-lab-link">Frame Lab and Sorting Room tools</Link> <span className="text-muted">· clip library, results, gold set, case book</span></p>
       <div className="mb-8 flex gap-5 overflow-x-auto border-b border-line" role="tablist" aria-label="Curator’s Bench">
         {shown.map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
