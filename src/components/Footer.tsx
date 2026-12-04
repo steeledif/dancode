@@ -15,6 +15,7 @@ const GROUPS: { title: string; links: ReactNode[] }[] = [
     <Link key="l" href="/library" className={a}>Library</Link>,
     <Link key="t" href="/concepts" className={a}>Concepts and context</Link>,
     <Link key="rd" href="/reading" className={a}>How to read anything</Link>,
+    <Link key="cm" href="/cm" className={a}>CM: Value everything</Link>,
     <Link key="s" href="/search" className={a}>Search</Link>,
   ] },
   { title: "Your space", links: [

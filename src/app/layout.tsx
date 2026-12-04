@@ -9,6 +9,7 @@ import CiteLayer from "@/components/CiteLayer";
 import StudioDrawer, { StudioButton } from "@/components/StudioDrawer";
 import { StudioProvider } from "@/lib/studio";
 import { BenchProvider } from "@/lib/bench";
+import NotOnCm from "@/components/NotOnCm";
 
 export const metadata: Metadata = {
   title: { default: "Best in Class · A civil medium", template: "%s · Best in Class" },
@@ -36,15 +37,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <StudioProvider>
           <div className="flex min-h-screen flex-col">
             <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:bg-ink focus:px-4 focus:py-3 focus:text-sm focus:text-paper">Skip to content</a>
-            <Header />
+            <NotOnCm><Header /></NotOnCm>
             <div id="content" tabIndex={-1} className="flex-1 outline-none">{children}</div>
-            <Footer />
+            <NotOnCm><Footer /></NotOnCm>
           </div>
-          <CiteLayer />
-          <StudioButton />
-          <StudioDrawer />
+          <NotOnCm>
+            <CiteLayer />
+            <StudioButton />
+            <StudioDrawer />
+            <Welcome />
+          </NotOnCm>
           <Toaster />
-          <Welcome />
           <VisitCounter />
         </StudioProvider>
         </BenchProvider>
