@@ -84,7 +84,8 @@ export default function ItemView({ item }: { item: Item }) {
           {item.video && (
             <Player title={item.title} mins={item.video.mins} doorway={item.video.doorway} mode={mode} setMode={setMode}
               t={t} setT={setT} playing={playing} setPlaying={setPlaying} credit={item.credit} prompt={item.prompt}
-              onWrite={() => setFocus((f) => f + 1)} onMark={() => setMark((m) => m + 1)} fullLabel={item.kind === "class" && !item.credit ? "Full Class" : "Full Lecture"} />
+              onWrite={() => setFocus((f) => f + 1)} onMark={() => setMark((m) => m + 1)} fullLabel={item.kind === "class" && !item.credit ? "Full Class" : "Full Lecture"}
+              track={{ item: item.id, pillar: item.pillar, kind: item.kind }} />
           )}
 
           {item.mechanism && !item.frontier && (

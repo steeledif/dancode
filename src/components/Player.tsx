@@ -4,6 +4,7 @@
 // Nothing plays until it's pressed. The one exception (owner, 30 Nov 2026): when the 3-minute intro ends,
 // it moves on into its own full video after a 5-second notice that can be cancelled ("Stay here").
 // Only one video plays at a time anywhere on the site.
+import { count } from "@/lib/counter";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { revealFile, useBench } from "@/lib/bench";
 import { useSiteMode } from "./ModeSwitch";
@@ -17,13 +18,14 @@ export const clock = (sec: number) => {
 };
 const COUNTDOWN = 5;
 
-export default function Player({ title, mins, doorway, mode, setMode, t, setT, playing, setPlaying, credit, prompt, onWrite, onMark, fullLabel = "Full Lecture", clip = false, compact = false, tiny = false }: {
+export default function Player({ title, mins, doorway, mode, setMode, t, setT, playing, setPlaying, credit, prompt, onWrite, onMark, fullLabel = "Full Lecture", clip = false, compact = false, tiny = false, track }: {
   title: string; mins: number; doorway: [number, number]; mode: Mode; setMode: (m: Mode) => void;
   t: number; setT: (t: number) => void; playing: boolean; setPlaying: (p: boolean) => void;
   credit?: { channel: string; platform: string }; prompt: string; onWrite: () => void; onMark: () => void; fullLabel?: string;
   /** A short clip (for example around a note's moment): no switch, no moving on, no prompt. */ clip?: boolean;
   compact?: boolean;
   /** Everything inside the picture itself, to fill a fixed-size tile (lists in Vibe). */ tiny?: boolean;
+  /** For the owner's anonymous Numbers: what this video is (src/lib/counter.ts). */ track?: { item: string; pillar?: string; kind: string };
 }) {
   const uid = useId();
   const [a, b] = mode === "intro" || clip ? doorway : [0, mins * 60];
@@ -32,6 +34,22 @@ export default function Player({ title, mins, doorway, mode, setMode, t, setT, p
   const finished = pos >= len;
   const [left, setLeft] = useState<number | null>(null);
   const [stayed, setStayed] = useState(false);
+
+  // Anonymous counting (owner's Numbers): started, finished, and seconds watched.
+  const counted = useRef<Record<string, boolean>>({});
+  const since = useRef<number | null>(null);
+  useEffect(() => {
+    if (!track || clip) return;
+    const d = { item: track.item, pillar: track.pillar, kind: `${track.kind}:${mode}` };
+    if (playing) {
+      if (!counted.current["s" + mode]) { counted.current["s" + mode] = true; count("video_start", d); }
+      since.current = Date.now();
+      return () => { if (since.current) { count("watch", { ...d, seconds: Math.round((Date.now() - since.current) / 1000) }); since.current = null; } };
+    }
+  }, [playing, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (track && !clip && finished && counted.current["s" + mode] && !counted.current["f" + mode]) { counted.current["f" + mode] = true; count("video_finish", { item: track.item, pillar: track.pillar, kind: `${track.kind}:${mode}` }); }
+  }, [finished, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Only one video plays at a time: starting this one pauses any other.
   useEffect(() => {

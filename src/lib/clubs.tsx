@@ -4,6 +4,7 @@
 // member clubs are started by Classmates and above, open or closed, at least 3 members and no maximum, with optional
 // circles of 5–8 past about 20; each session's question is "write first, then see"; replies have a minimum length;
 // no likes, counts or read ticks.
+import { count } from "./counter";
 import { useEffect, useState } from "react";
 import { CLASSES, DISCUSSION, EDITORIALS, ISSUE_ANSWERS, MEMBERS, RUNNING, SERIES, WORKS, type PillarId } from "./content";
 
@@ -94,7 +95,7 @@ export function useClubs() {
     ...s, ready, clubs: all,
     club: (id: string) => all.find((c) => c.id === id),
     isMember: (c: Club) => c.editorial ? s.joined.includes(c.id) : c.members.includes(YOU_ID) || s.joined.includes(c.id),
-    join: (id: string) => setS((x) => ({ ...x, joined: [...new Set([...x.joined, id])] })),
+    join: (id: string) => { count("club_join", { item: id === "editorial" ? "editorial" : "member club" }); setS((x) => ({ ...x, joined: [...new Set([...x.joined, id])] })); },
     leave: (id: string) => setS((x) => ({ ...x, joined: x.joined.filter((j) => j !== id), created: x.created.filter((c) => c.id !== id) })),
     setPreview: (v: boolean) => setS((x) => ({ ...x, preview: v })),
     create: (c: Omit<Club, "id" | "host" | "start">) => {

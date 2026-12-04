@@ -5,6 +5,7 @@
 // for the back cover, colour bands on chapter headings, small dividers), all in brand colours so every book looks well
 // made. "Save as PDF" uses the browser's own printing; a printed copy is ordered from Lulu (coming soon). Kept in this
 // browser until accounts exist.
+import { count } from "@/lib/counter";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Mark } from "@/components/Logo";
@@ -266,7 +267,7 @@ export default function BookView() {
           <div className="kicker">Print it yourself</div>
           <h2 className="font-serif text-[26px] font-normal leading-tight">Free, as a PDF</h2>
           <p className="text-[15px] text-ink2">Press <strong>Save as PDF</strong>, then choose “Save as PDF” as the printer. Print it at home or take the file to any print shop. It never leaves this device.</p>
-          <button type="button" className={`${btn.primary} self-start`} onClick={() => window.print()} disabled={!bookNotes.length} data-testid="book-pdf">Save as PDF</button>
+          <button type="button" className={`${btn.primary} self-start`} onClick={() => { count("book_pdf", { kind: binding }); window.print(); }} disabled={!bookNotes.length} data-testid="book-pdf">Save as PDF</button>
         </div>
       </section>
 

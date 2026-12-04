@@ -3,6 +3,7 @@
 // get the browser's own install box; iPhones get the two taps (Share, then Add to Home Screen). It disappears when the
 // site is opened from the icon, when the browser says it was installed, or when the person says "I've added it" or
 // "Don't show this again". Kept in this browser until accounts exist, then on the account. No pop-ups.
+import { count } from "@/lib/counter";
 import { useEffect, useState } from "react";
 import { Mark } from "./Logo";
 import { btn } from "./ui";
@@ -16,7 +17,8 @@ if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e as InstallEvent; listeners.forEach((f) => f()); });
   window.addEventListener("appinstalled", () => { save("added"); deferred = null; listeners.forEach((f) => f()); });
 }
-function save(state: Stored["state"]) { try { localStorage.setItem(KEY, JSON.stringify({ state, at: new Date().toISOString().slice(0, 10) })); } catch { /* fine */ } listeners.forEach((f) => f()); }
+function save(state: Stored["state"]) {
+  if (state === "added") count("app_installed"); try { localStorage.setItem(KEY, JSON.stringify({ state, at: new Date().toISOString().slice(0, 10) })); } catch { /* fine */ } listeners.forEach((f) => f()); }
 function read(): Stored | null { try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch { return null; } }
 
 export type AppState = { ready: boolean; standalone: boolean; stored: Stored | null; canPrompt: boolean; ios: boolean; phone: boolean };

@@ -1,5 +1,6 @@
 "use client";
 // Parts of the Editorial page that follow the Curator's Bench: the dates line, "Coming next" and the Community Margin.
+import { count } from "@/lib/counter";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Motif, PILLAR_MOTIF } from "@/components/Motifs";
@@ -217,6 +218,7 @@ export function IssueQuestion() {
   const send = () => {
     if (n < MIN) return;
     const note = addNote({ format: "Write", title: `My answer: ${e.question}`, body: text.trim(), workId: "" });
+    count("answer", { item: e.id });
     const next = { ...answered, [e.id]: note.id };
     setAnswered(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* fine */ }
     setText(""); say("Your answer is in your Studio. Here is what others wrote.");

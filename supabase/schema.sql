@@ -444,6 +444,62 @@ create policy "curators recommend margin" on public.margin for insert with check
 create policy "editor margin" on public.margin for update using (public.is_editor());
 create policy "editor margin delete" on public.margin for delete using (public.is_editor());
 
+-- ───────────────────────── The owner's Numbers (anonymous counts) ─────────────────────────
+-- Owner, 4 Dec 2026: totals and averages only, nobody named. No cookies: each page load has a random visit id held
+-- only in memory. Written only by the site's server (service role); nobody can read rows directly, only the summary.
+
+create table public.site_counts (
+  id       bigint generated always as identity primary key,
+  at       timestamptz not null default now(),
+  visit    text not null check (char_length(visit) <= 64),
+  kind     text not null check (kind in ('visit','page','beat','video_start','video_finish','watch','note','answer','cite','app_installed','book_pdf','event_interest','club_join')),
+  path     text check (char_length(path) <= 200),
+  item     text check (char_length(item) <= 120),
+  pillar   text check (char_length(pillar) <= 20),
+  sub      text check (char_length(sub) <= 120),                      -- the type: work, class, Doorway or full, a note's format
+  seconds  int check (seconds between 0 and 21600),
+  source   text check (char_length(source) <= 20),                    -- direct, search, shared, other site
+  device   text check (char_length(device) <= 10)
+);
+create index site_counts_at on public.site_counts (at);
+create index site_counts_kind_at on public.site_counts (kind, at);
+alter table public.site_counts enable row level security;               -- no policies: only the server's service role reaches it
+
+-- The whole dashboard in one call: numbers_summary(30) for the last 30 days.
+create or replace function public.numbers_summary(days int) returns jsonb
+language sql stable security definer set search_path = public as $$
+  with c as (select * from site_counts where at >= now() - make_interval(days => days)),
+  v as (select visit, coalesce(sum(seconds) filter (where kind = 'beat'), 0) as secs,
+               count(*) filter (where kind = 'video_start') as vids, count(*) filter (where kind = 'page') as pages
+        from c group by visit having count(*) filter (where kind = 'visit') > 0)
+  select jsonb_build_object(
+    'days', days,
+    'members', (select jsonb_build_object('total', count(*), 'joiner', count(*) filter (where tier = 'joiner'), 'classmate', count(*) filter (where tier = 'classmate'),
+                 'fellow', count(*) filter (where tier = 'fellow'), 'host', count(*) filter (where tier = 'host'),
+                 'new7', count(*) filter (where created_at >= now() - interval '7 days'), 'new30', count(*) filter (where created_at >= now() - interval '30 days')) from profiles),
+    'visits', (select count(*) from v),
+    'avgVisitSeconds', (select coalesce(round(avg(secs)), 0) from v),
+    'avgVideosPerVisit', (select coalesce(round(avg(vids)::numeric, 2), 0) from v),
+    'avgPagesPerVisit', (select coalesce(round(avg(pages)::numeric, 2), 0) from v),
+    'perDay', (select coalesce(jsonb_agg(jsonb_build_object('day', d, 'visits', n) order by d), '[]') from (select date_trunc('day', at)::date d, count(*) n from c where kind = 'visit' group by 1) x),
+    'sources', (select coalesce(jsonb_object_agg(source, n), '{}') from (select coalesce(source, 'direct') source, count(*) n from c where kind = 'visit' group by 1) x),
+    'devices', (select coalesce(jsonb_object_agg(device, n), '{}') from (select coalesce(device, 'computer') device, count(*) n from c where kind = 'visit' group by 1) x),
+    'actions', (select coalesce(jsonb_object_agg(kind, n), '{}') from (select kind, count(*) n from c where kind in ('note','answer','cite','app_installed','book_pdf','event_interest','club_join') group by 1) x),
+    'pillars', (select coalesce(jsonb_agg(x), '[]') from (
+        select pillar, count(*) filter (where kind = 'video_start') starts, count(*) filter (where kind = 'video_finish') finishes,
+               coalesce(sum(seconds) filter (where kind = 'watch'), 0) watch_seconds, count(*) filter (where kind = 'note') notes,
+               count(distinct item) filter (where kind = 'video_start') items
+        from c where pillar is not null group by pillar) x),
+    'types', (select coalesce(jsonb_agg(x), '[]') from (
+        select sub as type, count(*) filter (where kind = 'video_start') starts, count(*) filter (where kind = 'video_finish') finishes
+        from c where kind in ('video_start','video_finish') group by sub) x),
+    'items', (select coalesce(jsonb_agg(x), '[]') from (
+        select item, pillar, count(*) filter (where kind = 'video_start') starts, count(*) filter (where kind = 'video_finish') finishes
+        from c where kind in ('video_start','video_finish') and item is not null group by item, pillar) x)
+  );
+$$;
+revoke all on function public.numbers_summary(int) from public, anon, authenticated;
+
 -- ───────────────────────── Starting content ─────────────────────────
 
 insert into public.pillars (id, n, name, short, colour, tint) values

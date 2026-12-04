@@ -56,7 +56,7 @@ export function VideoPlayer({ m, clip, compact, tiny }: { m: Media; clip?: [numb
   return (
     <Player title={m.title} mins={mins} doorway={doorway} mode={mode} setMode={setMode} t={t} setT={setT} playing={playing} setPlaying={setPlaying}
       credit={m.credit} prompt={m.prompt} onWrite={() => write()} onMark={() => write(true)} fullLabel={m.isClass && !m.credit ? "Full Class" : "Full Lecture"}
-      clip={!!clip} compact={compact} tiny={tiny} />
+      clip={!!clip} compact={compact} tiny={tiny} track={{ item: m.id, pillar: m.pillar, kind: m.isClass ? "class" : "work" }} />
   );
 }
 

@@ -115,7 +115,8 @@ function ClassPanel({ c, prev, next, onGo }: { c: ClassItem; prev?: ClassItem; n
       <h2 className="font-serif text-[clamp(26px,3vw,34px)] font-normal leading-tight">{c.title}</h2>
       <EvidenceMark ev={c.ev} explain />
       <Player title={c.title} mins={c.mins} doorway={doorway} mode={mode} setMode={setMode} t={t} setT={setT}
-        playing={playing} setPlaying={setPlaying} prompt={c.prompt} onWrite={() => setOpen(true)} onMark={() => setOpen(true)} fullLabel="Full Class" />
+        playing={playing} setPlaying={setPlaying} prompt={c.prompt} onWrite={() => setOpen(true)} onMark={() => setOpen(true)} fullLabel="Full Class"
+        track={{ item: c.id, pillar: c.pillar, kind: "class" }} />
       {c.mechanism && (
         <div className="border-l-[3px] bg-card px-4 py-3" style={{ borderColor: p.colour }}>
           <div className="kicker mb-1 !text-green">The mechanism, in brief</div>

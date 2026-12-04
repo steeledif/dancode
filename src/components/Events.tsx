@@ -1,5 +1,6 @@
 "use client";
 // Best in Class Events pages (owner, 4 Dec 2026; see src/lib/events.tsx). Hidden until switched on.
+import { count } from "@/lib/counter";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Kicker, btn, chipClass } from "./ui";
@@ -45,6 +46,7 @@ export function EventsTeaser() {
     if (!town.trim()) return setErr("Tell us your town, or choose Online.");
     if (!types.length) return setErr("Choose at least one kind of event.");
     ev.set({ interest: { town: town.trim(), types, date: new Date().toISOString().slice(0, 10) } }); setErr("");
+    count("event_interest", { item: town.trim().toLowerCase(), kind: types.join(",") });
   };
   return (
     <div className="flex flex-col gap-10">

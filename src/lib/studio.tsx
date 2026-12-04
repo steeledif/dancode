@@ -2,8 +2,9 @@
 // The member's Studio for the first build: kept in this browser only (localStorage).
 // Phase 2 replaces this with accounts and a database; the shape stays the same.
 // Also holds the pop-up's state: open or shut, what page you're on ("here"), and the unfinished note.
+import { count } from "./counter";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CLASSMATE, CLASSES, SEED_NOTES, SHARED, WORKS, type Format, type Note, type PillarId } from "./content";
+import { CLASSMATE, CLASSES, SEED_NOTES, SHARED, WORKS, sourceOf, type Format, type Note, type PillarId } from "./content";
 
 export type Citation = { id: string; passage: string; note: string; source: string; author: string; href: string; date: string };
 export type Report = { reason: string; date: string };
@@ -98,12 +99,13 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       addNote: (n) => {
         const note: Note = { ...n, id: "n" + Date.now(), date: today() };
         setSaved((s) => ({ ...s, notes: [note, ...s.notes] }));
+        count("note", { pillar: sourceOf(note.workId)?.pillar, kind: note.format });
         return note;
       },
       updateNote: (id, patch) => setSaved((s) => ({ ...s, notes: s.notes.map((n) => (n.id === id ? { ...n, ...patch } : n)) })),
       removeNote: (id) => setSaved((s) => ({ ...s, notes: s.notes.filter((n) => n.id !== id) })),
       toggleShare: (id) => setSaved((s) => ({ ...s, notes: s.notes.map((n) => (n.id === id ? { ...n, shared: !n.shared } : n)) })),
-      addCitation: (c) => setSaved((s) => ({ ...s, citations: [{ ...c, id: "c" + Date.now(), date: today() }, ...s.citations] })),
+      addCitation: (c) => { count("cite"); setSaved((s) => ({ ...s, citations: [{ ...c, id: "c" + Date.now(), date: today() }, ...s.citations] })); },
       report: (id, reason) => setSaved((s) => ({
         ...s, flagged: s.flagged.includes(id) ? s.flagged : [...s.flagged, id], reports: { ...s.reports, [id]: { reason, date: today() } },
       })),
