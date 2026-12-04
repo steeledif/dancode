@@ -7,17 +7,17 @@ const KINDS = new Set(["visit", "page", "beat", "video_start", "video_finish", "
 const str = (x: unknown, max: number) => (typeof x === "string" && x ? x.slice(0, max) : null);
 
 export async function POST(req: Request) {
-  const d = db();
+  const conn = db();
   if (/bot|crawl|spider|preview|headless/i.test(req.headers.get("user-agent") ?? "")) return new NextResponse(null, { status: 204 });
   let b: { v?: unknown; k?: unknown; d?: Record<string, unknown> };
   try { const text = await req.text(); if (text.length > 2000) return new NextResponse(null, { status: 413 }); b = JSON.parse(text); } catch { return new NextResponse(null, { status: 400 }); }
   const kind = str(b.k, 20), visit = str(b.v, 64), d = b.d ?? {};
   if (!kind || !KINDS.has(kind) || !visit) return new NextResponse(null, { status: 400 });
-  if (!d) return new NextResponse(null, { status: 204 });
+  if (!conn) return new NextResponse(null, { status: 204 });
   const secs = typeof d.seconds === "number" && isFinite(d.seconds) ? Math.max(0, Math.min(21600, Math.round(d.seconds))) : null;
   const row = { visit, kind, path: str(d.path, 200), item: str(d.item, 120), pillar: str(d.pillar, 20), sub: str(d.kind, 120), seconds: secs, source: str(d.from, 20), device: str(d.device, 10) };
   try {
-    await fetch(`${d.url}/rest/v1/site_counts`, { method: "POST", headers: { ...d.headers, prefer: "return=minimal" }, body: JSON.stringify(row) });
+    await fetch(`${conn.url}/rest/v1/site_counts`, { method: "POST", headers: { ...conn.headers, prefer: "return=minimal" }, body: JSON.stringify(row) });
   } catch { /* counting never fails the visitor */ }
   return new NextResponse(null, { status: 204 });
 }
