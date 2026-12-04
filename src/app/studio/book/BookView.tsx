@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Mark } from "@/components/Logo";
+import { COVER_COLOURS, OpenSpread, TurningBook, type BookFacts } from "@/components/BookShowcase";
 import { btn, chipClass } from "@/components/ui";
 import { EDITORIALS, PILLARS, dayMonth, done, fullDate, pillarOf, sourceOf, type Note, type PillarId } from "@/lib/content";
 import { pillarOfNote, useStudio } from "@/lib/studio";
@@ -27,13 +28,46 @@ export default function BookView() {
   }, [by, notes]); // eslint-disable-line react-hooks/exhaustive-deps
   const span = sorted.length ? `${fullDate(sorted[0].date)} to ${fullDate(sorted[sorted.length - 1].date)}` : "";
   const pillarsCount = new Set(notes.map(pillarOfNote).filter(Boolean)).size;
+  const title = name.trim() ? `${name.trim()}’s notes` : "My notes";
+  const words = notes.reduce((t, n) => t + (n.body?.split(/\s+/).length ?? 0) + (n.img ? 300 : 0), 0);
+  const pages = notes.length ? 2 + parts.length + Math.ceil(words / 380) + (withCites && citations.length ? 1 + Math.ceil(citations.length / 5) : 0) : 0;
+  const pick = [...sorted].reverse().find((n) => !n.img && (n.body?.length ?? 0) > 120) ?? sorted[sorted.length - 1];
+  const pickPillar = pick ? pillarOfNote(pick) : undefined;
+  const facts: BookFacts = {
+    title, name, notes: notes.length, pillars: pillarsCount, span, pages, cites: withCites ? citations.length : 0,
+    parts: [...parts.map((p) => ({ title: p.title, count: p.notes.length })), ...(withCites && citations.length ? [{ title: "Passages I kept", count: citations.length }] : [])],
+    sample: pick ? { kicker: `${done(pick.format)} · ${dayMonth(pick.date)}`, title: pick.title, body: pick.format === "Voice Note" ? `Transcript: ${pick.body}` : pick.body, source: sourceOf(pick.workId)?.title, colour: pickPillar ? pillarOf(pickPillar as PillarId).colour : "#63625D", poem: pick.format === "Poem" } : undefined,
+    year: String(new Date().getFullYear()), colours: COVER_COLOURS, empty: !notes.length,
+  };
 
   return (
     <main className="mx-auto max-w-[820px] px-4 pb-24 pt-10 sm:px-8 print:max-w-none print:p-0">
-      <div className="mb-8 flex flex-col gap-4 border border-line bg-sheet p-5 print:hidden">
+      <section className="mb-14 print:hidden" aria-labelledby="book-h">
         <Link href="/studio" className="text-[13px] text-muted hover:text-ink">← Back to My Studio</Link>
-        <h1 className="font-serif text-3xl font-normal">Your commonplace book</h1>
-        <p className="text-[15px] text-ink2">Your notes, laid out as a small book. Choose how it’s arranged, then press <strong>Save as PDF</strong> and pick “Save as PDF” as the printer. It never leaves this device.</p>
+        <div className="mt-6 grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div>
+            <div className="kicker mb-3">Your commonplace book</div>
+            <h1 id="book-h" className="font-serif text-[clamp(34px,5vw,48px)] font-normal leading-[1.05] tracking-[-0.01em]">Everything you’ve written, bound as a book.</h1>
+            <p className="mt-4 text-[16px] leading-relaxed text-ink2">Your notes, poems, sketches and voice-note transcripts, set in proper type with a cover, a contents page and a part for each pillar. Keep it on your shelf, give it to someone, or read it back in a year and see how your thinking has moved.</p>
+            <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-[14px]" data-testid="book-facts">
+              <li><div className="kicker">Size</div>A4, portrait</li>
+              <li><div className="kicker">Pages</div>{notes.length ? `About ${pages}` : "Grows with your notes"}</li>
+              <li><div className="kicker">Inside</div>Contents, {parts.length || "a"} {parts.length === 1 ? "part" : "parts"}{withCites && citations.length ? ", kept passages" : ""}</li>
+              <li><div className="kicker">Cost</div>Free. You print it.</li>
+            </ul>
+          </div>
+          <TurningBook f={facts} />
+        </div>
+        <div className="mt-12">
+          <div className="kicker mb-2 text-center">Inside the book</div>
+          <p className="mx-auto mb-8 max-w-md text-center text-[14px] text-ink2">{notes.length ? "Your contents page, and one of your own notes, as they will print." : "This is how your contents page and your notes will be set."}</p>
+          <OpenSpread f={facts} />
+        </div>
+      </section>
+
+      <div className="mb-8 flex flex-col gap-4 border border-line bg-sheet p-5 print:hidden">
+        <h2 className="font-serif text-2xl font-normal">Make your copy</h2>
+        <p className="text-[15px] text-ink2">Choose how it’s arranged, then press <strong>Save as PDF</strong> and pick “Save as PDF” as the printer. Print it at home or take the file to any print shop. It never leaves this device.</p>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Arrange by">
           <span className="text-xs text-muted">Arrange by</span>
           {([["pillar", "Pillar"], ["issue", "Issue"], ["date", "Date"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={by === k} className={chipClass(by === k)} onClick={() => setBy(k)}>{l}</button>)}
@@ -44,7 +78,8 @@ export default function BookView() {
         <button type="button" className={`${btn.primary} self-start`} onClick={() => window.print()} disabled={!notes.length}>Save as PDF</button>
       </div>
 
-      {ready && !notes.length && <p className="font-serif text-lg italic text-muted">Your Studio is empty. Write a note first, and your book will begin.</p>}
+      {ready && !notes.length && <p className="font-serif text-lg italic text-muted">Your Studio is empty. Write a note first, and your book will begin. <Link href="/studio" className="not-italic text-green underline underline-offset-4">Go to My Studio</Link></p>}
+      {notes.length > 0 && <div className="kicker mb-4 print:hidden">Every page, as it will print</div>}
 
       {notes.length > 0 && (
         <article className="font-serif text-ink">
@@ -53,7 +88,7 @@ export default function BookView() {
             <Mark size={44} />
             <div>
               <div className="mb-4 font-sans text-xs uppercase tracking-[0.2em] text-muted">A commonplace book</div>
-              <h2 className="text-[clamp(40px,7vw,64px)] font-normal leading-[1.02] tracking-[-0.02em]">{name.trim() ? `${name.trim()}’s notes` : "My notes"}</h2>
+              <h2 className="text-[clamp(40px,7vw,64px)] font-normal leading-[1.02] tracking-[-0.02em]">{title}</h2>
               <p className="mt-4 text-xl italic text-ink2">{notes.length} notes across {pillarsCount} {pillarsCount === 1 ? "pillar" : "pillars"}, {span}.</p>
             </div>
             <div className="font-sans text-xs text-muted">Kept in Best in Class · A civil medium</div>
