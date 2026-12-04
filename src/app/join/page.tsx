@@ -30,6 +30,29 @@ const TIERS = [
   },
 ];
 
+
+// What joining gives you (owner, 4 Dec 2026: "more an invitation than a sales thing"). Visitors can watch and read
+// everything without joining; joining is for keeping and making things.
+const ICON: Record<string, React.ReactNode> = {
+  studio: <path d="M5 4h11l3 3v13H5zM8 10h8M8 13h8M8 16h5" />,
+  map: <><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="8" r="2.5" /><circle cx="11" cy="17" r="2.5" /><path d="M9.2 8.2 14.6 8M8 9.3l2.2 5.4M15.6 10.2l-3.4 4.8" /></>,
+  book: <path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14" />,
+  question: <><path d="M4 5h16v11H9l-5 4z" /><path d="M10 9.5a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.6M12 14.5v.1" /></>,
+  clubs: <><circle cx="8" cy="9" r="3" /><circle cx="16" cy="9" r="3" /><path d="M3 19c.5-3 2.5-5 5-5s4.5 2 5 5M11 19c.5-3 2.5-5 5-5s4.5 2 5 5" /></>,
+  letters: <><rect x="3.5" y="6" width="17" height="12" /><path d="m4 7 8 6 8-6" /></>,
+  phone: <><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 18h2" /></>,
+  print: <path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z" />,
+};
+const GIFTS: { icon: string; title: string; text: string; href: string; link: string }[] = [
+  { icon: "studio", title: "Your own Studio", text: "A private notebook for what you watch and read. Write, sketch, record a voice note or a poem. Only you see it unless you choose to share.", href: "/studio", link: "Open My Studio" },
+  { icon: "question", title: "Write first, then see", text: "Each issue asks one question. Answer it in your own words, then read how others answered. Your thinking first, theirs after.", href: "/", link: "See this issue’s question" },
+  { icon: "map", title: "Your Mind Map", text: "Every note joins a map of what you’ve thought about, across the six pillars. Mind Gaps gently show the parts you haven’t explored yet.", href: "/studio", link: "See a Mind Map" },
+  { icon: "book", title: "Your commonplace book", text: "Turn your notes into a real book: choose what goes in, the order and the cover. Print it free as a PDF, or order a bound copy.", href: "/studio/book", link: "See your book" },
+  { icon: "clubs", title: "Book clubs", text: "Read an issue together, a chapter at a time, with the Editorial Book Club, or start a small club of your own.", href: "/clubs", link: "Look at the clubs" },
+  { icon: "letters", title: "Letters", text: "Slow, thoughtful letters to other members, once you’re a Classmate. No chat, no read ticks.", href: "/letters", link: "How letters work" },
+  { icon: "phone", title: "On your phone", text: "Add Best in Class to your home screen and your Studio is one tap away, like an app.", href: "/studio", link: "How to add it" },
+];
+
 export default function JoinPage() {
   return (
     <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-12 sm:px-8">
@@ -46,6 +69,22 @@ export default function JoinPage() {
         </div>
         <FilmSpot title="Welcome to Best in Class" note="a short film, coming" className="mt-8 max-w-[720px]" />
       </div>
+
+      <section aria-labelledby="gifts" className="mb-16">
+        <SectionBar colour={PILLARS[0].colour} />
+        <h2 id="gifts" className="kicker mb-2 border-b border-ink pb-2.5">What joining gives you</h2>
+        <p className="mb-8 max-w-[720px] font-serif text-[18px] text-ink2">You can watch and read everything here without joining. Joining is for keeping things: your notes, your thinking, and the people you read with.</p>
+        <ul className="grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-4" data-testid="join-gifts">
+          {GIFTS.map((g) => (
+            <li key={g.title} className="flex flex-col gap-2">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" className="text-green" aria-hidden="true">{ICON[g.icon]}</svg>
+              <h3 className="font-serif text-[22px] font-normal leading-tight">{g.title}</h3>
+              <p className="pretty text-[15px] text-ink2">{g.text}</p>
+              <Link href={g.href} className="mt-auto self-start text-[14px] text-green underline underline-offset-4">{g.link}</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="journey">
         <SectionBar colour={PILLARS[3].colour} />
@@ -75,12 +114,13 @@ export default function JoinPage() {
         <div>
           <h2 className="mb-4 font-serif text-[30px] font-normal">What you won’t find here</h2>
           <ul className="flex flex-col gap-2 font-serif text-[18px] text-ink2">
-            <li>No adverts, and no charge, ever.</li>
+            <li>No adverts. Joining is free, for good.</li>
             <li>No likes, followers, streaks or points.</li>
             <li>No autoplay and no endless scroll.</li>
             <li>Nothing of yours is public unless you choose to share it.</li>
           </ul>
-          <p className="mt-5 text-[13px] text-muted">Under 18? Everything is open to you, except letters, which stay switched off until you’re 18.</p>
+          <p className="mt-5 text-[15px] text-ink2">The only things we charge for are printed copies of your book (and, later, some in-person events). They help keep the site running without adverts.</p>
+          <p className="mt-3 text-[13px] text-muted">Under 18? Everything is open to you, except letters, which stay switched off until you’re 18.</p>
         </div>
         <form className="flex flex-col gap-4 border border-line bg-sheet p-6 sm:p-8" aria-describedby="join-soon">
           <h2 className="font-serif text-[26px] font-normal">Create your account</h2>

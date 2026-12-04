@@ -11,13 +11,14 @@ import {
 } from "@/lib/content";
 import { useStudio } from "@/lib/studio";
 import { UNIVERSITY_CHANNELS } from "@/lib/sources";
+import { EventsBench } from "@/components/Events";
 import { LectureFinder, LectureQueue, ThumbnailsPanel } from "@/components/bench/Lectures";
 
 const input = "min-h-10 border border-line bg-card px-3 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
 const TABS = [
   ["editorials", "Editorials"], ["suggest", "Suggest works"], ["tags", "Pillars & tags"], ["margin", "Community Margin"], ["classes", "Lectures"],
-  ["review", "Review"], ["fellows", "Fellows & Hosts"], ["moderation", "Moderation"], ["reveal", "Logo reveal"], ["health", "Health check"], ["settings", "Settings"],
+  ["review", "Review"], ["fellows", "Fellows & Hosts"], ["moderation", "Moderation"], ["reveal", "Logo reveal"], ["health", "Health check"], ["events", "Events"], ["settings", "Settings"],
 ] as const;
 /** The five curator jobs (owner, 30 Nov 2026). The editor sees everything except "Suggest works", which is the curator's form. */
 const CURATOR_TABS = ["review", "moderation", "suggest", "classes", "margin", "tags"];
@@ -83,6 +84,7 @@ export default function BenchView() {
           {tab === "moderation" && <Moderation />}
           {tab === "reveal" && <Reveal />}
           {tab === "health" && <Health />}
+          {tab === "events" && <EventsBench />}
           {tab === "settings" && <Settings />}
         </>
       )}

@@ -1,5 +1,6 @@
 "use client";
 import GetApp from "@/components/GetApp";
+import { YourEvents } from "@/components/Events";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import MindMap from "@/components/MindMap";
@@ -47,6 +48,7 @@ export default function StudioView({ note }: { note?: string }) {
 
       <LookingBack />
       <GetApp variant="card" />
+      <YourEvents />
       <div className="mb-8"><ModeSwitch /></div>
 
       <div className="mb-8 flex items-end gap-6 border-b border-line">

@@ -12,6 +12,7 @@ export default function TermsPage() {
 
       <LH>Free, for good</LH>
       <p>Best in Class is free to use. It is funded by patrons who give without expecting anything in return; giving never buys influence over what is published.</p>
+      <p>The only things we sell are printed copies of your own commonplace book, and later places at some in-person events. When ordering opens, the price, postage, delivery and refund terms will be shown before you pay.</p>
 
       <LH>Joining</LH>
       <LList items={[

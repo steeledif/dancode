@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import GetApp from "./GetApp";
+import { EventsFooterLink } from "./Events";
 import { GreekKey } from "./Motifs";
 import { Logo } from "./Logo";
 import { WelcomeLink } from "./Welcome";
@@ -24,6 +25,7 @@ const GROUPS: { title: string; links: ReactNode[] }[] = [
   { title: "Take part", links: [
     <Link key="j" href="/join" className={a}>Join</Link>,
     <Link key="bc" href="/clubs" className={a}>Book clubs</Link>,
+    <EventsFooterLink key="ev" className={a} />,
     <Link key="cu" href="/curators" className={a}>Become a curator</Link>,
     <Link key="p" href="/patron" className={a}>Become a patron</Link>,
   ] },
