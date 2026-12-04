@@ -13,12 +13,11 @@ export type BookFacts = {
   year: string; colours: string[]; empty: boolean;
 };
 
-const W = 230, H = 325; // A4 shape (1 : 1.414)
-const VIEWS = [["front", "Front", 26], ["spine", "Spine", 68], ["back", "Back", 206], ["edge", "Pages", -60]] as const;
+const VIEWS = [["front", "Front", 28], ["spine", "Spine", 72], ["back", "Back", 208], ["edge", "Pages", -58]] as const;
 
-function Cover({ f }: { f: BookFacts }) {
+function Cover({ f, flat }: { f: BookFacts; flat?: boolean }) {
   return (
-    <div className="flex h-full flex-col justify-between bg-[#1b4332] p-6 text-[#f3efe3]">
+    <div className={`relative flex h-full flex-col justify-between p-6 text-[#f3efe3] ${flat ? "" : "bg-[#1b4332]"}`}>
       <div className="flex items-center justify-between"><span className="rounded-[2px] bg-[#f3efe3] p-1"><Mark size={26} /></span><span className="font-sans text-[9px] uppercase tracking-[0.22em] text-[#cfe0d5]">{f.year}</span></div>
       <div>
         <div className="mb-3 h-px w-10 bg-[#c9a961]" />
@@ -34,15 +33,15 @@ function Cover({ f }: { f: BookFacts }) {
   );
 }
 
-function Back({ f }: { f: BookFacts }) {
+function Back({ f, flat }: { f: BookFacts; flat?: boolean }) {
   return (
-    <div className="flex h-full flex-col justify-between bg-[#1b4332] p-6 text-[#f3efe3]">
+    <div className={`relative flex h-full flex-col justify-between p-6 text-[#f3efe3] ${flat ? "" : "bg-[#1b4332]"}`}>
       <p className="font-serif text-[14px] italic leading-snug">“A commonplace book is what you keep of what you read, so that what you read keeps you.”</p>
       <div className="font-sans text-[10px] leading-relaxed text-[#cfe0d5]">
         <div className="mb-2 h-px w-10 bg-[#c9a961]" />
         {f.empty ? <p>Every note you write in My Studio, set in type, arranged by pillar, issue or date.</p> : <>
           <p>{f.notes} {f.notes === 1 ? "note" : "notes"}{f.cites ? `, ${f.cites} kept ${f.cites === 1 ? "passage" : "passages"}` : ""}.</p>
-          <p>{f.parts.length} {f.parts.length === 1 ? "part" : "parts"}, about {f.pages} A4 pages.</p>
+          <p>{f.parts.length} {f.parts.length === 1 ? "part" : "parts"}, about {f.pages} pages.</p>
           {f.span && <p>Written {f.span}.</p>}
         </>}
       </div>
@@ -54,42 +53,102 @@ function Back({ f }: { f: BookFacts }) {
   );
 }
 
-/** The book itself: six faces in 3D. Drag (or use the buttons) to turn it. */
-export function TurningBook({ f }: { f: BookFacts }) {
-  const D = Math.min(48, 24 + Math.round(f.pages / 4)); // thicker with more pages
-  const [angle, setAngle] = useState(26);
+const CLOTH = `url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="1.4 0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0"/></filter><rect width="160" height="160" filter="url(#n)"/></svg>')}")`;
+const PAPER_EDGE = [
+  "linear-gradient(180deg,rgba(0,0,0,.18),transparent 7%,transparent 93%,rgba(0,0,0,.18))",
+  "repeating-linear-gradient(90deg,rgba(120,105,80,.20) 0 1px,transparent 1px 2.3px)",
+  "repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1px,transparent 1px 3.7px)",
+  "repeating-linear-gradient(90deg,rgba(90,80,60,.10) 0 1px,transparent 1px 6.1px)",
+  "#f3eddd",
+].join(",");
+const PAPER_TOP = PAPER_EDGE.replace("180deg", "90deg");
+
+/** The book itself, built like a real one: boards that overhang the pages, a rounded spine (hardback) or a square one
+ * (paperback), cloth or matte card, page edges and light that changes as it turns. Drag (or the buttons) to turn it. */
+export function TurningBook({ f, binding = "hardback", ratio = 1.414 }: { f: BookFacts; binding?: "hardback" | "paperback"; ratio?: number }) {
+  const hard = binding === "hardback";
+  const w = 230, h = Math.round(Math.min(360, w * ratio));
+  const D = Math.min(52, (hard ? 22 : 12) + Math.round(f.pages / 5)); // thicker with more pages
+  const b = hard ? 3 : 1, ov = hard ? 5 : 0; // board thickness, overhang
+  const [angle, setAngle] = useState(28);
   const [still, setStill] = useState(false);
+  const [desk, setDesk] = useState(true);
   const drag = useRef<{ x: number; a: number } | null>(null);
   useEffect(() => { setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
-  const face = (s: CSSProperties): CSSProperties => ({ position: "absolute", backfaceVisibility: "hidden", ...s });
-  const edge = "repeating-linear-gradient(90deg,#f6f2e7 0 2px,#e2dccb 2px 3px)";
+  const face = (st: CSSProperties): CSSProperties => ({ position: "absolute", backfaceVisibility: "hidden", ...st });
+  const rad = (angle * Math.PI) / 180;
+  const shine = (side: 1 | -1) => { const c = Math.cos(rad) * side, sn = Math.sin(rad) * side; return `linear-gradient(${100 + sn * 30}deg,rgba(255,255,255,${Math.max(0, 0.10 + c * 0.08).toFixed(3)}),transparent 45%,rgba(0,0,0,${Math.max(0, 0.18 - c * 0.12).toFixed(3)}))`; };
+  const coverSurface = hard ? `${CLOTH}, #1b4332` : "#1d4535";
+  const tz = (z: number) => `translateZ(${z}px)`;
+
+  // The spine: hardback = a curve of thin strips; paperback = one flat face.
+  const segs = hard ? 12 : 1;
+  const bulge = hard ? Math.min(9, D * 0.22) : 0;
+  const pts = Array.from({ length: segs + 1 }, (_, i) => { const t = -Math.PI / 2 + (Math.PI * i) / segs; return { x: -w / 2 - bulge * Math.cos(t), z: (D / 2) * Math.sin(t) }; });
+  const strips = pts.slice(1).map((q, i) => {
+    const a = pts[i], dx = q.x - a.x, dz = q.z - a.z, len = Math.hypot(dx, dz);
+    let nx = dz, nz = -dx; if (nx > 0) { nx = -nx; nz = -nz; }
+    return { cx: (a.x + q.x) / 2, cz: (a.z + q.z) / 2, len, phi: (Math.atan2(nx, nz) * 180) / Math.PI, t: -Math.PI / 2 + (Math.PI * (i + 0.5)) / segs };
+  });
+  const spineLen = hard ? strips.reduce((t, x) => t + x.len, 0) : D;
+  let off = 0;
+
+  const spineArt = (
+    <div className="flex h-full flex-col items-center justify-between py-5" style={{ width: spineLen }}>
+      {hard ? <span className="h-px w-5 bg-[#c9a961] opacity-80" /> : <span className="h-px w-4 bg-[#c9a961]" />}
+      <span className="whitespace-nowrap font-serif text-[13px] text-[#efe6cc]" style={{ writingMode: "vertical-rl", textShadow: hard ? "0 -0.5px 0 rgba(0,0,0,.5)" : undefined }}>{f.title}</span>
+      <span className="rounded-[2px] bg-[#f3efe3] p-0.5 opacity-95"><Mark size={14} /></span>
+    </div>
+  );
+
   return (
-    <div className="flex flex-col items-center gap-5">
-      <div className="relative flex h-[400px] w-full touch-pan-y items-center justify-center" style={{ perspective: 1400 }}
+    <div className="flex w-full flex-col items-center gap-4">
+      <div className={`relative flex h-[420px] w-full touch-pan-y items-center justify-center overflow-hidden ${desk ? "rounded-[3px]" : ""}`} style={{ perspective: 1500, background: desk ? "linear-gradient(180deg,#ece6da 0%,#e4dccd 58%,transparent 58%), radial-gradient(120% 60% at 80% 0%,rgba(255,248,230,.9),transparent 60%)" : undefined }}
         onPointerDown={(e) => { drag.current = { x: e.clientX, a: angle }; (e.target as Element).setPointerCapture?.(e.pointerId); }}
         onPointerMove={(e) => { if (drag.current) setAngle(drag.current.a + (e.clientX - drag.current.x) * 0.6); }}
         onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
-        role="img" aria-label={`A drawing of your printed book, “${f.title}”. Drag sideways to turn it.`} data-testid="book-3d" data-angle={Math.round(angle)}>
-        <div className="absolute bottom-6 h-6 w-[260px] rounded-[50%] bg-black/25 blur-xl" aria-hidden="true" />
-        <div style={{ width: W, height: H, position: "relative", transformStyle: "preserve-3d", transform: `rotateX(-8deg) rotateY(${angle}deg)`, transition: drag.current || still ? "none" : "transform 900ms cubic-bezier(.2,.7,.2,1)", cursor: "grab" }}>
-          <div style={face({ inset: 0, transform: `translateZ(${D / 2}px)`, boxShadow: "inset 4px 0 6px rgba(0,0,0,.25)" })}><Cover f={f} /></div>
-          <div style={face({ inset: 0, transform: `rotateY(180deg) translateZ(${D / 2}px)` })}><Back f={f} /></div>
-          <div style={face({ width: D, height: H, left: (W - D) / 2, transform: `rotateY(-90deg) translateZ(${W / 2}px)`, background: "linear-gradient(90deg,#123024,#1f4d3a 45%,#143326)" })}>
-            <div className="flex h-full flex-col items-center justify-between py-4">
-              <span className="h-px w-5 bg-[#c9a961]" />
-              <span className="whitespace-nowrap font-serif text-[13px] text-[#f3efe3]" style={{ writingMode: "vertical-rl" }}>{f.title}</span>
-              <span className="rounded-[2px] bg-[#f3efe3] p-0.5"><Mark size={14} /></span>
-            </div>
+        role="img" aria-label={`A picture of your printed ${binding}, “${f.title}”. Drag sideways to turn it.`} data-testid="book-3d" data-angle={Math.round(angle)} data-binding={binding}>
+        {desk && <>
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-[58%]" style={{ background: "repeating-linear-gradient(178deg,rgba(90,60,30,.06) 0 2px,transparent 2px 9px), repeating-linear-gradient(181deg,rgba(255,255,255,.08) 0 1px,transparent 1px 13px), linear-gradient(180deg,#b98d5f,#a77b4f 60%,#946b43)" }} />
+          <div aria-hidden="true" className="absolute inset-x-0 top-[58%] h-[3px] bg-[#7d5a37]/60" />
+          <div aria-hidden="true" className="absolute right-[6%] top-[8%] h-[46%] w-[26%] rounded-[2px] border-[6px] border-[#f4efe6] bg-[linear-gradient(160deg,#dfe9ee,#c9d8df)] opacity-70 shadow-[inset_0_0_30px_rgba(255,255,255,.7)]" />
+        </>}
+        <div aria-hidden="true" className="absolute left-1/2 h-8 -translate-x-1/2 rounded-[50%] bg-black/40 blur-[14px]" style={{ width: w * 0.9 + Math.abs(Math.sin(rad)) * D, top: `calc(50% + ${h / 2 - 14}px)` }} />
+        <div style={{ width: w, height: h, position: "relative", transformStyle: "preserve-3d", transform: `rotateX(-6deg) rotateY(${angle}deg)`, transition: drag.current || still ? "none" : "transform 900ms cubic-bezier(.2,.7,.2,1)", cursor: "grab" }}>
+          {/* front board */}
+          <div style={face({ inset: 0, transform: tz(D / 2), background: coverSurface, borderRadius: hard ? "0 2px 2px 0" : 0, overflow: "hidden" })}>
+            <Cover f={f} flat />
+            <div className="pointer-events-none absolute inset-0" style={{ background: shine(1) }} />
+            {hard && <div className="pointer-events-none absolute inset-y-0 left-[9px] w-[5px]" style={{ background: "linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.10) 60%,rgba(0,0,0,.15))" }} />}
+            {!hard && <div className="pointer-events-none absolute inset-y-0 left-[7px] w-px bg-black/25" />}
           </div>
-          <div style={face({ width: D - 4, height: H - 8, top: 4, left: (W - D + 4) / 2, transform: `rotateY(90deg) translateZ(${W / 2 - 3}px)`, background: edge })} />
-          <div style={face({ width: W - 6, height: D - 4, left: 3, top: (H - D + 4) / 2, transform: `rotateX(90deg) translateZ(${H / 2 - 3}px)`, background: edge })} />
-          <div style={face({ width: W - 6, height: D - 4, left: 3, top: (H - D + 4) / 2, transform: `rotateX(-90deg) translateZ(${H / 2 - 3}px)`, background: edge })} />
+          {/* back board */}
+          <div style={face({ inset: 0, transform: `rotateY(180deg) ${tz(D / 2)}`, background: coverSurface, overflow: "hidden" })}>
+            <Back f={f} flat />
+            <div className="pointer-events-none absolute inset-0" style={{ background: shine(-1) }} />
+            {hard && <div className="pointer-events-none absolute inset-y-0 right-[9px] w-[5px]" style={{ background: "linear-gradient(270deg,rgba(0,0,0,.35),rgba(255,255,255,.10) 60%,rgba(0,0,0,.15))" }} />}
+          </div>
+          {/* spine */}
+          {hard ? strips.map((st, i) => { const o = off; off += st.len; const shade = 0.08 + Math.abs(Math.sin(st.t)) * 0.30 + Math.max(0, -Math.cos(rad + st.t)) * 0.12; return (
+            <div key={i} style={face({ width: st.len + 0.6, height: h, left: (w - st.len) / 2, transform: `translateX(${st.cx}px) ${tz(st.cz)} rotateY(${st.phi}deg)`, background: coverSurface, overflow: "hidden" })}>
+              <div style={{ position: "absolute", top: 0, left: -o, height: "100%" }}>{spineArt}</div>
+              <div className="absolute inset-0" style={{ background: `rgba(0,0,0,${shade.toFixed(3)})` }} />
+            </div>); })
+            : <div style={face({ width: D, height: h, left: (w - D) / 2, transform: `rotateY(-90deg) ${tz(w / 2)}`, background: coverSurface, overflow: "hidden" })}>{spineArt}<div className="absolute inset-0" style={{ background: shine(-1) }} /></div>}
+          {/* page block: fore-edge, head and tail, set in from the boards */}
+          <div style={face({ width: D - 2 * b, height: h - 2 * ov, top: ov, left: (w - (D - 2 * b)) / 2, transform: `rotateY(90deg) ${tz(w / 2 - ov)}`, background: PAPER_EDGE })} />
+          <div style={face({ width: w - ov - 1, height: D - 2 * b, left: 1, top: (h - (D - 2 * b)) / 2, transform: `rotateX(90deg) ${tz(h / 2 - ov)}`, background: PAPER_TOP })} />
+          <div style={face({ width: w - ov - 1, height: D - 2 * b, left: 1, top: (h - (D - 2 * b)) / 2, transform: `rotateX(-90deg) ${tz(h / 2 - ov)}`, background: PAPER_TOP })} />
+          {/* board edges (the thickness of the covers) */}
+          {[1, -1].map((side) => <div key={`r${side}`} style={face({ width: b, height: h, left: (w - b) / 2, transform: `${tz(side * (D / 2 - b / 2))} rotateY(90deg) ${tz(w / 2)}`, background: "#14352a" })} />)}
+          {[1, -1].flatMap((side) => [90, -90].map((rx) => <div key={`t${side}${rx}`} style={face({ width: w, height: b, top: (h - b) / 2, transform: `${tz(side * (D / 2 - b / 2))} rotateX(${rx}deg) ${tz(h / 2)}`, background: "#163a2d" })} />))}
         </div>
       </div>
-      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Turn the book">
+      <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Turn the book">
         {VIEWS.map(([id, label, a]) => (
           <button key={id} type="button" data-testid={`book-view-${id}`} className="min-h-10 rounded-[2px] border border-line bg-card px-4 text-sm text-ink2 hover:bg-hover" onClick={() => setAngle(a)}>{label}</button>
         ))}
+        <button type="button" aria-pressed={desk} className="min-h-10 px-3 text-sm text-muted underline underline-offset-4 hover:text-ink" onClick={() => setDesk((d) => !d)}>{desk ? "Plain background" : "On a desk"}</button>
       </div>
       <p className="text-[12px] text-muted">Drag the book to turn it.</p>
     </div>
