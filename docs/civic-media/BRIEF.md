@@ -29,18 +29,42 @@ We call this a **context leak**. Nobody is warned when it happens, and nobody is
 ## The idea
 
 CM doesn't silence anything for being silly, low-brow or "junk". Everything has a place. In return for that freedom,
-three things are asked:
+a few things are asked:
 
 1. **Makers label what they made.** Every post carries one of eight labels (the "frames"): Play, Story, Satire,
    Opinion, Persuasion, Advert, Instruction or Fact. Adverts and anything paid for say who paid.
 2. **Makers own how it travels.** Posting means agreeing: "I made this as ⟨frame⟩, and I take responsibility for how
    it travels."
-3. **Viewers say how they took it.** Under every post: "How did you take it?" One tap to say which frame you took it
-   as, plus optional quick questions (Would living by this make me better or worse off? If everyone took it this way,
-   would the world be better? How much of this would I want?).
+3. **Viewers rate it on the same scale.** Under every post: **"What is it?"** One tap to say which frame you think it
+   is. Then, optionally, "How did it land for you?" (sometimes people know a post is satire but still take it as fact)
+   and quick questions: would living by this make me better or worse off? If everyone took it this way, would the world
+   be better? How much of this would I want?
+4. **Moderators check a share of posts.** Trained, named moderators grade posts on the same eight frames. They grade a
+   random sample, plus posts that are flagged: a big gap between maker and readers, a "the label lies" report, or a post
+   that reaches lots of people.
 
-The gap between what the maker said and how people actually took it is shown openly on every post. That gap is the
-heart of CM.
+## Three marks on every post
+
+| Mark | Who | Like |
+|---|---|---|
+| **Made as** | The maker says what they made | The design value |
+| **Readers say** | The community says what it is | The measured value |
+| **Checked** | A moderator judges it against the standard | The inspector's verdict |
+
+For example: **Made as Story · Readers say Advert (84%) · Checked: Advert.**
+
+When all three agree, the label can be trusted. When they disagree, the gap is shown openly. That gap is the heart of
+CM.
+
+- **The maker's label always stays.** It's their claim and their responsibility. When the moderator and the readers
+  both disagree with it, the post shows **"Label disputed"** beside it. The maker can relabel it (which shows in the
+  label's history) or appeal once to a different moderator.
+- **Moderators are trained and checked.** They qualify through the reading practice on the sister site, Best in Class,
+  and they sometimes grade the same posts without seeing each other's grades, so their agreement is measured.
+- **Readers can't gang up on a post.** Each reader has a private reading score: how often their ratings match the
+  moderators' grades. Careful readers count for more. A readers' rating only counts as settled when people who usually
+  disagree with each other agree, and it isn't shown until enough people have rated (about 10), so a handful of votes
+  never looks like a verdict.
 
 ## The eight frames
 
@@ -64,9 +88,10 @@ The harder a frame lands, the more care it needs.
 **Viewers**
 - Browse everything, sorted onto eight shelves (one per frame), newest first. Topics (music, comedy, gaming, food,
   sport, news, learning, DIY, pets, nature, travel, style, everyday life) cut across all the shelves.
-- See the label on every post the whole time they're watching or reading, like a rating on a film, never a warning
-  you click past.
-- Answer "How did you take it?" before seeing anyone else's answers, then see how everyone took it.
+- See the label (all three marks) on every post the whole time they're watching or reading, like a rating on a film,
+  never a warning you click past.
+- Answer "What is it?" before seeing anyone else's answers, then see what everyone else said and what the moderator
+  found.
 - Set a **dose dial**: how much of each shelf they want per day (for example, no more than three adverts). When the
   dose is reached, that shelf folds away until tomorrow.
 
@@ -75,13 +100,17 @@ The harder a frame lands, the more care it needs.
 - Choose the frame, who it's for (all ages or 13+) and who paid, then tick the pledge.
 - Get a gentle nudge if their words look like a different frame ("This reads a bit like an advert. Is it really a
   story?"). It's a nudge, never a block.
-- Have one public score: their **label match**, meaning how often people took their posts the way they labelled them.
+- Have one public score: their **label match**, meaning how many of their checked or settled posts kept their label.
   It rewards honesty, not attention.
+- See which posts are disputed, and relabel or appeal.
 
-**The editor (moderation)**
-- Removes posts only for law and safety, never for being low quality.
-- Decides reports of **counterfeit labels**, meaning labels that lie, such as an advert labelled as a story. A lying
-  label is the one thing that costs a maker standing.
+**Moderators**
+- Grade a sample of posts, flagged posts and appeals on the eight frames, without seeing other grades first.
+- Decide reports of **counterfeit labels**, meaning labels that lie, such as an advert labelled as a story. A label
+  that's disputed and upheld again and again is the one thing that costs a maker standing. Relabelling straight away
+  never counts against them.
+- Remove posts only for law and safety, never for being low quality.
+- At first the moderator is the site's owner. Trained volunteers follow.
 
 ## Goals
 
@@ -96,6 +125,7 @@ The harder a frame lands, the more care it needs.
 
 **For society**
 - Make context leaks visible and measurable for the first time.
+- Show where makers, audiences and trained judges agree, and where they don't.
 - Show which kinds of content leak the most.
 - Build a public habit of labelling and reading honestly.
 

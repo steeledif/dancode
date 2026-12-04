@@ -8,8 +8,11 @@ the feel and the screens.
 ## 1. The job
 
 Design an original visual identity and the main screens for **CM**, an open social platform where anyone can post
-anything, every post carries an honest label saying what kind of thing it is (one of eight "frames"), and every
-viewer can say how they actually took it.
+anything. Every post is marked three times on the same scale of eight "frames":
+
+- the **maker's label** ("Made as")
+- the **community's rating** ("Readers say")
+- for some posts, a **moderator's grade** ("Checked")
 
 Tagline, long: **Value everything, we sort everything.** Tagline, short: **Value everything.** Name in use: **CM**
 (Civic Media in full).
@@ -39,10 +42,24 @@ mistake for YouTube or for Best in Class.
 
 ## 4. The big design challenges
 
-### 4.1 The label (the most important part)
-Every post shows its frame (Play, Story, Satire, Opinion, Persuasion, Advert, Instruction or Fact), who it's for
-(all ages or 13+), who paid for it if anyone did, and the maker's **label match** (for example, "93% label match").
+### 4.1 The label: three marks (the most important part)
+Every post carries three marks on the same scale of eight frames (Play, Story, Satire, Opinion, Persuasion, Advert,
+Instruction, Fact):
 
+| Mark | Who | Example | Notes |
+|---|---|---|---|
+| **Made as** | The maker | Made as Story | Always there |
+| **Readers say** | The community | Readers say Advert (84% of 74) | Shows "Not enough ratings yet" until about 10 people have rated |
+| **Checked** | A trained moderator | Checked: Advert | Only on posts a moderator has graded |
+
+The label also shows who the post is for (all ages or 13+), who paid for it if anyone did, and the maker's **label
+match** (for example, "93% label match").
+
+- **When the marks agree**, the label should feel solid and trustworthy.
+- **When they disagree**, the post shows **"Label disputed"**. It must be clear but never shaming; the maker can
+  relabel or appeal.
+- In most places the three marks must fit in a **compact form** (a thumbnail, a list row), with a fuller form when
+  tapped or on the post page.
 - It must be visible **the whole time** something is watched or read: on thumbnails, pinned in the player or reader,
   and in any full-screen or vertical view.
 - It must read as a proud marker or rating plate, never as a warning or cookie banner.
@@ -58,20 +75,26 @@ Every post shows its frame (Play, Story, Satire, Opinion, Persuasion, Advert, In
 - The current colours are a placeholder. Please propose your own set. The eight must stay distinct from each other,
   accessible in light and dark mode, and must not clash with the topic visuals.
 
-### 4.3 "How did you take it?"
+### 4.3 "What is it?" (the community rating)
 This is where other platforms put the like button. It should feel quick, satisfying and slightly fun:
 
-- one tap to choose the frame you took it as
+- one tap to choose which frame you think the post **is**
 - then optional quick extras, all skippable:
+  - **"How did it land for you?":** the frame you actually took it as. Sometimes people know a post is satire but
+    still take it as fact.
   - **me test:** better off / no different / worse off
   - **everyone test:** "Yes" or "A correction", where a correction asks for a short written note
   - **dose:** once is enough / now and then / often
 
-Other people's answers are hidden until you answer. Then comes a **reveal**: how everyone took it compared with the
-label, for example "62% took this as Play, as labelled; 30% as Opinion; 8% as Fact".
+Other people's answers are hidden until you answer. Then comes a **reveal** showing all three marks:
 
-If your answer differs from the label, the screen gently says that this is a "context leak" and is worth a second
-look. It must never feel like being told off. This reveal is a key moment, so please design it with care.
+- what the maker said
+- what readers say, for example "62% say Play, as labelled; 30% Opinion; 8% Fact"
+- the moderator's grade, if there is one
+
+If your answer differs from the label, the screen gently notes it. If how it landed for you differs from what you
+think it is, it gently says that this is a "context leak" and worth a second look. It must never feel like being told
+off. This reveal is a key moment, so please design it with care.
 
 ### 4.4 Home without ranking by popularity
 - Content is sorted onto **eight shelves**, one per frame, and filtered by **topic** (the parts of life listed above).
@@ -110,16 +133,21 @@ great, varies across topics and never looks like a template.
    take it?" before and after answering (the reveal), and "more from this shelf".
 4. **Create a post**, including the counterfeit nudge and the pledge.
 5. **You:**
-   - your posts
-   - your label match
-   - your readings ("you read 80% of posts as labelled")
+   - your posts and your label match
+   - any disputed labels, with relabel or appeal
+   - your ratings, plus your private reading score (how often your ratings match the moderators' grades)
    - the dose dial
 6. **How CM works:** the idea, the eight frames, the rules and what CM will never have.
 7. **Report a post:**
    - "the label lies" (counterfeit)
    - "it's illegal"
    - "it's dangerous"
-8. **Empty, loading and error states** for the above.
+8. **Moderator's grading screen:**
+   - a queue of posts to grade (a random sample, flagged posts and appeals)
+   - grade blind, without seeing other marks first, then add a short note
+   - see your agreement score with other moderators
+9. **Disputed label and appeal:** what the maker sees, and how they relabel or appeal once.
+10. **Empty, loading and error states** for the above.
 
 Optional:
 - a **vertical, full-screen viewing mode** for short videos, showing how the label survives there
@@ -170,16 +198,19 @@ All made up, with invented names:
   - "Keep Eastgate Library open: three reasons" (news)
   - "Why we think 16-year-olds should vote" (news)
 - **Advert:** "The serum that changed my mornings", paid for by Glowkind Ltd (style)
-- **A badly labelled post:** "How one candle saved my winter", labelled Story but 84% of people took it as an Advert
-  (a good example for the reveal and for a low label match)
+- **A badly labelled post:** "How one candle saved my winter", labelled Story. Readers say Advert (84% of 74), and a
+  moderator checked it: Advert. So it shows **Label disputed**: a good example for the reveal and for a low label match.
 - **Instruction:**
   - "Put up a shelf that actually stays up" (DIY)
   - "Bread for people who are scared of bread" (food)
 - **Fact:**
   - "Why there are two high tides a day, not one" (nature)
   - "Bees can count to about four, experiments suggest" (nature)
-- **A post that claims too much:** "Studies prove cold showers double your willpower", labelled Fact, but most
-  people took it as Persuasion
+- **A post that claims too much:** "Studies prove cold showers double your willpower", labelled Fact. Readers say
+  Persuasion (45%); it hasn't been checked yet.
+- **A new post with too few ratings:** any post with "Readers say: not enough ratings yet".
+- **Agreement:** "Put up a shelf that actually stays up": Made as Instruction · Readers say Instruction (94%) ·
+  Checked: Instruction.
 
 ## 9. What we'd like back
 
@@ -198,3 +229,5 @@ All made up, with invented names:
 - How can the eight-shelf home feel as lively as an algorithmic feed?
 - What does the "reveal" after "How did you take it?" look like at its best?
 - How can label match be shown as something to be proud of rather than a judgement?
+- How can three marks fit on a small thumbnail without clutter, and what does "Label disputed" look like so it's
+  clear but fair?

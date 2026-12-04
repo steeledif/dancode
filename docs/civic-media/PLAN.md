@@ -47,13 +47,70 @@ Open point for the owner: whether to show "Civic Media" in full anywhere, or onl
    who paid. The label is required; there is no "unlabelled".
 3. **Own it.** Posting means ticking: "I made this as ⟨frame⟩, and I take responsibility for how it travels."
 4. **The label stays on.** It is pinned to the post while it is on screen (a rating plate, not a warning you click past).
-5. **Readers say how they took it.** One tap for the frame they took it as; optionally the me test, the everyone test and
-   the dose. Private: only totals are shown, never who.
+5. **Three marks on the same scale** (owner, 4 Dec 2026; §4a): the maker's label, the community's rating and, for some
+   posts, a moderator's grade. Readers also say how it landed for them. Private: only totals are shown, never who.
 6. **Mislabelling is counterfeit.** A label that lies (an advert labelled story, persuasion labelled fact) is the only
-   thing that costs a creator standing. It is decided by the editor on a report, not by votes.
+   thing that costs a creator standing. It is decided by moderators (§4a), never by votes alone.
 7. **Removal only for law and safety.** Illegal or dangerous content is hidden or removed by the editor. Low value is
    never a reason.
 8. **Relabelling is allowed but logged**, and the log is public on the post ("relabelled once, from fact to opinion").
+
+## 4a. Three marks: maker, community, moderator (owner, 4 Dec 2026)
+
+One label from the maker is a claim. Three marks on the same scale (the eight frames) make it checkable, the way
+engineering checks a design value against a measured value and an inspector's verdict.
+
+| Mark | Who | The question | Like |
+|---|---|---|---|
+| **Made as** | The maker | "What did I make?" | The design value |
+| **Readers say** | The community | "What is this?" | The measured value |
+| **Checked** | A moderator | "What is this, judged against the standard?" | The inspector's verdict |
+
+All three agree: the label can be trusted. They disagree: the gap is the story.
+
+**Two different questions for readers.** "What is it?" (the community rating; checks the label is honest) is not the same
+as "How did it land for me?" (reception; measures context leaks: someone can take satire as fact by mistake, yet say it
+*is* satire when asked). The main one-tap question becomes **"What is it?"**; **"How did it land for you?"** stays as an
+optional second tap, with the me test, the everyone test and the dose after it.
+
+**Moderator grading**
+- **Not every post.** Moderators grade a random sample (so the numbers stay honest) plus posts that are flagged: a big gap
+  between the maker and the community, a "the label lies" report, or a post that reaches many people (the further it
+  reaches, the higher the standard).
+- **Trained and checked.** The qualification is Best in Class's reading practice (reaching "Careful reader"), plus CM's
+  own short course on the frames. Moderators also grade some of the same posts without seeing each other's grades, so
+  their agreement is measured; a moderator who drifts is re-trained. This is "interpretation as a taught, graded skill"
+  doing a real job.
+- **Named and appealable.** A grade shows which moderator made it (a moderator name, not a private identity). A maker can
+  appeal once; a second, different moderator decides.
+- **Who:** the owner at first, then trained volunteers (as Best in Class's curators), possibly paid later.
+
+**Protecting the community rating from a mob** (convergence, not majority)
+- **Reading score:** each reader's ratings are compared with moderator grades on checked posts. Careful readers count for
+  more; a reader's score is private to them.
+- **Bridging:** a community rating only counts as settled when people who usually disagree with each other agree (the
+  method behind X's Community Notes), so a group can't gang up on a post.
+- **Show the count:** "Readers say Advert (84% of 74)". Under a minimum number of ratings (say 10) it shows "Not enough
+  ratings yet", so three votes never look like a verdict.
+
+**When the marks disagree**
+- The maker's label always stays: it is their claim and their responsibility.
+- When the moderator's grade and the settled community rating both differ from the label, the post shows **"Label
+  disputed"** beside it. The maker can relabel (shown in the label's history) or appeal.
+- Disputed labels that are upheld, again and again, count as counterfeit: the only thing that lowers a maker's standing.
+  Relabelling straight away never counts against them.
+- **Label match** (the maker's public score) becomes: of their checked or settled posts, how many held their label.
+
+**On screen:** the label becomes a three-part mark, e.g. **Made as Story · Readers say Advert (84%) · Checked: Advert**,
+visible the whole time the post is open (design brief §4.1).
+
+**Later, not in version 1:** the same three marks could grade *how words are used* (precise, loose, stretched, inflated,
+weaponised), as on Best in Class. Version 1 sticks to the eight frames.
+
+**Database changes needed (stage 2/3, not yet written):** readers' "What is it?" rating beside "How did it land?" in
+`cm_readings`; a `cm_grades` table (post, moderator, frame, note, blind, at); `cm_moderators` (who, qualified on, agreement
+score); `cm_appeals`; reading scores and a bridging calculation for the settled community rating; `cm_post_stats` returning
+all three marks.
 
 ## 5. What people see
 
@@ -63,10 +120,12 @@ Open point for the owner: whether to show "Civic Media" in full anywhere, or onl
 - **The dose dial.** Each reader sets how much of each frame they want a day (e.g. Play up to 10, Advert none). CM stops
   showing a shelf when its dose is reached and says so. "Value everything" includes your time.
 - **The pinned label** on every post: frame, audience, who paid (if any), and the creator's label record.
-- **"How did you take it?"** under each post: the frame you took it as (one tap), then optional me test (better / same /
-  worse for me), everyone test (yes / a correction, with the correction written), and dose (once / sometimes / often).
-- **After answering, the gap:** a bar of how readers took it against the label ("62% took this as Play, as labelled;
-  30% as Opinion; 8% as Fact"). Shown only after you answer, so you aren't steered.
+- **"What is it?"** under each post: the frame you think it is (one tap). Then optional: "How did it land for you?" (the
+  frame you took it as), the me test (better / same / worse for me), the everyone test (yes / a correction, with the
+  correction written) and the dose (once / sometimes / often).
+- **After answering, the three marks:** the maker's label, what readers say ("84% of 74 say Advert") and the moderator's
+  grade if it has one. Shown only after you answer, so you aren't steered. "Label disputed" when the marks disagree.
+  (The browser preview still asks "How did you take it?"; it changes with stage 2.)
 - **Report:** illegal, unsafe, or counterfeit label.
 
 ### For a creator
@@ -75,11 +134,14 @@ Open point for the owner: whether to show "Civic Media" in full anywhere, or onl
 - **Counterfeit check before posting:** if the words look like a different frame (sales words in a "story", "studies
   show" in a "play" post), CM asks "Is this really ⟨frame⟩?" (a nudge, never a block). Loaded words get the "Which sense
   do you mean?" prompt from Best in Class.
-- **Label record:** across all your posts, how often readers took them as you labelled them. This is the creator's only
-  public score. It rewards honest labelling, not attention.
+- **Label match:** of your checked or settled posts, how many held their label (§4a). This is the creator's only public
+  score. It rewards honest labelling, not attention.
+- **Disputes and appeals:** see which posts are disputed, relabel, or appeal once to a different moderator.
 
 ### For the owner (the editor)
 - Reports queue (counterfeit, illegal, unsafe), hide/remove with a reason, label history.
+- **Grading queue:** the sample, the flagged posts and appeals; grade blind (without seeing other grades); moderators'
+  agreement scores; training and qualifying moderators.
 - The research view: leak rates per frame, per audience, over time; how practised readers differ. Totals only.
 
 ## 5a. The look (owner, 4 Dec 2026)
@@ -117,7 +179,7 @@ Class are the eight frames and their colours.
 | **0** | Plan (this file) and database rules (supabase/cm.sql, tested on Postgres 16) | — | Done |
 | **1** | **Front end that works in the browser alone:** shelves, pinned labels, dose dial, post form with pledge and counterfeit nudge, "How did you take it?", the gap bar, label record, the rules page. Posts and readings are kept in this browser only; the starter posts and the "other readers" totals are clearly marked as samples. | — | Building now |
 | **2** | **Accounts and real saving:** sign-in, posts, readings and reports saved; the gap from real readers; label records from real data. | CM's Supabase keys in Vercel | Project made 4 Dec; waits for cm.sql to be run and the keys |
-| **3** | **Editor tools:** reports queue, hide/remove, label history, research view. | Stage 2 | |
+| **3** | **Moderators and the three marks:** grading queue (sample, flagged, appeals), blind double-grading and agreement scores, moderator qualification, readers' reading scores, bridging for settled community ratings, "Label disputed", reports queue, hide/remove, label history, research view. | Stage 2 | |
 | **4** | **Safety and law before opening to the public** (below). | Owner decisions | |
 | **5** | **Own domain**, launch to a small invited group first, then open. | Domain, stage 4 | |
 | Later | Images and video (storage + moderation), creator profiles, reading-skill badges from Best in Class shown beside readings, open research exports. | | |
@@ -143,6 +205,9 @@ CM lets the public post, so it is a "user-to-user service" under the UK **Online
 4. Text and links only at launch, or images too? (Recommended: text and links; images later, with moderation.)
 5. The domain to buy.
 6. Who decides counterfeit reports at first: only the owner, or trusted Best in Class curators too?
+7. Moderators: who grades at first (only the owner?), when volunteers join, whether they are ever paid, and the
+   qualification level.
+8. The minimum number of ratings before a community rating shows (suggested 10).
 
 ## 10. What we will not build
 
