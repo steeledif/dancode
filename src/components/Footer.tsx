@@ -5,7 +5,7 @@ import { WelcomeLink } from "./Welcome";
 
 export default function Footer() {
   return (
-    <footer className="mt-auto">
+    <footer className="mt-auto print:hidden">
       <GreekKey />
       <div className="mx-auto grid max-w-[1240px] gap-8 px-4 py-10 sm:px-8 md:grid-cols-3">
         <div>

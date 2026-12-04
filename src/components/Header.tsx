@@ -29,7 +29,7 @@ export default function Header() {
   const studio = path.startsWith("/studio");
   const join = path.startsWith("/join");
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
+    <header className="print:hidden sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
       <div className="mx-auto grid max-w-[1240px] grid-cols-[1fr_auto] items-center gap-x-3 px-4 pt-2 sm:px-8 md:h-16 md:grid-cols-[1fr_auto_1fr] md:gap-6 md:pt-0">
         <Link href="/" aria-label="Best in Class, home" className="inline-flex items-center gap-3 justify-self-start no-underline md:col-start-1"><Logo size={24} /><span className="hidden font-serif text-[13px] italic text-muted xl:inline">A civil medium</span></Link>
         <nav aria-label="Main" className="col-span-2 row-start-2 flex items-center gap-6 overflow-x-auto md:col-span-1 md:col-start-2 md:row-start-1 md:gap-8">

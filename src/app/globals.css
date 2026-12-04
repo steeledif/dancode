@@ -67,3 +67,11 @@ html[data-mode="quiet"] *, html[data-mode="quiet"] *::before, html[data-mode="qu
 .dim-past [data-pic] { opacity: 0.7; }
 .dim-coming [data-pic] { opacity: 0.45; }
 .dim-past:hover [data-pic], .dim-coming:hover [data-pic], .dim-past:focus-within [data-pic], .dim-coming:focus-within [data-pic] { opacity: 1; }
+
+/* Printing (the commonplace book and study guides; owner, 4 Dec 2026): white paper, real page breaks. */
+@media print {
+  @page { size: A4; margin: 18mm 16mm; }
+  html, body { background: #fff !important; }
+  .book-break { break-before: page; }
+  .book-keep { break-inside: avoid; }
+}

@@ -62,7 +62,10 @@ export default function StudioView({ note }: { note?: string }) {
         <div>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[13px] text-muted">Click any note to open it in full: read, edit, share or delete it.</p>
-            <button type="button" className={btn.primary} onClick={() => setOpen(true)}>New note</button>
+            <span className="flex flex-wrap gap-3">
+              <Link href="/studio/book" className={btn.outline}>Print as a book</Link>
+              <button type="button" className={btn.primary} onClick={() => setOpen(true)}>New note</button>
+            </span>
           </div>
           <NotesBrowser start={note} />
         </div>

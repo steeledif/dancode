@@ -13,7 +13,7 @@ export function StudioButton() {
   if (open) return null;
   return (
     <button type="button" onClick={openStudio}
-      className="fixed bottom-5 right-5 z-40 flex min-h-12 items-center gap-2 rounded-full border border-ink bg-paper px-5 text-sm font-medium text-ink shadow-[0_10px_30px_-12px_rgba(24,24,27,0.45)] hover:bg-ink hover:text-paper">
+      className="print:hidden fixed bottom-5 right-5 z-40 flex min-h-12 items-center gap-2 rounded-full border border-ink bg-paper px-5 text-sm font-medium text-ink shadow-[0_10px_30px_-12px_rgba(24,24,27,0.45)] hover:bg-ink hover:text-paper">
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M3 2.5h8.5L13 4v9.5H3z" /><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3" /></svg>
       My Studio
       {started && <span className="h-2 w-2 rounded-full bg-sienna" aria-label="(an unfinished note)" />}
