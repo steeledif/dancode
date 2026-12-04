@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import ReadAloud from "./ReadAloud";
 import { useEffect, useState } from "react";
 import { pillarOf, conceptsOf } from "@/lib/content";
 import type { Item } from "@/lib/items";
@@ -121,7 +122,10 @@ export default function ItemView({ item }: { item: Item }) {
 
           {item.body.length > 0 && (
             <section>
-              <div className="kicker mb-3">{item.reading ? `The reading · ${item.reading}` : "About this"}</div>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="kicker">{item.reading ? `The reading · ${item.reading}` : "About this"}</div>
+                <ReadAloud text={[item.title, ...item.body].join(". ")} />
+              </div>
               <div className="flex flex-col gap-4 font-serif text-[18px] leading-[1.7]" {...cite}>
                 {item.body.map((para, i) => <p key={i} className="pretty">{para}</p>)}
               </div>

@@ -1,6 +1,7 @@
 "use client";
 // Reading one shared note, in its pillar's tint. Used by The Commons and by members' pages.
 // The flag sits alone in the corner, says what it does on hover, and asks before reporting.
+import ReadAloud from "./ReadAloud";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -91,6 +92,7 @@ export default function NoteReader({ n, prev, next, onGo, showVisit = true }: {
           <div className="kicker">Transcribed</div>
         </>
       )}
+      {n.format !== "Sketch" && <ReadAloud text={`${n.title}. ${n.body}`} className="self-start" />}
       <div data-cite="" data-cite-source={n.title} data-cite-author={name} data-cite-href={`/commons?note=${n.id}`} data-cite-self={n.self ? "true" : undefined}
         className={`pretty whitespace-pre-line font-serif text-[18px] leading-[1.7] text-poem ${n.format === "Poem" ? "text-center" : ""}`}>
         {n.body}
