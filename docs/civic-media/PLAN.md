@@ -55,6 +55,21 @@ Open point for the owner: whether to show "Civic Media" in full anywhere, or onl
    never a reason.
 8. **Relabelling is allowed but logged**, and the log is public on the post ("relabelled once, from fact to opinion").
 
+## 3a. The frames are a draft until locked (owner, 4 Dec 2026)
+
+The eight frames were drawn up quickly and need more thought, both what they are and how they are derived. They live in
+one place in the code (src/lib/reading.ts, shared by Best in Class and CM), so **until real ratings exist, changing
+them is easy** (cm.sql names them in its check rules; a two-minute edit before it is in use).
+
+- **Before the public opens:** change them freely, including during a private test. Nothing is lost.
+- **At launch:** lock them as **frames version 1**.
+- **After that:** a change makes version 2. Every label, rating and grade stores the version it was made against, and a
+  written mapping says how the old frames map to the new ones, so old and new data can still be compared honestly
+  (changing the scale mid-test would otherwise break the comparison CM exists to make).
+- **How to test a set of frames:** have people sort a pile of real posts without talking to each other. A frame people
+  keep disagreeing on isn't clear enough; one hardly ever used may not be needed; posts that fit nowhere mean one is
+  missing.
+
 ## 4a. Three marks: maker, community, moderator (owner, 4 Dec 2026)
 
 One label from the maker is a claim. Three marks on the same scale (the eight frames) make it checkable, the way

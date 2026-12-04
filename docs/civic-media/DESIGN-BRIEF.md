@@ -68,6 +68,10 @@ match** (for example, "93% label match").
 - If a post has been relabelled, the label says so.
 
 ### 4.2 The eight frames as a visual system
+**Important: the frames are a draft.** Their names, wording and even how many there are may change after testing with
+real people. Please design a frame system that works for **any set of roughly 6 to 10 frames**, so adding, removing or
+renaming one never means redesigning. Once the set is locked it won't change often.
+
 - Each frame needs its own colour **and** its own shape or icon, so a frame never relies on colour alone. This
   matters for colour-blind users and for small sizes.
 - There's an order from lightest to heaviest: Play → Story → Satire → Opinion → Persuasion → Advert → Instruction
