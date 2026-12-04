@@ -1,5 +1,5 @@
 // Anonymous counts for the owner's Numbers dashboard (owner, 4 Dec 2026; src/lib/counter.ts). Kept only once the
-// database is connected (site_counts in supabase/schema.sql); until then they are accepted and dropped.
+// database is connected (site_counts in "SQL Supabase/1-best-in-class.sql"); until then they are accepted and dropped.
 import { NextResponse } from "next/server";
 
 const KINDS = new Set(["visit", "page", "beat", "video_start", "video_finish", "watch", "note", "answer", "cite", "app_installed", "book_pdf", "event_interest", "club_join"]);

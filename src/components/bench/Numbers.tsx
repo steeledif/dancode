@@ -1,7 +1,7 @@
 "use client";
 // The owner's Numbers (owner, 4 Dec 2026): how many members, how long visits last, what gets watched and finished, and
 // which pillars hold people, so the owner knows where to put the work. Totals and averages only, nobody named, and
-// never shown to members. Real figures come from the database (numbers_summary in supabase/schema.sql); until it is
+// never shown to members. Real figures come from the database (numbers_summary in "SQL Supabase/1-best-in-class.sql"); until it is
 // connected, sample figures are shown and clearly marked.
 import { useEffect, useMemo, useState } from "react";
 import { CLASSES, PILLARS, WORKS, type PillarId } from "@/lib/content";

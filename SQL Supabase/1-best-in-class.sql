@@ -544,7 +544,4 @@ insert into public.pillars (id, n, name, short, colour, tint) values
   ('history', 5, 'History & Civilisation', 'History', '#9A3412', '#F2E9E3'),
   ('frontier', 6, 'The Frontier', 'Frontier', '#7A5A14', '#F0ECE1');
 
--- Private storage for sketches and voice notes: create a bucket called "notes" (not public) in Storage.
--- Files are kept at notes/<member id>/<file>; this policy lets each member reach only their own folder.
--- create policy "own files" on storage.objects for all using (bucket_id = 'notes' and (storage.foldername(name))[1] = auth.uid()::text)
---   with check (bucket_id = 'notes' and (storage.foldername(name))[1] = auth.uid()::text);
+-- Private storage for sketches and voice notes: see 3-storage.sql (run after making the "notes" bucket).

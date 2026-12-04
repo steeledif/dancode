@@ -1,7 +1,7 @@
 // CM (Civic Media) data and rules, shared by server and browser pages. The browser store is in cm.tsx.
 // CM (Civic Media): "Value everything, we sort everything." (owner, 4 Dec 2026; plan docs/civic-media/PLAN.md).
 // Stage 1: everything works in this browser alone. Your posts, your readings, your dose dial and your reports are kept
-// here (localStorage "cm-v1") until accounts arrive (supabase/cm.sql). The starter posts and the "other readers" totals
+// here (localStorage "cm-v1") until accounts arrive (SQL Supabase/2-cm.sql). The starter posts and the "other readers" totals
 // are made-up samples and say so on screen. Shared frames and wording come from src/lib/reading.ts.
 import { FRAMES, type FrameId } from "./reading";
 

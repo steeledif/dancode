@@ -199,7 +199,7 @@ docs/frame-lab/BRIEF.md. All sites share one Supabase project and one account pe
 
 | Stage | What | Needs | Status |
 |---|---|---|---|
-| **0** | Plan (this file) and database rules (supabase/cm.sql, tested on Postgres 16) | — | Done |
+| **0** | Plan (this file) and database rules (SQL Supabase/2-cm.sql, tested on Postgres 16) | — | Done |
 | **1** | **Front end that works in the browser alone:** shelves, pinned labels, dose dial, post form with pledge and counterfeit nudge, "How did you take it?", the gap bar, label record, the rules page. Posts and readings are kept in this browser only; the starter posts and the "other readers" totals are clearly marked as samples. | — | Building now |
 | **2** | **Accounts and real saving:** sign-in, posts, readings and reports saved; the gap from real readers; label records from real data. | CM's Supabase keys in Vercel | Project made 4 Dec; waits for cm.sql to be run and the keys |
 | **3** | **Moderators and the three marks:** grading queue (sample, flagged, appeals), blind double-grading and agreement scores, moderator qualification, readers' reading scores, bridging for settled community ratings, "Label disputed", reports queue, hide/remove, label history, research view. | Stage 2 | |

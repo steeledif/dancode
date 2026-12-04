@@ -1,5 +1,5 @@
 "use client";
-// CM's store (this browser only, until accounts arrive; supabase/cm.sql is the real one). Data and rules: cm-data.ts.
+// CM's store (this browser only, until accounts arrive; SQL Supabase/2-cm.sql is the real one). Data and rules: cm-data.ts.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { FrameId } from "./reading";
 import { SAMPLES, type Post, type Reading, type ReportReason, type Tally } from "./cm-data";
