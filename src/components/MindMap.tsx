@@ -3,10 +3,11 @@
 // Works are points in their pillar's region, joined by their pairings and the editors' links.
 // A point is explored once you've written a note about it; its neighbours come within reach; the rest stays faint.
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { WORKS, pillarOf, type PillarId, type Work, type Note } from "@/lib/content";
+import { useEffect, useMemo, useState } from "react";
+import { CONCEPTS, WORKS, pillarOf, type PillarId, type Work, type Note } from "@/lib/content";
 import src from "@/lib/sample-source.json";
 import { MediaSpot, useMedia } from "./Embed";
+import { PillarGlyph } from "./ui";
 
 type State = "ex" | "near" | "fog";
 
@@ -150,8 +151,61 @@ export default function MindMap({ notes }: { notes: Note[] }) {
           })()}
         </aside>
       </div>
+      <MindGaps explored={explored} edges={edges} onPick={setSel} />
       <p className="mt-4 text-[13px] text-muted">Private to you, and never compared with anyone else’s.</p>
     </div>
+  );
+}
+
+/** Mind Gaps (owner, 4 Dec 2026; ARCHITECTURE §11.1): a few gentle suggestions of where to go next. Always a
+ *  neighbour you haven't explored, usually in another pillar, with a one-line reason. Simple rules, no AI, no
+ *  streaks or nagging; it can be turned off. */
+function MindGaps({ explored, edges, onPick }: { explored: Set<string>; edges: [string, string][]; onPick: (id: string) => void }) {
+  const [off, setOff] = useState(false);
+  useEffect(() => { try { setOff(localStorage.getItem("bic-mindgaps-off") === "1"); } catch { /* fine */ } }, []);
+  const turn = (v: boolean) => { setOff(v); try { localStorage.setItem("bic-mindgaps-off", v ? "1" : "0"); } catch { /* fine */ } };
+  const gaps = useMemo(() => {
+    const seenPillars = new Set([...explored].map((id) => WORKS[id]?.pillar).filter(Boolean));
+    const out: { id: string; why: string; score: number }[] = [];
+    const add = (id: string, why: string, score: number) => { if (!explored.has(id) && WORKS[id] && !out.some((x) => x.id === id)) out.push({ id, why, score }); };
+    // 1. Concept threads you've begun: the same idea in a pillar you haven't explored yet.
+    CONCEPTS.forEach((c) => {
+      const mine = c.works.filter((w) => explored.has(w));
+      if (!mine.length) return;
+      const from = [...new Set(mine.map((w) => pillarOf(WORKS[w].pillar).short))].join(" and ");
+      c.works.forEach((w) => { const p = WORKS[w]?.pillar; if (p && !seenPillars.has(p)) add(w, `You’ve written about ${c.name.toLowerCase()} from ${from}. ${pillarOf(p).name} has a work on it.`, 3); });
+    });
+    // 2. Neighbours on the map, in another pillar.
+    edges.forEach(([a, b]) => {
+      const [from, to] = explored.has(a) ? [a, b] : explored.has(b) ? [b, a] : [null, null];
+      if (!from || !to || explored.has(to)) return;
+      const pf = WORKS[from]?.pillar, pt = WORKS[to]?.pillar;
+      if (pf && pt && pf !== pt) add(to, `It sits next to “${WORKS[from].title}”, seen from ${pillarOf(pt).name}.`, seenPillars.has(pt) ? 1 : 2);
+    });
+    return out.sort((x, y) => y.score - x.score).slice(0, 3);
+  }, [explored, edges]);
+  if (off) return <p className="mt-4 text-[13px] text-muted">Mind Gaps are off. <button type="button" className="underline underline-offset-4" onClick={() => turn(false)}>Turn them on</button></p>;
+  return (
+    <section aria-labelledby="gaps-h" className="mt-6 border border-line bg-sheet p-5">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
+        <h3 id="gaps-h" className="font-serif text-xl font-normal">Mind Gaps</h3>
+        <button type="button" className="text-[13px] text-muted underline underline-offset-4 hover:text-ink" onClick={() => turn(true)}>Turn off</button>
+      </div>
+      {gaps.length === 0 ? <p className="text-sm text-ink2">Write about a work or two and gentle suggestions will appear here: always across to another pillar, never more of the same.</p> : (
+        <ul className="flex flex-col gap-3">
+          {gaps.map((g) => { const w = WORKS[g.id]; const p = pillarOf(w.pillar); return (
+            <li key={g.id} className="grid gap-x-4 gap-y-1 border-t border-line pt-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+              <div>
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: p.colour }}><PillarGlyph id={w.pillar} size={9} />{p.short}</span>
+                <Link href={`/work/${w.id}`} className="font-serif text-lg hover:underline hover:underline-offset-4">{w.title}</Link>
+                <p className="text-[13px] text-ink2">{g.why}</p>
+              </div>
+              <button type="button" className="justify-self-start text-[13px] text-green underline underline-offset-4 sm:justify-self-end" onClick={() => onPick(g.id)}>Show on the map</button>
+            </li>
+          ); })}
+        </ul>
+      )}
+    </section>
   );
 }
 
