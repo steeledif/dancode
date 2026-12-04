@@ -6,10 +6,17 @@ Classmate opens by itself at 6 notes across 3 pillars in 2 formats; sharing and 
 letters need 50 words to start and 20 to reply, wait for a reply, and respect the daily limit, blocks and Letters off;
 under-18s always have Letters off; private notes, citations and letters are seen only by the people involved).
 
+## One database for every site (owner, 4 Dec 2026)
+
+Best in Class (with Interpretation School, the Frame Lab and the Sorting Room) and CM share **one** Supabase project and
+one account per person. `memberships` (in `schema.sql`) records which sites each person has joined. Run the files in this
+order: **`schema.sql`, then `cm.sql`.** Tested together on Postgres 16.
+
 ## Setting it up (once)
 
-1. In Supabase, create a project in the **London (eu-west-2)** region, with Data API on and RLS on new tables on.
-2. Open **SQL Editor → New query**, paste the whole of `schema.sql`, press **Run**.
+1. Use the project already made (London region, Data API on, RLS on new tables on).
+2. Open **SQL Editor → New query**, paste the whole of `schema.sql`, press **Run**. Then a new query with the whole of
+   `cm.sql`, and **Run**.
 3. In **Storage**, create a bucket called `notes` (not public), then run the commented-out policy at the end of `schema.sql`.
 4. Make yourself the editor: after signing up on the site, run
    `update profiles set is_editor = true where id = '<your user id>';` (Authentication → Users shows the id).

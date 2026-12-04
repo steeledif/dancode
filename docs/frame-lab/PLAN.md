@@ -7,7 +7,8 @@ Owner's idea, 4 December 2026. The step between Best in Class and CM (docs/civic
 - **The Sorting Room (Part 2):** once the frames are settled, moderators learn the standard, practise, qualify and stay
   checked. The name ties to CM's tagline: *we sort everything*. Moderators are the sorters.
 
-Both live **inside Best in Class**, where the members are, with their Best in Class accounts.
+Both live **inside Best in Class**, where the members are, with their Best in Class accounts. **Adults only (18+) and open
+to every member** (owner, 4 Dec 2026). Both are also part of **Interpretation School** (§4a).
 
 ---
 
@@ -113,10 +114,29 @@ Same engine, but every clip has a right answer.
 set and case book; volunteers are invited later, when the owner decides, starting with the Frame Lab's most reliable
 sorters.
 
+## 4a. Part of Interpretation School (owner, 4 Dec 2026)
+
+Interpretation School is Best in Class's teaching of reading as a taught, graded skill (the starred idea in
+docs/ideas/concepts-and-context.md; today it starts as "How to read anything" and the Reading practice). The Frame Lab
+and the Sorting Room belong inside it:
+
+| Interpretation School | What it is | Who |
+|---|---|---|
+| **Learn** | How to read anything: the stack, the frames, the six steps | Everyone |
+| **Practise** | Reading practice (written passages) and, once frames version 1 is locked, **sorting clips with feedback** against the gold set and case book | Everyone |
+| **The Frame Lab** | Research mode: sorting clips with no right answer yet, to find the frames | Everyone 18+ |
+| **The Sorting Room** | The top level: qualifying to moderate CM | Invited, 18+ |
+
+So there are two versions of the same sorting: **the Frame Lab** (research, before the frames are settled; answers
+shape the frames) and **a learning version** in Interpretation School (after; each clip has a gold answer and a reason,
+and it counts towards your reading level). The clips, the gold set and the case book are shared. Reading levels
+(Starting out, Finding your feet, Steady reader, Careful reader) run through it, and Careful reader is the step before
+the Sorting Room.
+
 ## 5. Accounts and the shared database
 
-One Supabase project for Best in Class, the Frame Lab, the Sorting Room and CM (the project the owner made, renamed to
-something neutral). One account per person; a **memberships** list says which sites they've joined (invited, joined,
+One Supabase project for Best in Class (with Interpretation School, the Frame Lab and the Sorting Room) and CM: the
+project the owner made, kept together for good (owner, 4 Dec 2026). One account per person; a **memberships** list says which sites they've joined (invited, joined,
 declined, left). Joining CM is one tap but always the person's own choice (UK GDPR: a different use of their data).
 Each site's data stays separate by the database's privacy rules and is kept in clearly separate tables, so CM can move to
 its own project later if it outgrows the shared one, with Best in Class's login as "Continue with Best in Class".
@@ -130,7 +150,7 @@ Results are read only as totals, never who sorted what.
 
 - A clear first screen: what the Frame Lab is for, that answers are used anonymously to design CM, that you can stop any
   time and delete your answers. A tick to agree.
-- Age: **16+ or 18+** (decision for the owner; 18+ is simplest for research consent).
+- Age: **18+** (owner, 4 Dec 2026). Checked against the age given when joining Best in Class.
 - YouTube clips are shown through YouTube's own player (allowed); nothing is downloaded or copied.
 - Typed words ("None of these fit" names, "why?" notes) are short and checked by the owner before showing anywhere.
 
@@ -147,8 +167,8 @@ Results are read only as totals, never who sorted what.
 
 ## 8. Decisions for the owner
 
-1. Age: 16+ or 18+?
-2. Open to every Best in Class member, or invited members first?
+1. ~~Age?~~ **Decided 4 Dec 2026: 18+.**
+2. ~~Who can join?~~ **Decided 4 Dec 2026: open to every Best in Class member (18+).**
 3. Clip sources: YouTube clips, our own made-up posts, Best in Class videos, or all three?
 4. The Sorting Room pass mark (suggested 80%).
 5. A small thank-you for Frame Lab helpers (a profile line is suggested; nothing that could feel like payment for answers).

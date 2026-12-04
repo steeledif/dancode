@@ -1,6 +1,6 @@
 -- CM (Civic Media): "Value everything, we sort everything." The open sister platform (docs/civic-media/PLAN.md).
--- Works either way: in CM's own Supabase project on its own (owner, 4 Dec 2026: CM has its own project), or after
--- schema.sql in Best in Class's project. SQL Editor → New query → paste all → Run, once.
+-- Run AFTER schema.sql, in the one shared project (owner, 4 Dec 2026: one database for every site, one account per
+-- person). SQL Editor → New query → paste all → Run, once. (It can also run on its own, which is how it was tested.)
 -- Every table has Row Level Security on. Readers' readings are private; only totals are ever shown.
 
 create extension if not exists pgcrypto;

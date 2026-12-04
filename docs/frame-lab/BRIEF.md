@@ -16,7 +16,7 @@ drafted quickly; this is how we test them, fix them and name them properly, usin
 
 ## Part 1: The Frame Lab (finding the frames)
 
-For any Best in Class member who wants to help (16+ or 18+, to be decided). Really easy: a clip pops up, you tap, the next
+Open to every Best in Class member aged 18 or over. Really easy: a clip pops up, you tap, the next
 one slides in. About two minutes for a round of 10.
 
 **Four kinds of task**
@@ -46,6 +46,13 @@ moderator is the site's owner, who uses it to build the standard.
 4. **The case book:** every hard case, with the ruling and why. Together with the gold set, it defines each frame.
 5. **Stay checked:** once moderating on CM, gold clips appear now and then unannounced; drifting means a refresher, not
    a punishment.
+
+## Part of Interpretation School
+
+Both belong to **Interpretation School**, Best in Class's teaching of reading as a skill you can learn and be graded on.
+The Frame Lab is its research side (finding the frames). Once the frames are settled, the same clip sorting becomes a
+**learning version** for everyone, with a right answer and a reason after each clip, counting towards your reading level.
+The Sorting Room is the top level, where readers qualify to moderate CM.
 
 ## How it should feel
 

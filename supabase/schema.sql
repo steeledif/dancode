@@ -500,6 +500,40 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.numbers_summary(int) from public, anon, authenticated;
 
+-- ───────────────────────── Which sites someone has joined ─────────────────────────
+-- Owner, 4 Dec 2026: one shared database and one account per person for every site (Best in Class, its Interpretation
+-- School with the Frame Lab and Sorting Room, and CM). Joining another site is one tap, but always the person's choice.
+
+create table public.memberships (
+  member_id  uuid not null references public.profiles on delete cascade,
+  site       text not null check (site in ('bic','frame-lab','sorting-room','cm')),
+  status     text not null default 'joined' check (status in ('invited','joined','declined','left')),
+  changed_at timestamptz not null default now(),
+  primary key (member_id, site)
+);
+alter table public.memberships enable row level security;
+
+-- Members join, decline or leave for themselves. Invitations and the Sorting Room are for the editor to give.
+create or replace function public.guard_membership() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_editor() then new.changed_at := now(); return new; end if;
+  if new.status = 'invited' then raise exception 'Only the editor sends invitations'; end if;
+  if new.site = 'sorting-room' and new.status = 'joined' and not exists (
+       select 1 from memberships where member_id = new.member_id and site = 'sorting-room' and status = 'invited') then
+    raise exception 'The Sorting Room is by invitation'; end if;
+  if new.site in ('frame-lab','sorting-room') and new.status = 'joined'
+     and (select age_band from profiles where id = new.member_id) <> '18+' then
+    raise exception 'The Frame Lab and the Sorting Room are for adults (18+)'; end if;
+  new.changed_at := now();
+  return new;
+end $$;
+create trigger memberships_guard before insert or update on public.memberships for each row execute function public.guard_membership();
+
+create policy "see your memberships" on public.memberships for select using (member_id = auth.uid() or public.is_editor());
+create policy "join or decline" on public.memberships for insert with check (member_id = auth.uid() or public.is_editor());
+create policy "change your membership" on public.memberships for update using (member_id = auth.uid() or public.is_editor());
+create policy "editor removes" on public.memberships for delete using (public.is_editor());
+
 -- ───────────────────────── Starting content ─────────────────────────
 
 insert into public.pillars (id, n, name, short, colour, tint) values

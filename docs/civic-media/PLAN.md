@@ -176,12 +176,11 @@ Class are the eight frames and their colours.
 
 ## 6. How it fits with Best in Class
 
-- **Same code, its own database.** The owner made CM its own Supabase project (4 Dec 2026), so CM's posts, readers and
-  sign-ins are kept apart from Best in Class's. supabase/cm.sql sets it up on its own (it makes a small `profiles`
-  table of its own). Its keys go into Vercel under CM's own names: `CM_SUPABASE_URL`, `CM_SUPABASE_ANON_KEY` and
-  (marked Sensitive) `CM_SUPABASE_SERVICE_ROLE_KEY`, so they never mix with Best in Class's. One sign-in for both sites
-  can come later if wanted. Note: Supabase's free plan allows two active projects per organisation; ProBits and CM
-  now use both, so Best in Class's own project will need a paid plan, a second organisation, or to share CM's.
+- **Same code, one shared database (owner, 4 Dec 2026).** Best in Class, the Frame Lab, the Sorting Room and CM all use
+  one Supabase project (the one the owner made), with one set of keys in Vercel (`NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). One account per person; a `memberships` list says which
+  sites they have joined (joining CM is one tap, always their choice). Each site's data sits in its own tables (CM's start
+  `cm_`), so CM could be given a project of its own later if it ever outgrew the shared one.
 - **Its own look and address.** CM has its own header, colours and footer; Best in Class's menus never appear inside it.
   At first it lives at `/cm` on the Best in Class site; once the owner buys a domain, the domain points at the same
   site and is sent to `/cm` (a small rewrite). No second Vercel project needed.
