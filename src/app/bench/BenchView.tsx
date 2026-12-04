@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Kicker, PillarGlyph, SectionBar, btn, chipClass, tint } from "@/components/ui";
 import { REVEAL_SOUNDS, YOU, edLiveLarge, newId, revealFile, useBench, type PlannedEditorial } from "@/lib/bench";
 import {
-  CLASSES, EDITORIALS, EVIDENCE, MEMBERS, PILLARS, SHARED, WORKS, dayMonth, endOf, fullDate, pillarOf,
+  CLASSES, CONCEPTS, EDITORIALS, EVIDENCE, MEMBERS, PILLARS, SHARED, WORKS, dayMonth, endOf, fullDate, pillarOf,
   type ClassItem, type Evidence, type PillarId,
   done,
 } from "@/lib/content";
@@ -17,7 +17,7 @@ const input = "min-h-10 border border-line bg-card px-3 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
 const TABS = [
   ["editorials", "Editorials"], ["suggest", "Suggest works"], ["tags", "Pillars & tags"], ["margin", "Community Margin"], ["classes", "Lectures"],
-  ["review", "Review"], ["fellows", "Fellows & Hosts"], ["moderation", "Moderation"], ["reveal", "Logo reveal"], ["settings", "Settings"],
+  ["review", "Review"], ["fellows", "Fellows & Hosts"], ["moderation", "Moderation"], ["reveal", "Logo reveal"], ["health", "Health check"], ["settings", "Settings"],
 ] as const;
 /** The five curator jobs (owner, 30 Nov 2026). The editor sees everything except "Suggest works", which is the curator's form. */
 const CURATOR_TABS = ["review", "moderation", "suggest", "classes", "margin", "tags"];
@@ -82,6 +82,7 @@ export default function BenchView() {
           {tab === "fellows" && <Fellows />}
           {tab === "moderation" && <Moderation />}
           {tab === "reveal" && <Reveal />}
+          {tab === "health" && <Health />}
           {tab === "settings" && <Settings />}
         </>
       )}
@@ -625,6 +626,84 @@ function Suggestions() {
           ) : <span className="text-sm text-muted">{x.status === "accepted" ? "Accepted" : "Set aside"}</span>}
         </div>
       ))}
+    </Section>
+  );
+}
+
+/* ---------- Health check (owner, 4 Dec 2026) ---------- */
+
+type Issue = { where: string; what: string; href?: string };
+
+/** Everything in the library that needs a look: missing prompts, mechanisms or evidence, works without a video or a
+ *  reading, Doorways the wrong length, broken links between things, and (on request) video links that no longer work. */
+function Health() {
+  const b = useBench();
+  const [links, setLinks] = useState<{ url: string; ok: boolean; why?: string; title: string }[] | null>(null);
+  const [checking, setChecking] = useState(false);
+  const groups: [string, Issue[]][] = [];
+  const add = (g: string, i: Issue) => { const x = groups.find(([k]) => k === g); if (x) x[1].push(i); else groups.push([g, [i]]); };
+  Object.values(WORKS).forEach((w) => {
+    if (!w.prompt?.trim()) add("Works missing a prompt", { where: w.title, what: "No effort prompt to write about afterwards.", href: `/work/${w.id}` });
+    if (!w.mechanism?.trim()) add("Works missing the mechanism", { where: w.title, what: "No “mechanism, in brief”.", href: `/work/${w.id}` });
+    if (!EVIDENCE[w.ev]) add("Works without an evidence level", { where: w.title, what: "No evidence level set.", href: `/work/${w.id}` });
+    if (!w.video && !w.body?.length && !w.frontier) add("Works with nothing to watch or read", { where: w.title, what: "Neither a video nor a reading.", href: `/work/${w.id}` });
+    if (w.video && (w.video.doorway[1] - w.video.doorway[0] < 120 || w.video.doorway[1] - w.video.doorway[0] > 240)) add("Doorways the wrong length", { where: w.title, what: "The Doorway should be 2 to 4 minutes.", href: `/work/${w.id}` });
+    if (w.pairing && !WORKS[w.pairing.id]) add("Broken links between things", { where: w.title, what: `Paired with “${w.pairing.id}”, which doesn’t exist.`, href: `/work/${w.id}` });
+  });
+  b.allClasses.filter((c) => !c.comingSoon).forEach((c) => {
+    if (!c.prompt?.trim()) add("Classes missing a prompt", { where: c.title, what: "No effort prompt.", href: `/class/${c.id}` });
+    if (!c.mechanism?.trim()) add("Classes missing the mechanism", { where: c.title, what: "No “mechanism, in brief”.", href: `/class/${c.id}` });
+    if (c.credit && !c.thumb) add("Imported classes without a thumbnail", { where: c.title, what: "Make one in Lectures → Thumbnails.", href: `/class/${c.id}` });
+  });
+  EDITORIALS.forEach((e) => e.chapters.forEach((ch) => ch.works.forEach((id) => { if (!WORKS[id]) add("Broken links between things", { where: `Issue ${e.issue}, chapter ${ch.n}`, what: `Lists “${id}”, which doesn’t exist.` }); })));
+  CONCEPTS.forEach((c) => [...c.works, ...c.classes].forEach((id) => { if (!WORKS[id] && !CLASSES.some((x) => x.id === id)) add("Broken links between things", { where: `Concept thread: ${c.name}`, what: `Lists “${id}”, which doesn’t exist.`, href: `/concepts/${c.id}` }); }));
+  b.queue.forEach((q) => {
+    const sum = q.pieces.reduce((n, p) => n + (p.end - p.start), 0);
+    if (!q.pieces.length) add("Queued lectures not ready", { where: q.title, what: "No Doorway yet." });
+    else if (sum < 120 || sum > 240) add("Queued lectures not ready", { where: q.title, what: "Doorway isn’t 2 to 4 minutes yet." });
+    if (!q.topicId || !q.prompt.trim() || !q.mechanism.trim()) add("Queued lectures not ready", { where: q.title, what: "Topic, prompt or mechanism still to add." });
+  });
+  const linkList = [
+    ...b.queue.map((q) => ({ title: q.title, url: q.videoId.startsWith("yt-") ? `https://www.youtube.com/watch?v=${q.videoId.slice(3)}` : q.media?.file ?? q.media?.page ?? "" })),
+    ...b.imported.filter((c) => c.body[0]?.startsWith("Watch it where it lives: ")).map((c) => ({ title: c.title, url: c.body[0].replace("Watch it where it lives: ", "") })),
+  ].filter((x) => /^https?:/.test(x.url));
+  const runLinks = async () => {
+    setChecking(true);
+    try {
+      const r = await fetch("/api/linkcheck", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ urls: linkList.map((x) => x.url) }) });
+      const j = await r.json() as { results: { url: string; ok: boolean; why?: string }[] };
+      setLinks(j.results.map((x) => ({ ...x, title: linkList.find((l) => l.url === x.url)?.title ?? x.url })));
+    } catch { setLinks([]); }
+    setChecking(false);
+  };
+  const total = groups.reduce((n, [, l]) => n + l.length, 0);
+  return (
+    <Section title="Health check" colour={pillarOf("medicine").colour} note="What in the library needs a look. Nothing here is hidden from members by itself; it’s a list for the editor.">
+      <p className="mb-6 font-serif text-xl">{total ? `${total} ${total === 1 ? "thing" : "things"} to look at.` : "All clear: nothing missing in the library."}</p>
+      {groups.map(([g, list]) => (
+        <div key={g} className="mb-6">
+          <Kicker className="mb-1">{g} · {list.length}</Kicker>
+          {list.map((i, k) => (
+            <div key={k} className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line py-2.5 text-sm">
+              <span><span className="font-medium">{i.where}</span> <span className="text-ink2">· {i.what}</span></span>
+              {i.href && <Link href={i.href} className="text-[13px] text-green underline underline-offset-4">Open</Link>}
+            </div>
+          ))}
+        </div>
+      ))}
+      <div className="mt-8 border border-line bg-sheet p-5">
+        <h3 className="mb-1 font-serif text-xl font-normal">Video links</h3>
+        <p className="mb-3 text-[13px] text-muted">Checks that each queued and imported lecture still plays: YouTube through its public check (no key, no daily allowance), others with a light request. {linkList.length} {linkList.length === 1 ? "link" : "links"} to check.</p>
+        <button type="button" className={btn.outline} disabled={checking || !linkList.length} onClick={runLinks}>{checking ? "Checking…" : "Check the links"}</button>
+        {links && (links.length === 0 ? <p className="mt-3 text-sm text-muted">Nothing could be checked.</p> : (
+          <ul className="mt-4">{links.map((l) => (
+            <li key={l.url} className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line py-2 text-sm">
+              <span className="min-w-0 truncate">{l.title}</span>
+              <span className={l.ok ? "text-green" : "text-sienna"}>{l.ok ? "✓ Plays" : `✕ ${l.why}`}</span>
+            </li>
+          ))}</ul>
+        ))}
+      </div>
     </Section>
   );
 }
