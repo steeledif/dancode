@@ -83,14 +83,16 @@ optional second tap, with the me test, the everyone test and the dose after it.
   doing a real job.
 - **Named and appealable.** A grade shows which moderator made it (a moderator name, not a private identity). A maker can
   appeal once; a second, different moderator decides.
-- **Who:** the owner at first, then trained volunteers (as Best in Class's curators), possibly paid later.
+- **Who (decided by the owner, 4 Dec 2026):** only the owner at first. Trained volunteers (as Best in Class's curators) come
+  later, when the owner decides. Until there are two or more moderators, blind double-grading and agreement scores wait,
+  and an appeal goes back to the owner for a second look.
 
 **Protecting the community rating from a mob** (convergence, not majority)
 - **Reading score:** each reader's ratings are compared with moderator grades on checked posts. Careful readers count for
   more; a reader's score is private to them.
 - **Bridging:** a community rating only counts as settled when people who usually disagree with each other agree (the
   method behind X's Community Notes), so a group can't gang up on a post.
-- **Show the count:** "Readers say Advert (84% of 74)". Under a minimum number of ratings (say 10) it shows "Not enough
+- **Show the count:** "Readers say Advert (84% of 74)". Under 10 ratings (decided by the owner, 4 Dec 2026) it shows "Not enough
   ratings yet", so three votes never look like a verdict.
 
 **When the marks disagree**
@@ -204,10 +206,10 @@ CM lets the public post, so it is a "user-to-user service" under the UK **Online
 3. Minimum age: 13, as Best in Class, or 16 for an open platform? (Recommended: 16 at launch.)
 4. Text and links only at launch, or images too? (Recommended: text and links; images later, with moderation.)
 5. The domain to buy.
-6. Who decides counterfeit reports at first: only the owner, or trusted Best in Class curators too?
-7. Moderators: who grades at first (only the owner?), when volunteers join, whether they are ever paid, and the
-   qualification level.
-8. The minimum number of ratings before a community rating shows (suggested 10).
+6. ~~Who decides counterfeit reports at first?~~ **Decided 4 Dec 2026: only the owner.**
+7. ~~Who moderates at first?~~ **Decided 4 Dec 2026: only the owner.** Still open for later: when volunteers join, whether they are
+   ever paid, and the qualification level.
+8. ~~Minimum ratings before a community rating shows?~~ **Decided 4 Dec 2026: 10.**
 
 ## 10. What we will not build
 

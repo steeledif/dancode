@@ -49,7 +49,7 @@ Instruction, Fact):
 | Mark | Who | Example | Notes |
 |---|---|---|---|
 | **Made as** | The maker | Made as Story | Always there |
-| **Readers say** | The community | Readers say Advert (84% of 74) | Shows "Not enough ratings yet" until about 10 people have rated |
+| **Readers say** | The community | Readers say Advert (84% of 74) | Shows "Not enough ratings yet" until 10 people have rated |
 | **Checked** | A trained moderator | Checked: Advert | Only on posts a moderator has graded |
 
 The label also shows who the post is for (all ages or 13+), who paid for it if anyone did, and the maker's **label
@@ -145,7 +145,8 @@ great, varies across topics and never looks like a template.
 8. **Moderator's grading screen:**
    - a queue of posts to grade (a random sample, flagged posts and appeals)
    - grade blind, without seeing other marks first, then add a short note
-   - see your agreement score with other moderators
+   - see your agreement score with other moderators (later: at first there is only one moderator, the site's owner,
+     so design for one person first)
 9. **Disputed label and appeal:** what the maker sees, and how they relabel or appeal once.
 10. **Empty, loading and error states** for the above.
 

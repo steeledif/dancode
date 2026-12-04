@@ -63,7 +63,7 @@ CM.
   and they sometimes grade the same posts without seeing each other's grades, so their agreement is measured.
 - **Readers can't gang up on a post.** Each reader has a private reading score: how often their ratings match the
   moderators' grades. Careful readers count for more. A readers' rating only counts as settled when people who usually
-  disagree with each other agree, and it isn't shown until enough people have rated (about 10), so a handful of votes
+  disagree with each other agree, and it isn't shown until enough people have rated (10), so a handful of votes
   never looks like a verdict.
 
 ## The eight frames
@@ -110,7 +110,7 @@ The harder a frame lands, the more care it needs.
   that's disputed and upheld again and again is the one thing that costs a maker standing. Relabelling straight away
   never counts against them.
 - Remove posts only for law and safety, never for being low quality.
-- At first the moderator is the site's owner. Trained volunteers follow.
+- At first the only moderator is the site's owner. Trained volunteers may follow later.
 
 ## Goals
 
