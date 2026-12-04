@@ -11,33 +11,45 @@ export type BookFacts = {
   parts: { title: string; count: number }[];
   sample?: { kicker: string; title: string; body: string; source?: string; colour: string; poem?: boolean };
   year: string; colours: string[]; empty: boolean;
+  subtitle?: string; backLine?: string; theme?: CoverTheme;
 };
+export type CoverTheme = { id: string; name: string; bg: string; edge: string; text: string; soft: string; chip: string };
+/** Cover colours: brand colours only, so every book looks well made. */
+export const COVERS: CoverTheme[] = [
+  { id: "forest", name: "Forest green", bg: "#1b4332", edge: "#14352a", text: "#f3efe3", soft: "#cfe0d5", chip: "#f3efe3" },
+  { id: "ink", name: "Ink", bg: "#1f1f23", edge: "#141416", text: "#f1ede4", soft: "#c9c6bd", chip: "#f1ede4" },
+  { id: "sienna", name: "Sienna", bg: "#7c2d12", edge: "#5f220d", text: "#f8efe4", soft: "#f0cdb6", chip: "#f8efe4" },
+  { id: "cream", name: "Cream", bg: "#ece3cf", edge: "#d6cab0", text: "#1b4332", soft: "#4f5f55", chip: "#fbf8ef" },
+];
+const themeOf = (f: BookFacts) => f.theme ?? COVERS[0];
 
 const VIEWS = [["front", "Front", 28], ["spine", "Spine", 72], ["back", "Back", 208], ["edge", "Pages", -58]] as const;
 
 function Cover({ f, flat }: { f: BookFacts; flat?: boolean }) {
+  const t = themeOf(f);
   return (
-    <div className={`relative flex h-full flex-col justify-between p-6 text-[#f3efe3] ${flat ? "" : "bg-[#1b4332]"}`}>
-      <div className="flex items-center justify-between"><span className="rounded-[2px] bg-[#f3efe3] p-1"><Mark size={26} /></span><span className="font-sans text-[9px] uppercase tracking-[0.22em] text-[#cfe0d5]">{f.year}</span></div>
+    <div className="relative flex h-full flex-col justify-between p-6" style={{ color: t.text, background: flat ? undefined : t.bg }}>
+      <div className="flex items-center justify-between"><span className="rounded-[2px] p-1" style={{ background: t.chip }}><Mark size={26} /></span><span className="font-sans text-[9px] uppercase tracking-[0.22em]" style={{ color: t.soft }}>{f.year}</span></div>
       <div>
         <div className="mb-3 h-px w-10 bg-[#c9a961]" />
-        <div className="mb-2 font-sans text-[9px] uppercase tracking-[0.24em] text-[#cfe0d5]">A commonplace book</div>
-        <div className="font-serif text-[30px] leading-[1.02] tracking-[-0.01em]">{f.title}</div>
-        <div className="mt-3 font-serif text-[13px] italic text-[#cfe0d5]">{f.empty ? "Your notes, gathered and bound" : `${f.notes} ${f.notes === 1 ? "note" : "notes"} across ${f.pillars} ${f.pillars === 1 ? "pillar" : "pillars"}`}</div>
+        <div className="mb-2 font-sans text-[9px] uppercase tracking-[0.24em]" style={{ color: t.soft }}>A commonplace book</div>
+        <div className="font-serif text-[30px] leading-[1.02] tracking-[-0.01em]" data-testid="cover-title">{f.title}</div>
+        <div className="mt-3 font-serif text-[13px] italic" style={{ color: t.soft }}>{f.subtitle || (f.empty ? "Your notes, gathered and bound" : `${f.notes} ${f.notes === 1 ? "note" : "notes"} across ${f.pillars} ${f.pillars === 1 ? "pillar" : "pillars"}`)}</div>
       </div>
       <div>
         <div className="mb-3 flex h-1.5 overflow-hidden">{f.colours.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</div>
-        <div className="font-sans text-[9px] uppercase tracking-[0.2em] text-[#cfe0d5]">Best in Class</div>
+        <div className="font-sans text-[9px] uppercase tracking-[0.2em]" style={{ color: t.soft }}>Best in Class</div>
       </div>
     </div>
   );
 }
 
 function Back({ f, flat }: { f: BookFacts; flat?: boolean }) {
+  const t = themeOf(f);
   return (
-    <div className={`relative flex h-full flex-col justify-between p-6 text-[#f3efe3] ${flat ? "" : "bg-[#1b4332]"}`}>
-      <p className="font-serif text-[14px] italic leading-snug">“A commonplace book is what you keep of what you read, so that what you read keeps you.”</p>
-      <div className="font-sans text-[10px] leading-relaxed text-[#cfe0d5]">
+    <div className="relative flex h-full flex-col justify-between p-6" style={{ color: t.text, background: flat ? undefined : t.bg }}>
+      <p className="line-clamp-[8] font-serif text-[14px] italic leading-snug" data-testid="back-line">“{f.backLine || "A commonplace book is what you keep of what you read, so that what you read keeps you."}”</p>
+      <div className="font-sans text-[10px] leading-relaxed" style={{ color: t.soft }}>
         <div className="mb-2 h-px w-10 bg-[#c9a961]" />
         {f.empty ? <p>Every note you write in My Studio, set in type, arranged by pillar, issue or date.</p> : <>
           <p>{f.notes} {f.notes === 1 ? "note" : "notes"}{f.cites ? `, ${f.cites} kept ${f.cites === 1 ? "passage" : "passages"}` : ""}.</p>
@@ -46,8 +58,8 @@ function Back({ f, flat }: { f: BookFacts; flat?: boolean }) {
         </>}
       </div>
       <div className="flex items-end justify-between">
-        <span className="font-sans text-[9px] uppercase tracking-[0.2em] text-[#cfe0d5]">Made by hand, not by a feed</span>
-        <span className="rounded-[2px] bg-[#f3efe3] p-1"><Mark size={20} /></span>
+        <span className="font-sans text-[9px] uppercase tracking-[0.2em]" style={{ color: t.soft }}>Made by hand, not by a feed</span>
+        <span className="rounded-[2px] p-1" style={{ background: t.chip }}><Mark size={20} /></span>
       </div>
     </div>
   );
@@ -78,7 +90,8 @@ export function TurningBook({ f, binding = "hardback", ratio = 1.414 }: { f: Boo
   const face = (st: CSSProperties): CSSProperties => ({ position: "absolute", backfaceVisibility: "hidden", ...st });
   const rad = (angle * Math.PI) / 180;
   const shine = (side: 1 | -1) => { const c = Math.cos(rad) * side, sn = Math.sin(rad) * side; return `linear-gradient(${100 + sn * 30}deg,rgba(255,255,255,${Math.max(0, 0.10 + c * 0.08).toFixed(3)}),transparent 45%,rgba(0,0,0,${Math.max(0, 0.18 - c * 0.12).toFixed(3)}))`; };
-  const coverSurface = hard ? `${CLOTH}, #1b4332` : "#1d4535";
+  const th = themeOf(f);
+  const coverSurface = hard ? `${CLOTH}, ${th.bg}` : th.bg;
   const tz = (z: number) => `translateZ(${z}px)`;
 
   // The spine: hardback = a curve of thin strips; paperback = one flat face.
@@ -96,8 +109,8 @@ export function TurningBook({ f, binding = "hardback", ratio = 1.414 }: { f: Boo
   const spineArt = (
     <div className="flex h-full flex-col items-center justify-between py-5" style={{ width: spineLen }}>
       {hard ? <span className="h-px w-5 bg-[#c9a961] opacity-80" /> : <span className="h-px w-4 bg-[#c9a961]" />}
-      <span className="whitespace-nowrap font-serif text-[13px] text-[#efe6cc]" style={{ writingMode: "vertical-rl", textShadow: hard ? "0 -0.5px 0 rgba(0,0,0,.5)" : undefined }}>{f.title}</span>
-      <span className="rounded-[2px] bg-[#f3efe3] p-0.5 opacity-95"><Mark size={14} /></span>
+      <span className="whitespace-nowrap font-serif text-[13px]" style={{ color: th.text, writingMode: "vertical-rl", textShadow: hard ? "0 -0.5px 0 rgba(0,0,0,.5)" : undefined }}>{f.title}</span>
+      <span className="rounded-[2px] p-0.5 opacity-95" style={{ background: th.chip }}><Mark size={14} /></span>
     </div>
   );
 
@@ -140,8 +153,8 @@ export function TurningBook({ f, binding = "hardback", ratio = 1.414 }: { f: Boo
           <div style={face({ width: w - ov - 1, height: D - 2 * b, left: 1, top: (h - (D - 2 * b)) / 2, transform: `rotateX(90deg) ${tz(h / 2 - ov)}`, background: PAPER_TOP })} />
           <div style={face({ width: w - ov - 1, height: D - 2 * b, left: 1, top: (h - (D - 2 * b)) / 2, transform: `rotateX(-90deg) ${tz(h / 2 - ov)}`, background: PAPER_TOP })} />
           {/* board edges (the thickness of the covers) */}
-          {[1, -1].map((side) => <div key={`r${side}`} style={face({ width: b, height: h, left: (w - b) / 2, transform: `${tz(side * (D / 2 - b / 2))} rotateY(90deg) ${tz(w / 2)}`, background: "#14352a" })} />)}
-          {[1, -1].flatMap((side) => [90, -90].map((rx) => <div key={`t${side}${rx}`} style={face({ width: w, height: b, top: (h - b) / 2, transform: `${tz(side * (D / 2 - b / 2))} rotateX(${rx}deg) ${tz(h / 2)}`, background: "#163a2d" })} />))}
+          {[1, -1].map((side) => <div key={`r${side}`} style={face({ width: b, height: h, left: (w - b) / 2, transform: `${tz(side * (D / 2 - b / 2))} rotateY(90deg) ${tz(w / 2)}`, background: th.edge })} />)}
+          {[1, -1].flatMap((side) => [90, -90].map((rx) => <div key={`t${side}${rx}`} style={face({ width: w, height: b, top: (h - b) / 2, transform: `${tz(side * (D / 2 - b / 2))} rotateX(${rx}deg) ${tz(h / 2)}`, background: th.edge })} />))}
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Turn the book">
