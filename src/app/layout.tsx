@@ -14,8 +14,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
   openGraph: { siteName: "Best in Class", type: "website", locale: "en_GB", description: "A civil medium: a free living library and thinking studio. Effort over attention." },
   twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "Best in Class", statusBarStyle: "default" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#F8F7F4" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
