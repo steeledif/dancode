@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import MindMap from "@/components/MindMap";
 import { ModeSwitch } from "@/components/ModeSwitch";
 import NotesBrowser from "@/components/NotesBrowser";
 import FellowClassroom from "@/components/FellowClassroom";
 import { HeroMotifs } from "@/components/Motifs";
 import { Kicker, PillarGlyph, btn } from "@/components/ui";
-import { LEDGER, dayMonth, pillarOf, sourceOf } from "@/lib/content";
+import { LEDGER, RUNNING, dayMonth, pillarOf, sourceOf } from "@/lib/content";
 import { pillarOfNote, useStudio } from "@/lib/studio";
 
 type Tab = "notes" | "map" | "cited" | "ledger" | "classroom";
@@ -44,6 +44,7 @@ export default function StudioView({ note }: { note?: string }) {
         </ul>
       </section>
 
+      <LookingBack />
       <div className="mb-8"><ModeSwitch /></div>
 
       <div className="mb-8 flex items-end gap-6 border-b border-line">
@@ -148,6 +149,38 @@ function YourData() {
           </div>
         </div>
       )}
+    </section>
+  );
+}
+
+/** "A year ago you wrote…" (owner, 4 Dec 2026): now and then, one older note beside this issue's question, so you can
+ *  see how your thinking has moved. Picked once a day; "Not today" hides it until tomorrow. No streaks, no counts. */
+function LookingBack() {
+  const { notes, ready } = useStudio();
+  const [hidden, setHidden] = useState(true);
+  const day = new Date().toISOString().slice(0, 10);
+  useEffect(() => { try { setHidden(localStorage.getItem("bic-lookback-hide") === day); } catch { setHidden(false); } }, [day]);
+  if (!ready || hidden) return null;
+  const now = Date.now();
+  const old = notes.filter((n) => now - new Date(n.date).getTime() > 21 * 864e5);
+  if (!old.length) return null;
+  // The same note all day, a different one another day.
+  const pick = old[[...day].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % old.length];
+  const days = Math.round((now - new Date(pick.date).getTime()) / 864e5);
+  const say = (n: number) => ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven"][n] ?? String(n);
+  const when = days >= 330 ? (days >= 700 ? `${say(Math.round(days / 365))} years ago` : "A year ago") : days >= 60 ? `${say(Math.round(days / 30))} months ago` : `${say(Math.round(days / 7))} weeks ago`;
+  return (
+    <section aria-labelledby="lookback-h" className="mb-8 grid gap-4 border border-line bg-card p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+      <div>
+        <div id="lookback-h" className="kicker mb-1 !text-green">{when} you wrote</div>
+        <div className="font-serif text-xl">{pick.title}</div>
+        <p className="mt-1 line-clamp-3 font-serif text-[16px] italic text-ink2">{pick.body}</p>
+        <p className="mt-2 text-[13px] text-muted">Beside this issue’s question, “{RUNNING.question}”: would you write it the same way today?</p>
+      </div>
+      <div className="flex flex-wrap gap-3 sm:flex-col sm:items-end">
+        <Link href={`/studio?note=${encodeURIComponent(pick.id)}`} className="text-[13px] text-green underline underline-offset-4">Read it again</Link>
+        <button type="button" className="text-[13px] text-muted underline underline-offset-4 hover:text-ink" onClick={() => { setHidden(true); try { localStorage.setItem("bic-lookback-hide", day); } catch { /* fine */ } }}>Not today</button>
+      </div>
     </section>
   );
 }
