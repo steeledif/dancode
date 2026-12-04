@@ -382,6 +382,27 @@ export const CLASSMATE = { notes: 6, pillars: 3, formats: 2 };
 export const topicTitle = (id: string) => EDITORIALS.find((e) => e.id === id)?.title ?? CLASS_TOPICS.find((t) => t.id === id)?.title ?? "";
 export const topicDate = (id: string) => EDITORIALS.find((e) => e.id === id)?.start ?? CLASS_TOPICS.find((t) => t.id === id)?.date ?? "";
 /** Where a note's work or class lives, for links and labels. */
+/** Study guides for groups and schools (owner, 4 Dec 2026): three discussion questions per chapter (issues with
+ *  chapters), or six for the whole issue. Printed as one page from /guides/<issue>. */
+export const DISCUSSION: Record<string, { chapters?: Record<number, string[]>; whole?: string[] }> = {
+  endurance: { chapters: {
+    1: ["Calabrese says a small dose of stress can make a cell stronger. Where in your own life has a small difficulty made you stronger, and where has it simply worn you down?", "What is the difference between a dose that strengthens and one that harms? Who gets to decide?", "Selye spent his life on the stress response. Why might it matter that he described it as a general response rather than a specific one?"],
+    2: ["Sapolsky says predictability, control and support change what stress does to us. Which of the three matters most to you, and why?", "A zebra’s stress switches off once the lion has gone. What keeps ours switched on?", "How could a classroom, a workplace or a family be built to give people more of all three?"],
+    3: ["Seneca rehearsed poverty on purpose. Is practising misfortune wise, or is it a way of avoiding life’s good things?", "Thucydides describes what failed first in Athens during the plague. What fails first in a community under fear today?", "Can a city, like a person, train for hardship? What would that look like?"],
+    4: ["The brain clears itself during sleep. What else in your life needs a quiet time for repair to happen?", "Why do people treat rest as weakness when it may be part of strength?", "Looking back over the issue, what single idea will you take with you? Write it in one sentence."],
+  } },
+  contagion: { whole: [
+    "John Snow traced cholera to a water pump with a map. What made his way of thinking so powerful?", "McNeill argues that disease has shaped empires. Which event in history might have gone differently without an illness?",
+    "Frankl found meaning in the worst conditions. Is meaning something we find, or something we make?", "How should a society balance freedom and safety during an epidemic?",
+    "Which of the works changed your mind about something, even a little?", "If you could add one work to this issue, from any pillar, what would it be and why?",
+  ] },
+  habit: { whole: [
+    "Aristotle says we become builders by building. What are you becoming by what you do every day?", "The marshmallow test is often used to talk about willpower. What else might it be measuring?",
+    "Darwin saw habits in animals and people alike. Where is the line, if there is one?", "New research shows muscles remember training. What does it mean that our bodies keep a record of our habits?",
+    "Which habit would you most like to build, and what is the very first small step?", "Is a good habit still a virtue if it no longer takes any effort?",
+  ] },
+};
+
 /** Concept threads (owner, 4 Dec 2026): big ideas that recur across pillars, and everywhere each one appears.
  *  Making "across, not down" visible. Ids point at works, classes, shared notes and editorials. */
 export type Concept = { id: string; name: string; line: string; works: string[]; classes: string[]; notes: string[]; editorials: string[]; related: string[] };

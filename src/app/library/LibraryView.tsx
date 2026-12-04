@@ -44,7 +44,7 @@ export default function LibraryView() {
                   {e.status === "running" ? <span className="ml-2 text-green">· Running now</span> : " · Synthesis Path"}
                 </span>
               </div>
-              <p className="mt-2 font-serif text-lg italic text-muted">{e.subtitle}</p>
+              <p className="mt-2 font-serif text-lg italic text-muted">{e.subtitle} <Link href={`/guides/${e.id}`} className="ml-1 font-sans text-[13px] not-italic text-green underline underline-offset-4">Study guide</Link></p>
               <ol className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-6 gap-y-5">
                 {worksOfEditorial(e).map((w, i) => (
                   <li key={w.id} className={b.pillar !== "all" && w.pillar !== b.pillar ? "opacity-40" : ""}>

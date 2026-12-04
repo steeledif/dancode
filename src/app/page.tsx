@@ -50,7 +50,7 @@ export default function EditorialPage() {
             <section>
               <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 border-b border-ink pb-3">
                 <div><SectionBar colour={pillarOf("body").colour} /><h3 className="font-serif text-[26px] font-normal">{e.chapters.length} chapters</h3></div>
-                <span className="text-[13px] text-muted">{pillars} pillars, one question</span>
+                <span className="flex flex-wrap items-baseline gap-4 text-[13px] text-muted">{pillars} pillars, one question<Link href={`/guides/${e.id}`} className="text-green underline underline-offset-4">Study guide for groups and schools</Link></span>
               </div>
               {e.chapters.map((c) => {
                 const state = c.n < ch.n ? "past" : c.n === ch.n ? "now" : "coming";
