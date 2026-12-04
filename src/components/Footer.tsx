@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GreekKey } from "./Motifs";
 import { Logo } from "./Logo";
+import { WelcomeLink } from "./Welcome";
 
 export default function Footer() {
   return (
@@ -15,6 +16,7 @@ export default function Footer() {
           <Link href="/patron" className="text-green hover:text-ink">Become a patron</Link>
           <Link href="/curators" className="text-green hover:text-ink">Become a curator</Link>
           <Link href="/standard" className="text-green hover:text-ink">Civil Standards</Link>
+          <WelcomeLink className="self-start text-left text-green hover:text-ink" />
           <Link href="/bench" className="text-green hover:text-ink">Curator’s Bench (editors)</Link>
           <span className="flex gap-4"><Link href="/privacy" className="text-green hover:text-ink">Privacy</Link><Link href="/terms" className="text-green hover:text-ink">Terms</Link></span>
         </nav>

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
+import Welcome from "@/components/Welcome";
 import Footer from "@/components/Footer";
 import Toaster from "@/components/Toaster";
 import CiteLayer from "@/components/CiteLayer";
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <StudioButton />
           <StudioDrawer />
           <Toaster />
+          <Welcome />
         </StudioProvider>
         </BenchProvider>
       </body>

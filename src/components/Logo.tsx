@@ -17,7 +17,7 @@ export function Logo({ tagline = false, size = 26, className = "" }: { tagline?:
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <Mark size={size} />
       <span className="flex flex-col leading-none">
-        <span className="font-serif text-[21px] font-medium tracking-[-0.01em] text-ink">Best in Class</span>
+        <span className="whitespace-nowrap font-serif text-[19px] font-medium sm:text-[21px] tracking-[-0.01em] text-ink">Best in Class</span>
         {tagline && <span className="mt-1 font-serif text-[13px] italic text-muted">A civil medium</span>}
       </span>
     </span>
