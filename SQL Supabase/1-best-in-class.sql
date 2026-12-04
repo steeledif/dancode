@@ -353,13 +353,34 @@ create trigger notes_share before insert or update on public.notes for each row 
 
 -- ───────────────────────── Who can see what (Row Level Security) ─────────────────────────
 
-do $$ declare t text; begin
-  foreach t in array array['profiles','curators','curator_applications','pillars','tags','topics','works','pairings','editorials',
-    'chapters','chapter_works','series','classes','live_sessions','live_questions','notes','progress','citations','letter_threads',
-    'letters','blocks','reports','suggestions','margin','sources','imported_items','settings'] loop
-    execute format('alter table public.%I enable row level security', t);
-  end loop;
-end $$;
+-- Written out one by one so Supabase's checker can see every table has Row Level Security on.
+alter table public.profiles enable row level security;
+alter table public.curators enable row level security;
+alter table public.curator_applications enable row level security;
+alter table public.pillars enable row level security;
+alter table public.tags enable row level security;
+alter table public.topics enable row level security;
+alter table public.works enable row level security;
+alter table public.pairings enable row level security;
+alter table public.editorials enable row level security;
+alter table public.chapters enable row level security;
+alter table public.chapter_works enable row level security;
+alter table public.series enable row level security;
+alter table public.classes enable row level security;
+alter table public.live_sessions enable row level security;
+alter table public.live_questions enable row level security;
+alter table public.notes enable row level security;
+alter table public.progress enable row level security;
+alter table public.citations enable row level security;
+alter table public.letter_threads enable row level security;
+alter table public.letters enable row level security;
+alter table public.blocks enable row level security;
+alter table public.reports enable row level security;
+alter table public.suggestions enable row level security;
+alter table public.margin enable row level security;
+alter table public.sources enable row level security;
+alter table public.imported_items enable row level security;
+alter table public.settings enable row level security;
 
 -- Public library: anyone may read what is published; only the editor writes.
 create policy "read pillars" on public.pillars for select using (true);
