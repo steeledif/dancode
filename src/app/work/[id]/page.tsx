@@ -8,7 +8,10 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ via?: st
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  return { title: WORKS[id]?.title ?? "Not found" };
+  const w = WORKS[id];
+  if (!w) return { title: "Not found" };
+  const description = `${w.by}. ${w.mechanism}`.slice(0, 200);
+  return { title: w.title, description, openGraph: { title: w.title, description, type: "article" }, twitter: { title: w.title, description } };
 }
 
 export default async function WorkPage({ params, searchParams }: Props) {

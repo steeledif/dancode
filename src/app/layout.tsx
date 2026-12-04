@@ -11,6 +11,9 @@ import { BenchProvider } from "@/lib/bench";
 export const metadata: Metadata = {
   title: { default: "Best in Class · A civil medium", template: "%s · Best in Class" },
   description: "A civil medium: a free living library and thinking studio. Effort over attention.",
+  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
+  openGraph: { siteName: "Best in Class", type: "website", locale: "en_GB", description: "A civil medium: a free living library and thinking studio. Effort over attention." },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 

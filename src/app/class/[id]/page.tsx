@@ -8,7 +8,10 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  return { title: CLASSES.find((c) => c.id === id)?.title ?? "Class" };
+  const c = CLASSES.find((x) => x.id === id);
+  if (!c) return { title: "Class" };
+  const description = `${c.by}. ${c.mechanism}`.slice(0, 200);
+  return { title: c.title, description, openGraph: { title: c.title, description }, twitter: { title: c.title, description } };
 }
 
 export default async function ClassPage({ params }: Props) {
