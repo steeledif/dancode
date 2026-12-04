@@ -10,6 +10,7 @@ import { useBench } from "@/lib/bench";
 import { useStudio } from "@/lib/studio";
 import { InlineMedia, PreviewButton, useMedia, VideoPlayer } from "@/components/Embed";
 import { Card } from "@/components/Card";
+import FrameLabel from "@/components/FrameLabel";
 import { ISSUE_ANSWERS, MEMBERS, RUNNING, SHARED, currentChapter, currentWeek, dayMonth, endOf, fullDate, pillarOf, worksOfEditorial, WORKS, done } from "@/lib/content";
 
 export function DatesLine({ issue }: { issue: number }) {
@@ -158,7 +159,7 @@ export function ChapterWorks({ ids }: { ids: string[] }) {
       <div id={`work-${id}`} className={`${large ? "" : "h-full "}scroll-mt-28 transition-shadow`}>
         <Card href={`/work/${id}?via=topic`} pillar={w.pillar} kicker={pillarOf(w.pillar).short} large={large}
           title={w.title} meta={`${w.by} · ${w.video ? `${w.video.mins} min` : w.length}`} overlay={<PreviewButton id={id} />}
-          picture={<InlineMedia id={id} tile={!large} />} summary={w.mechanism} />
+          picture={<InlineMedia id={id} tile={!large} />} summary={w.mechanism}><span className="mt-1"><FrameLabel id={id} /></span></Card>
       </div>
     );
   };

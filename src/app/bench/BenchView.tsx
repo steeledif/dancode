@@ -14,15 +14,16 @@ import { UNIVERSITY_CHANNELS } from "@/lib/sources";
 import { EventsBench } from "@/components/Events";
 import Numbers from "@/components/bench/Numbers";
 import { LectureFinder, LectureQueue, ThumbnailsPanel } from "@/components/bench/Lectures";
+import { FRAMES, defaultFrame, type FrameId } from "@/lib/reading";
 
 const input = "min-h-10 border border-line bg-card px-3 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium text-ink2";
 const TABS = [
-  ["editorials", "Editorials"], ["suggest", "Suggest works"], ["tags", "Pillars & tags"], ["margin", "Community Margin"], ["classes", "Lectures"],
+  ["editorials", "Editorials"], ["suggest", "Suggest works"], ["tags", "Pillars & tags"], ["frames", "Frame labels"], ["margin", "Community Margin"], ["classes", "Lectures"],
   ["review", "Review"], ["fellows", "Fellows & Hosts"], ["moderation", "Moderation"], ["reveal", "Logo reveal"], ["health", "Health check"], ["numbers", "Numbers"], ["events", "Events"], ["settings", "Settings"],
 ] as const;
 /** The five curator jobs (owner, 30 Nov 2026). The editor sees everything except "Suggest works", which is the curator's form. */
-const CURATOR_TABS = ["review", "moderation", "suggest", "classes", "margin", "tags"];
+const CURATOR_TABS = ["review", "moderation", "suggest", "classes", "margin", "tags", "frames"];
 type Tab = (typeof TABS)[number][0];
 
 export default function BenchView() {
@@ -78,6 +79,7 @@ export default function BenchView() {
           {tab === "editorials" && <Editorials />}
           {tab === "suggest" && <Suggest />}
           {tab === "tags" && <Tags />}
+          {tab === "frames" && <Frames />}
           {tab === "margin" && <Margin />}
           {tab === "classes" && <Imports />}
           {tab === "review" && <Review />}
@@ -708,6 +710,29 @@ function Health() {
           ))}</ul>
         ))}
       </div>
+    </Section>
+  );
+}
+
+/* ---------- Frame labels (owner, 4 Dec 2026) ---------- */
+function Frames() {
+  const b = useBench();
+  const rows = [...Object.values(WORKS).map((w) => ({ id: w.id, title: w.title, by: w.by, pillar: w.pillar, kind: "Work" })),
+    ...b.allClasses.map((c) => ({ id: c.id, title: c.title, by: c.by, pillar: c.pillar, kind: "Lecture" }))];
+  const setFrame = (id: string, f: FrameId) => b.set((s) => { const frames = { ...s.frames }; if (f === defaultFrame(id)) delete frames[id]; else frames[id] = f; return { frames }; });
+  return (
+    <Section title="Frame labels" colour={pillarOf("philosophy").colour} note="Every work and lecture shows the frame it was made in, so readers know how it was meant to be taken. Each starts with a suggested label; change any that are wrong. Dressing one frame up as another is counterfeit.">
+      <p className="mb-4 text-[13px] text-ink2"><Link href="/reading#frames" className="text-green underline underline-offset-4">What each frame means →</Link></p>
+      <ul className="flex flex-col border border-line" data-testid="bench-frames">
+        {rows.map((r) => { const f = b.frameFor(r.id); const changed = f !== defaultFrame(r.id); return (
+          <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-2.5 last:border-b-0">
+            <span className="flex min-w-0 flex-1 basis-60 flex-col"><span className="truncate text-[15px]"><PillarGlyph id={r.pillar} /> {r.title}</span><span className="text-xs text-muted">{r.kind} · {r.by}{changed ? " · changed by you" : ""}</span></span>
+            <select className={input} value={f} onChange={(e) => setFrame(r.id, e.target.value as FrameId)} aria-label={`Frame for “${r.title}”`} data-testid={`frame-select-${r.id}`}>
+              {FRAMES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </select>
+          </li>
+        ); })}
+      </ul>
     </Section>
   );
 }

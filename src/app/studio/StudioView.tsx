@@ -1,5 +1,7 @@
 "use client";
 import GetApp from "@/components/GetApp";
+import { useBench } from "@/lib/bench";
+import { FRAMES, PASSAGES, frameOf, levelFor, markReading, type FrameId, type Reading } from "@/lib/reading";
 import { YourEvents } from "@/components/Events";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -47,6 +49,7 @@ export default function StudioView({ note }: { note?: string }) {
       </section>
 
       <LookingBack />
+      <YourReading />
       <GetApp variant="card" />
       <YourEvents />
       <div className="mb-8"><ModeSwitch /></div>
@@ -185,6 +188,43 @@ function LookingBack() {
       <div className="flex flex-wrap gap-3 sm:flex-col sm:items-end">
         <Link href={`/studio?note=${encodeURIComponent(pick.id)}`} className="text-[13px] text-green underline underline-offset-4">Read it again</Link>
         <button type="button" className="text-[13px] text-muted underline underline-offset-4 hover:text-ink" onClick={() => { setHidden(true); try { localStorage.setItem("bic-lookback-hide", day); } catch { /* fine */ } }}>Not today</button>
+      </div>
+    </section>
+  );
+}
+
+/** Your reading (owner, 4 Dec 2026): the private mix of frames behind what you've written about (the dose), and your
+ * reading-practice level. Nothing here is shared or compared with anyone. */
+function YourReading() {
+  const { notes, ready } = useStudio();
+  const bench = useBench();
+  const [readings, setReadings] = useState<Record<string, Reading>>({});
+  useEffect(() => { try { const r = localStorage.getItem("bic-reading-v1"); if (r) setReadings(JSON.parse(r)); } catch { /* fine */ } }, []);
+  if (!ready) return null;
+  const linked = notes.filter((n) => n.workId && sourceOf(n.workId));
+  const mix = FRAMES.map((f) => ({ f, n: linked.filter((n) => bench.frameFor(n.workId) === f.id).length })).filter((x) => x.n > 0);
+  const total = mix.reduce((a, x) => a + x.n, 0);
+  const top = [...mix].sort((a, b) => b.n - a.n)[0];
+  const good = PASSAGES.filter((p) => readings[p.id] && markReading(p, readings[p.id]).score === 2).length;
+  const shades: Record<FrameId, string> = { play: "#B08D3C", story: "#6B4E71", satire: "#9A3412", opinion: "#4F6F52", persuasion: "#2F5D7C", advert: "#7F1D1D", instruction: "#3D5A40", fact: "#1B4332" };
+  return (
+    <section aria-labelledby="reading-h" className="mb-8 grid gap-5 border border-line bg-card p-5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" data-testid="your-reading">
+      <div>
+        <div id="reading-h" className="kicker mb-1 !text-green">Your reading diet</div>
+        {total ? <>
+          <p className="mb-3 text-[14px] text-ink2">What you’ve written about, by the frame it was made in. Only you see this.</p>
+          <div className="mb-2 flex h-3 overflow-hidden" role="img" aria-label={mix.map((x) => `${x.f.name}: ${x.n}`).join(", ")} data-testid="diet-bar">
+            {mix.map((x) => <span key={x.f.id} style={{ width: `${(x.n / total) * 100}%`, background: shades[x.f.id] }} />)}
+          </div>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink2">{mix.map((x) => <li key={x.f.id} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: shades[x.f.id] }} />{x.f.name} {x.n}</li>)}</ul>
+          <p className="mt-3 text-[13px] text-muted">Most of it was made as {frameOf(top.f.id).name.toLowerCase()}. Everything conditions us a little, so it’s worth knowing your mix.</p>
+        </> : <p className="text-[14px] text-ink2">Write about a work or a lecture, and the mix of frames you’re taking in will show here.</p>}
+      </div>
+      <div className="flex flex-col gap-2 border-t border-line pt-4 md:border-l md:border-t-0 md:pl-5 md:pt-0">
+        <div className="kicker !text-green">Reading practice</div>
+        <div className="font-serif text-xl">{levelFor(good).name}</div>
+        <p className="text-[13px] text-ink2">{good} of {PASSAGES.length} passages read in line with the standard.</p>
+        <Link href="/reading/practice" className="text-[14px] text-green underline underline-offset-4" data-testid="studio-practice">Practise reading →</Link>
       </div>
     </section>
   );

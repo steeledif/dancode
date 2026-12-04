@@ -13,13 +13,15 @@ const GROUPS: { title: string; links: ReactNode[] }[] = [
     <Link key="c" href="/classroom" className={a}>The Classroom</Link>,
     <Link key="co" href="/commons" className={a}>The Commons</Link>,
     <Link key="l" href="/library" className={a}>Library</Link>,
-    <Link key="t" href="/concepts" className={a}>Concept threads</Link>,
+    <Link key="t" href="/concepts" className={a}>Concepts and context</Link>,
+    <Link key="rd" href="/reading" className={a}>How to read anything</Link>,
     <Link key="s" href="/search" className={a}>Search</Link>,
   ] },
   { title: "Your space", links: [
     <Link key="st" href="/studio" className={a}>My Studio</Link>,
     <Link key="b" href="/studio/book" className={a}>Commonplace book</Link>,
     <Link key="le" href="/letters" className={a}>Letters</Link>,
+    <Link key="rp" href="/reading/practice" className={a}>Reading practice</Link>,
     <GetApp key="app" variant="footer" />,
   ] },
   { title: "Take part", links: [

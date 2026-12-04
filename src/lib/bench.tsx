@@ -9,6 +9,7 @@ import {
 } from "./content";
 import type { Thumb } from "./thumbs";
 import { UNIVERSITY_CHANNELS } from "./sources";
+import { defaultFrame, type FrameId } from "./reading";
 
 export type PlannedEditorial = { id: string; issue: number; title: string; line: string; start: string; weeks: number; chapters: number; live: number };
 export type FellowClass = {
@@ -81,6 +82,7 @@ type Saved = {
   suggestions: { id: string; title: string; link: string; pillar: PillarId; ev: Evidence; why: string; by: string; date: string; status: "new" | "accepted" | "aside" }[];
   /** This issue's live class: when it is, how long, and when it shows large on Live classes. */
   edLive: { at: string | null; mins: number; grow: "day" | "live" | "days"; days: number };
+  /** Frame labels the editor has changed (work or class id → frame). */ frames: Record<string, FrameId>;
 };
 
 const START: Saved = {
@@ -99,7 +101,7 @@ const START: Saved = {
   approvals: 1, aiService: "gemini-free",
   previewFellow: false,
   asCurator: false, curatorPillars: ["body"], suggestions: [], queue: [], follows: [], thumbDraft: null, uniChannels: UNIVERSITY_CHANNELS, reveal: { on: true, doorways: true, sound: "C", volume: 0.8 },
-  edLive: { at: null, mins: 90, grow: "day", days: 2 },
+  edLive: { at: null, mins: 90, grow: "day", days: 2 }, frames: {},
 };
 const KEY = "bic-bench-v1";
 
@@ -126,6 +128,7 @@ type Ctx = Saved & {
   nextPlanned: PlannedEditorial | undefined;
   /** A tag as it shows now (after renames); null = retired with no replacement. */
   tagShown: (pillar: PillarId, tag?: string) => string | undefined;
+  /** The frame label a work or class shows (the editor's choice, else its starting label). */ frameFor: (id: string) => FrameId;
   reviewCountOf: (member: string) => number;
   capOf: (member: string) => number | null;
   hoursUsed: number;
@@ -185,7 +188,7 @@ export function BenchProvider({ children }: { children: ReactNode }) {
     const completeCount = s.series.filter((x) => x.complete).length;
     const hoursUsed = s.series.flatMap((x) => x.classes).filter((c) => c.video).reduce((n, c) => n + c.mins, 0) / 60;
     return {
-      ...s, ready, edSettings, nextPlanned, tagShown, hoursUsed,
+      ...s, ready, edSettings, nextPlanned, tagShown, hoursUsed, frameFor: (id: string) => s.frames?.[id] ?? defaultFrame(id),
       set: (f) => setSaved((x) => ({ ...x, ...f(x) })),
       reset: () => setSaved(START),
       reviewCountOf: (m) => s.reviewOverride[m] ?? s.reviewDefault,

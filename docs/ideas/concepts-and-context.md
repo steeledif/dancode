@@ -127,6 +127,20 @@ Like engineering's order (safety, function, cost, appearance). Hierarchy, not ce
 
 Precise, Loose, Stretched, Inflated, Weaponised; alongside Reach and Impact.
 
+## Sister platform: Civic Media, "Value Everything" (owner, 4 Dec 2026; idea only, not built)
+
+A separate, open platform to test the theory in the wild, using the same tools. Anyone can post anything at any frame
+or level, including play and "junk" the owner does not want silenced. The rules:
+
+- **Creators label their own frame** (and so take responsibility for how the work spreads).
+- **The label stays visible the whole time it is being consumed**, never only at the start.
+- **Consumers report how they received it**: the frame they took it as, the me and everyone tests, and the dose.
+- **The gap between the creator's label and the audience's reading is the measurement**: where they differ is a
+  context leak, shown openly. Persistent mislabelling (counterfeit) is the only thing that costs a creator standing.
+- Nothing is removed for being low on the value order; only for law and safety.
+- Best in Class ("A civil medium") is the curated library; Civic Media ("Value Everything") is the open test bed.
+  Needs accounts, moderation and legal care before it can exist.
+
 ## Possible site pieces (later, only when the owner says)
 
 Concept grid (the standards book), frame labels on every work, Reading rhetoric practice (the competence scheme),

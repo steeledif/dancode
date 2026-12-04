@@ -2,27 +2,29 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageTitle } from "@/components/ui";
 import { EVIDENCE, type Evidence } from "@/lib/content";
+import { FRAMES, GRADES, VALUE_ORDER } from "@/lib/reading";
 
 export const metadata: Metadata = { title: "Civil Standards" };
 
 // Civil Standards (owner, 30 Nov 2026): two parts behind one switch.
 // Platform standards = how voice is earned (the owner's wording, kept as written). Editorial standards = how works are chosen and checked.
-type Tab = "platform" | "editorial";
+type Tab = "platform" | "editorial" | "words";
 
 export default async function StandardPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const tab: Tab = (await searchParams).tab === "editorial" ? "editorial" : "platform";
+  const q = (await searchParams).tab;
+  const tab: Tab = q === "editorial" || q === "words" ? q : "platform";
   return (
     <>
       <div className="border-b border-line">
-        <div className="mx-auto flex max-w-[1240px] justify-center gap-5 px-4 sm:px-8" role="tablist" aria-label="Civil Standards">
-          {([["platform", "Platform standards"], ["editorial", "Editorial standards"]] as const).map(([k, l]) => (
-            <Link key={k} href={k === "platform" ? "/standard" : "/standard?tab=editorial"} role="tab" aria-selected={tab === k} scroll={false}
+        <div className="mx-auto flex max-w-[1240px] justify-center gap-4 px-4 sm:gap-6 sm:px-8" role="tablist" aria-label="Civil Standards">
+          {([["platform", "Platform"], ["editorial", "Editorial"], ["words", "Stewardship of words"]] as const).map(([k, l]) => (
+            <Link key={k} href={k === "platform" ? "/standard" : `/standard?tab=${k}`} data-testid={`standard-tab-${k}`} role="tab" aria-selected={tab === k} scroll={false}
               className={`border-b-2 px-1 pb-3.5 pt-4 font-serif text-[17px] sm:text-[19px] ${tab === k ? "border-green text-green" : "border-transparent text-muted hover:text-ink"}`}>{l}</Link>
           ))}
         </div>
       </div>
       <main className="mx-auto max-w-[760px] px-4 pb-24 pt-12 sm:px-8">
-        {tab === "platform" ? <Platform /> : <Editorial />}
+        {tab === "platform" ? <Platform /> : tab === "editorial" ? <Editorial /> : <Words />}
       </main>
     </>
   );
@@ -87,6 +89,49 @@ function Editorial() {
         <p><strong className="font-medium text-ink">The Frontier waits six weeks.</strong> Nothing enters it until six weeks after it was published, so the first replies and corrections can arrive.</p>
         <p><strong className="font-medium text-ink">Words that build.</strong> No fear, outrage or fatalism. We frame knowledge around how things work, care, agency and discovery.</p>
         <p><strong className="font-medium text-ink">A person decides.</strong> AI may suggest; nothing is published without the editor.</p>
+      </div>
+    </>
+  );
+}
+
+function Words() {
+  return (
+    <>
+      <PageTitle kicker="Civil Standards" title="Stewardship of words">
+        Strict with our own words, generous with other people’s. Words do things in the world, so we look after them.
+      </PageTitle>
+      <div className="flex flex-col gap-5 font-serif text-[18px] leading-relaxed text-ink2" data-testid="standard-words">
+        <P h="Words travel.">A concept is an idea held in a word. A context is where the word is used. The same word means different things in different places: “binary” in computing is not “binary” in a conversation about identity. Words move between contexts like money between countries, and that freedom is part of what makes language powerful.</P>
+        <P h="So we owe them care.">When we use a word, we know which sense we mean and we use it carefully. When others use a word loosely, we read them generously and don’t take them more seriously than they meant. Both halves matter.</P>
+        <P h="Where words land.">Every word lands somewhere and turns into action. Words land hardest in engineering, where they become things that work or fail, and reality checks them. Everywhere else, the check is slow and blurred, so we have to put it in ourselves.</P>
+        <P h="Reach raises the standard.">The further words travel, the more care they owe. A loose word between friends matters little. An inflated word seen by millions wears the language down for everyone.</P>
+      </div>
+
+      <h2 className="mb-3 mt-10 text-sm font-semibold uppercase tracking-[0.12em]">The order of values for words</h2>
+      <ol className="mb-3">
+        {VALUE_ORDER.map((v, i) => (
+          <li key={v.name} className="grid grid-cols-[40px_minmax(0,1fr)] gap-3 border-b border-line py-3.5">
+            <span className="font-mono text-muted">{i + 1}</span>
+            <span><span className="block font-medium">{v.name}</span><span className="font-serif text-[17px] text-ink2">{v.line}</span></span>
+          </li>
+        ))}
+      </ol>
+      <p className="mb-10 font-sans text-sm text-ink2">Like engineering’s order (safety, then function, then cost, then looks). Entertainment is welcome; it just sits in its place. This is a hierarchy, not censorship.</p>
+
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.12em]">The everyone test</h2>
+      <p className="mb-10 font-serif text-[18px] leading-relaxed text-ink2">Before we publish, and when we read: <em>if everyone acted, or read it, like this, would the world be better than it is today?</em> The answer is yes, or a correction. If it’s a correction, we say what it is and why the corrected way is good for everyone.</p>
+
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.12em]">What we hold ourselves to</h2>
+      <ul className="mb-10 flex flex-col gap-3 font-serif text-[18px] leading-relaxed text-ink2">
+        <li><strong className="font-medium text-ink">Every work carries its frame.</strong> Each work in the library is labelled {FRAMES.map((f) => f.name).join(", ").replace(/, ([^,]*)$/, " or $1")}, so you know how it was made to be taken. Dressing one frame up as another (an advert as a story, persuasion as fact) is counterfeit.</li>
+        <li><strong className="font-medium text-ink">We grade words, never people.</strong> A word in a text can be {GRADES.map((g) => g.name.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " or $1")}. We use the scale to read texts and public speech, not to judge members.</li>
+        <li><strong className="font-medium text-ink">Reading is a skill we teach.</strong> Like reading or arithmetic, it can be learned, practised and graded.</li>
+        <li><strong className="font-medium text-ink">Freedom of speech stays whole.</strong> Everyone may speak in every frame. What we teach is noticing which frame you’re in.</li>
+      </ul>
+      <div className="flex flex-wrap gap-x-6 gap-y-2 font-sans text-sm">
+        <Link href="/reading" className="text-green underline underline-offset-4">How to read anything →</Link>
+        <Link href="/concepts" className="text-green underline underline-offset-4">Concepts and context →</Link>
+        <Link href="/reading/practice" className="text-green underline underline-offset-4">Practise reading →</Link>
       </div>
     </>
   );

@@ -7,6 +7,7 @@ import { progressOf, useStudio } from "@/lib/studio";
 import { useBench } from "@/lib/bench";
 import { clock } from "./Player";
 import { btn } from "./ui";
+import SensePrompt from "./SensePrompt";
 
 type Rec = { stop: () => void };
 type SpeechRec = { lang: string; continuous: boolean; interimResults: boolean; start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null };
@@ -150,6 +151,7 @@ export default function Composer({ t, mark = 0, focus = 0, fixedLink }: {
           placeholder="What are you noticing? Write in your own words…"
           className="lined min-h-56 w-full resize-y border-0 bg-transparent p-0 font-serif text-lg" />
       )}
+      {mode === "Write" && <SensePrompt text={draft.text} onAdd={(w) => setDraft({ text: draft.text.replace(/\s+$/, "") + w })} />}
       {mode === "Poem" && (
         <textarea aria-label="Poem" value={draft.poem} onChange={(e) => setDraft({ poem: e.target.value })} placeholder={"Begin a line.\nLet it break where it wants to."}
           className="min-h-56 w-full resize-y border-0 bg-transparent py-3 text-center font-serif text-xl leading-[1.75]" />

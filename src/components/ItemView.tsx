@@ -8,6 +8,7 @@ import { useBench } from "@/lib/bench";
 import Player, { clock, type Mode } from "./Player";
 import DockedStudio from "./DockedStudio";
 import { MediaSpot, useMedia } from "./Embed";
+import FrameLabel from "./FrameLabel";
 import { EvidenceMark, PillarGlyph, PillarLabel, btn } from "./ui";
 
 function PrevNext({ nav, bottom = false }: { nav: Item["nav"]; bottom?: boolean }) {
@@ -75,6 +76,7 @@ export default function ItemView({ item }: { item: Item }) {
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <span className="rounded-[2px] border border-line px-2 py-0.5 text-xs text-ink2">{item.kindLabel}</span>
               <EvidenceMark ev={item.ev} explain />
+              <FrameLabel id={item.id} link />
             </div>
             {item.credit && <p className="mt-3 text-[13px] text-ink2">From {item.creditHref
               ? <a href={item.creditHref} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">{item.credit.channel}</a>
