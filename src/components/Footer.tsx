@@ -27,6 +27,8 @@ const GROUPS: { title: string; links: ReactNode[] }[] = [
   ] },
   { title: "Take part", links: [
     <Link key="j" href="/join" className={a}>Join</Link>,
+    <Link key="fl" href="/lab" className={a}>The Frame Lab</Link>,
+    <Link key="sr" href="/sorting-room" className={a}>The Sorting Room</Link>,
     <Link key="bc" href="/clubs" className={a}>Book clubs</Link>,
     <EventsFooterLink key="ev" className={a} />,
     <Link key="cu" href="/curators" className={a}>Become a curator</Link>,
