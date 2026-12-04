@@ -21,6 +21,7 @@
   --font-serif: Newsreader, Georgia, serif;
   --font-sans: Inter, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-cm: Roboto, Inter, system-ui, sans-serif; /* CM (Civic Media) only */
 }
 
 html { -webkit-text-size-adjust: 100%; }

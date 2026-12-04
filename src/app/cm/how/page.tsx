@@ -20,41 +20,41 @@ const RULES: [string, string][] = [
 export default function How() {
   return (
     <main className="mx-auto max-w-[900px] px-4 pb-10 pt-10 sm:px-8">
-      <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-muted">How CM works</p>
-      <h1 className="font-serif text-[clamp(38px,6vw,58px)] leading-[1.03] tracking-[-0.02em]">{CM.long}</h1>
-      <div className="mt-5 grid gap-6 font-serif text-[18px] text-ink2 sm:grid-cols-2">
+      <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#606060]">How CM works</p>
+      <h1 className="text-[clamp(38px,6vw,58px)] leading-[1.03] tracking-[-0.02em] font-black tracking-[-0.03em]">{CM.long}</h1>
+      <div className="mt-5 grid gap-6 text-[18px] text-[#3f3f3f] sm:grid-cols-2">
         <p><strong className="font-medium text-ink">Value everything.</strong> Nothing is thrown away or silenced. A joke, a rant and a scientific finding all have a place, and the people who make them are trusted to say what they are.</p>
         <p><strong className="font-medium text-ink">We sort everything.</strong> Every post goes on its shelf, so you always know what kind of thing you’re taking in, and you choose how much of each kind you want.</p>
       </div>
 
       <section id="why" className="mt-12 scroll-mt-20">
-        <h2 className="font-serif text-[30px]">Why labels, and why readers answer</h2>
-        <p className="mt-3 text-[16px] text-ink2">Words land somewhere. A joke is meant to land in the moment; a fact is meant to land in your picture of the world. Trouble starts when something made as one is taken as another: a satire read as news, an advert read as a friend’s story, a battle rap read as a plan. We call that a <strong className="font-medium text-ink">context leak</strong>.</p>
-        <p className="mt-3 text-[16px] text-ink2">On CM the maker says where they meant it to land, and readers say where it actually landed. The gap between the two is shown openly on every post. Over time, that shows which kinds of words leak, and how much, and gives every creator a simple record: how often were their posts taken as they labelled them?</p>
+        <h2 className="text-[30px] font-bold">Why labels, and why readers answer</h2>
+        <p className="mt-3 text-[16px] text-[#3f3f3f]">Words land somewhere. A joke is meant to land in the moment; a fact is meant to land in your picture of the world. Trouble starts when something made as one is taken as another: a satire read as news, an advert read as a friend’s story, a battle rap read as a plan. We call that a <strong className="font-medium text-ink">context leak</strong>.</p>
+        <p className="mt-3 text-[16px] text-[#3f3f3f]">On CM the maker says where they meant it to land, and readers say where it actually landed. The gap between the two is shown openly on every post. Over time, that shows which kinds of words leak, and how much, and gives every creator a simple record: how often were their posts taken as they labelled them?</p>
       </section>
 
       <section id="rules" className="mt-12 scroll-mt-20">
-        <h2 className="font-serif text-[30px]">The rules</h2>
+        <h2 className="text-[30px] font-bold">The rules</h2>
         <ol className="mt-4 flex flex-col gap-3">
           {RULES.map(([h, t], i) => (
-            <li key={h} className="flex gap-4 border-b border-line pb-3"><span className="w-6 shrink-0 font-serif text-[22px] text-muted">{i + 1}</span>
-              <span><strong className="font-medium">{h}</strong> <span className="text-ink2">{t}</span></span></li>
+            <li key={h} className="flex gap-4 border-b border-[#e5e5e5] pb-3"><span className="w-6 shrink-0 text-[22px] text-[#606060]">{i + 1}</span>
+              <span><strong className="font-medium">{h}</strong> <span className="text-[#3f3f3f]">{t}</span></span></li>
           ))}
         </ol>
       </section>
 
       <section id="shelves" className="mt-12 scroll-mt-20">
-        <h2 className="font-serif text-[30px]">The eight shelves</h2>
-        <p className="mt-2 text-[15px] text-ink2">From where words land lightest to where they land hardest. The harder they land, the more care they need.</p>
+        <h2 className="text-[30px] font-bold">The eight shelves</h2>
+        <p className="mt-2 text-[15px] text-[#3f3f3f]">From where words land lightest to where they land hardest. The harder they land, the more care they need.</p>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
           {FRAMES.map((f) => (
-            <li key={f.id} id={`frame-${f.id}`} className="scroll-mt-24 border-t-4 bg-card p-4" style={{ borderColor: SHELF[f.id].colour }} data-testid={`cm-how-${f.id}`}>
-              <h3 className="font-serif text-[22px]" style={{ color: SHELF[f.id].colour }}>{f.name}</h3>
-              <p className="mt-1 text-[14px] text-ink2">{f.what}</p>
+            <li key={f.id} id={`frame-${f.id}`} className="scroll-mt-24 border-t-4 bg-white p-4" style={{ borderColor: SHELF[f.id].colour }} data-testid={`cm-how-${f.id}`}>
+              <h3 className="text-[22px] font-bold" style={{ color: SHELF[f.id].colour }}>{f.name}</h3>
+              <p className="mt-1 text-[14px] text-[#3f3f3f]">{f.what}</p>
               <dl className="mt-2 grid gap-1 text-[13.5px]">
-                <div><dt className="inline font-medium">Lands in: </dt><dd className="inline text-ink2">{f.lands}</dd></div>
-                <div><dt className="inline font-medium">Take it as: </dt><dd className="inline text-ink2">{f.takeAs}</dd></div>
-                <div><dt className="inline font-medium">Never: </dt><dd className="inline text-ink2">{f.never}</dd></div>
+                <div><dt className="inline font-medium">Lands in: </dt><dd className="inline text-[#3f3f3f]">{f.lands}</dd></div>
+                <div><dt className="inline font-medium">Take it as: </dt><dd className="inline text-[#3f3f3f]">{f.takeAs}</dd></div>
+                <div><dt className="inline font-medium">Never: </dt><dd className="inline text-[#3f3f3f]">{f.never}</dd></div>
               </dl>
             </li>
           ))}
@@ -62,13 +62,13 @@ export default function How() {
       </section>
 
       <section id="never" className="mt-12 scroll-mt-20">
-        <h2 className="font-serif text-[30px]">What CM will never have</h2>
-        <p className="mt-3 text-[16px] text-ink2">Likes, follower counts, view counts, “trending”, endless scrolling, notifications that call you back, recommendations by attention, or paid boosting. Sorting is by shelf and time, and that’s all. Your dose dial is yours to set.</p>
+        <h2 className="text-[30px] font-bold">What CM will never have</h2>
+        <p className="mt-3 text-[16px] text-[#3f3f3f]">Likes, follower counts, view counts, “trending”, endless scrolling, notifications that call you back, recommendations by attention, or paid boosting. Sorting is by shelf and time, and that’s all. Your dose dial is yours to set.</p>
       </section>
 
-      <section className="mt-12 border border-line bg-sheet p-5">
-        <h2 className="font-serif text-[22px]">Learn to read anything</h2>
-        <p className="mt-2 text-[15px] text-ink2">CM is the sister site of Best in Class, a free library and thinking studio. Its guide to reading and its reading practice teach the six steps behind CM’s questions.</p>
+      <section className="mt-12 rounded-xl border border-[#e5e5e5] bg-white p-5">
+        <h2 className="text-[22px] font-bold">Learn to read anything</h2>
+        <p className="mt-2 text-[15px] text-[#3f3f3f]">CM is the sister site of Best in Class, a free library and thinking studio. Its guide to reading and its reading practice teach the six steps behind CM’s questions.</p>
         <div className="mt-3 flex flex-wrap gap-4 text-[14px]"><Link href="/reading" className="underline underline-offset-4">How to read anything</Link><Link href="/reading/practice" className="underline underline-offset-4">Reading practice</Link></div>
       </section>
     </main>

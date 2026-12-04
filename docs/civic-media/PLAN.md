@@ -82,6 +82,19 @@ Open point for the owner: whether to show "Civic Media" in full anywhere, or onl
 - Reports queue (counterfeit, illegal, unsafe), hide/remove with a reason, label history.
 - The research view: leak rates per frame, per audience, over time; how practised readers differ. Totals only.
 
+## 5a. The look (owner, 4 Dec 2026)
+
+"More welcoming to all genres and aspects of life… similar-ish to YouTube, with our own twist." CM looks and feels like
+a current video platform, not like Best in Class: white page, Roboto, a top bar with search and Create, a side menu on
+computers and tabs along the bottom on phones, topic chips (Music, Comedy, Gaming, Food, Sport, News, Learning, DIY,
+Pets, Nature, Travel, Style, Life), thumbnail cards with round avatars, and a watch page with more from the same shelf
+down the side. YouTube links play inside a post.
+
+**Our twist:** the frame badge sits on every thumbnail (where others show the length); the label is pinned under the
+top bar while a post is open; "How did you take it?" sits where like buttons would be; the home page is rows sorted
+by shelf, never by popularity; no likes, views, subscriber counts or trending. The only shared parts with Best in
+Class are the eight frames and their colours.
+
 ## 6. How it fits with Best in Class
 
 - **Same code, its own database.** The owner made CM its own Supabase project (4 Dec 2026), so CM's posts, readers and
