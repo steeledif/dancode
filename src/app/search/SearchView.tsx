@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Kicker, PillarGlyph, PageTitle } from "@/components/ui";
 import { useBench } from "@/lib/bench";
-import { EDITORIALS, MEMBERS, PILLARS, SHARED, WORKS, done, pillarOf, type PillarId } from "@/lib/content";
+import { CONCEPTS, EDITORIALS, MEMBERS, PILLARS, SHARED, WORKS, done, pillarOf, type PillarId } from "@/lib/content";
 import { pillarOfNote, useStudio } from "@/lib/studio";
 
 type Hit = { kind: string; title: string; sub: string; href: string; pillar?: PillarId; score: number };
@@ -32,6 +32,7 @@ export default function SearchView({ start }: { start: string }) {
     Object.values(WORKS).forEach((w) => add({ kind: "Work", title: w.title, sub: `${w.by} · ${w.video ? `${w.video.mins} min` : w.length}`, href: `/work/${w.id}`, pillar: w.pillar }, `${w.by} ${w.mechanism} ${w.tag ?? ""} ${w.body.join(" ")}`));
     b.allClasses.forEach((c) => add({ kind: c.comingSoon ? "Class · coming soon" : "Class", title: c.title, sub: `${c.by} · ${c.mins} min`, href: `/class/${c.id}`, pillar: c.pillar }, `${c.by} ${c.mechanism} ${c.tag ?? ""}`));
     SHARED.forEach((n) => { const m = MEMBERS.find((x) => x.id === n.by); add({ kind: `Shared note · ${done(n.format)}`, title: n.title, sub: m?.name ?? "A member", href: `/commons?note=${n.id}`, pillar: n.pillar }, `${n.body} ${m?.name ?? ""}`); });
+    CONCEPTS.forEach((c) => add({ kind: "Concept thread", title: c.name, sub: c.line, href: `/concepts/${c.id}` }, c.line));
     MEMBERS.forEach((m) => add({ kind: "Member", title: m.name, sub: m.role, href: `/members/${m.id}` }, `${m.role} ${m.bio}`));
     EDITORIALS.forEach((e) => add({ kind: e.status === "running" ? "This issue" : "Past issue", title: e.title, sub: `Issue ${e.issue}`, href: e.status === "running" ? "/" : "/library" }, `${e.question ?? ""} ${e.intro ?? ""} ${e.chapters.map((c) => `${c.title} ${c.desc}`).join(" ")}`));
     notes.forEach((n) => add({ kind: `Your note · ${done(n.format)} · private`, title: n.title, sub: "In your Studio", href: `/studio?note=${encodeURIComponent(n.id)}`, pillar: pillarOfNote(n) ?? undefined }, n.body));

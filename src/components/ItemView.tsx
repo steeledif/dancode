@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { pillarOf } from "@/lib/content";
+import { pillarOf, conceptsOf } from "@/lib/content";
 import type { Item } from "@/lib/items";
 import { useBench } from "@/lib/bench";
 import Player, { clock, type Mode } from "./Player";
@@ -145,6 +145,13 @@ export default function ItemView({ item }: { item: Item }) {
 
           {item.pairing && !item.frontier && (
             <PairingCard pairing={item.pairing} />
+          )}
+
+          {conceptsOf(item.id).length > 0 && (
+            <p className="flex flex-wrap items-center gap-2 text-sm text-ink2">
+              <span className="kicker">Concept threads</span>
+              {conceptsOf(item.id).map((c) => <Link key={c.id} href={`/concepts/${c.id}`} className="rounded-full border border-chip px-3 py-1.5 text-[13px] hover:border-ink">{c.name} →</Link>)}
+            </p>
           )}
 
           {item.prompt && (

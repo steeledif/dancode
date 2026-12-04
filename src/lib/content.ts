@@ -382,6 +382,25 @@ export const CLASSMATE = { notes: 6, pillars: 3, formats: 2 };
 export const topicTitle = (id: string) => EDITORIALS.find((e) => e.id === id)?.title ?? CLASS_TOPICS.find((t) => t.id === id)?.title ?? "";
 export const topicDate = (id: string) => EDITORIALS.find((e) => e.id === id)?.start ?? CLASS_TOPICS.find((t) => t.id === id)?.date ?? "";
 /** Where a note's work or class lives, for links and labels. */
+/** Concept threads (owner, 4 Dec 2026): big ideas that recur across pillars, and everywhere each one appears.
+ *  Making "across, not down" visible. Ids point at works, classes, shared notes and editorials. */
+export type Concept = { id: string; name: string; line: string; works: string[]; classes: string[]; notes: string[]; editorials: string[]; related: string[] };
+export const CONCEPTS: Concept[] = [
+  { id: "hormesis", name: "Hormesis", line: "A small dose of stress that leaves a living thing stronger than before.",
+    works: ["w-hormesis", "w-selye", "w-seneca", "f-glymph"], classes: ["c-muscle", "c-fatigue"], notes: ["fo-recovery"], editorials: ["endurance"], related: ["stress", "repair"] },
+  { id: "stress", name: "Stress", line: "The body’s answer to demand: lifesaving in short bursts, harmful when it never switches off.",
+    works: ["w-selye", "w-sapolsky", "w-hormesis", "w-marshmallow"], classes: ["c-pump", "c-fatigue"], notes: ["fo-stairs"], editorials: ["endurance"], related: ["hormesis", "endurance"] },
+  { id: "endurance", name: "Endurance", line: "What lets a body, a mind, a wall or a city last.",
+    works: ["w-thucydides", "w-seneca", "w-hormesis", "w-sapolsky"], classes: ["c-drystone", "c-humility", "c-tendons"], notes: ["fo-wall"], editorials: ["endurance"], related: ["repair", "stress"] },
+  { id: "repair", name: "Repair and recovery", line: "The quiet work after effort, where adaptation actually happens.",
+    works: ["f-glymph", "w-hormesis", "w-selye"], classes: ["c-tendons", "c-balance", "c-fatigue"], notes: ["fo-recovery", "fo-hands"], editorials: ["endurance"], related: ["hormesis", "habit"] },
+  { id: "habit", name: "Habit and practice", line: "What we repeat becomes who we are: virtue, skill and self-control as things trained.",
+    works: ["w-aristotle", "w-marshmallow", "w-darwin", "f-myo", "w-seneca"], classes: ["c-balance"], notes: [], editorials: ["habit"], related: ["repair"] },
+  { id: "contagion", name: "Contagion and fear", line: "How diseases, panics and ideas spread, and what a society does under that pressure.",
+    works: ["w-snow", "w-mcneill", "w-frankl", "f-plague", "w-thucydides"], classes: [], notes: ["fo-plague"], editorials: ["contagion"], related: ["endurance", "stress"] },
+];
+export const conceptsOf = (id: string) => CONCEPTS.filter((c) => c.works.includes(id) || c.classes.includes(id) || c.notes.includes(id));
+
 /** Members' answers to each issue's big question, shown only after you've written your own ("write first, then see"; owner, 4 Dec 2026). Sample answers for now. */
 export const ISSUE_ANSWERS: Record<string, { by: string; date: string; text: string }[]> = {
   endurance: [

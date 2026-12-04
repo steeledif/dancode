@@ -15,6 +15,7 @@ export default function Footer() {
         <nav aria-label="Footer" className="flex flex-col gap-2 text-sm">
           <Link href="/patron" className="text-green hover:text-ink">Become a patron</Link>
           <Link href="/curators" className="text-green hover:text-ink">Become a curator</Link>
+          <Link href="/concepts" className="text-green hover:text-ink">Concept threads</Link>
           <Link href="/standard" className="text-green hover:text-ink">Civil Standards</Link>
           <WelcomeLink className="self-start text-left text-green hover:text-ink" />
           <Link href="/bench" className="text-green hover:text-ink">Curator’s Bench (editors)</Link>
