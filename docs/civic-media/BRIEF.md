@@ -162,10 +162,10 @@ out in the open. The two share the eight frames and link to each other, but each
   - the plan and the database design
   - a working preview in the browser: posting, labels, "How did you take it?", shelves, the dose dial and
     reporting, with made-up sample posts
-  - CM's own database project has been created
+  - the database, shared with Best in Class (one account for both), and member sign-in on Best in Class
 - **Next:**
   - sign-in and real saving
   - moderation tools
   - safety and legal checks before opening to the public (the UK Online Safety Act applies)
   - its own web address
-- **Design:** the current look isn't right. A new design is being commissioned (see the separate design brief).
+- **Design:** the look should be a mix of Best in Class and YouTube (see the separate design brief).

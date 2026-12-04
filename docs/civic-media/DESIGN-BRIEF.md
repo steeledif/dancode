@@ -17,16 +17,22 @@ anything. Every post is marked three times on the same scale of eight "frames":
 Tagline, long: **Value everything, we sort everything.** Tagline, short: **Value everything.** Name in use: **CM**
 (Civic Media in full).
 
-## 2. What went wrong so far (please avoid)
+## 2. The look in one line: a mix of Best in Class and YouTube
 
-- **Version 1** looked too much like its sister site, Best in Class: warm paper background, serif type, a quiet
-  library feel. It felt professional, serious and closed, not welcoming to all of life.
+CM's look and feel should be **a mix of its sister site, Best in Class, and YouTube**:
+
+| Take from Best in Class | Take from YouTube |
+|---|---|
+| Its warmth, care and honesty: calm pages, room to breathe, good type, nothing shouting | Its ease: instantly familiar patterns (a top bar, thumbnails, a player, chips for topics), quick to scan, built for video |
+| The sense that what you're looking at has been sorted and is worth your time | The breadth: it feels at home for music, comedy, gaming, food and sport, not only for serious things |
+
+The result must be **its own place**, which no one would mistake for either. Two earlier attempts each leaned too far
+one way, so please avoid both:
+
+- **Version 1** was too much like Best in Class: warm paper background, serif type, a quiet library feel. It felt
+  professional, serious and closed, not welcoming to all of life.
 - **Version 2** copied YouTube too closely: white page, Roboto, the same top bar, side menu, chips and thumbnail grid.
   It felt like a clone with no identity of its own.
-
-What's wanted sits between them. People should understand it instantly because it uses the patterns of today's
-social and video platforms. It should still feel like its own place, with its own personality, which no one would
-mistake for YouTube or for Best in Class.
 
 ## 3. Personality and feel
 
