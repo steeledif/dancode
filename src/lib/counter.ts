@@ -13,6 +13,7 @@ let started = false;
 
 function send(k: CountKind, d: CountData = {}) {
   if (typeof window === "undefined") return;
+  try { if (window.self !== window.top) return; } catch { return; } // the phone preview on /app is not a visit
   if (navigator.webdriver && !(window as unknown as { __bicCount?: boolean }).__bicCount) return; // keep test robots out of the figures
   const body = JSON.stringify({ v: visit, k, d, t: Date.now() });
   try {

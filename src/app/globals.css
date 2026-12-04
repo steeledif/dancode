@@ -89,3 +89,8 @@ html[data-mode="quiet"] *, html[data-mode="quiet"] *::before, html[data-mode="qu
   .book-break { break-before: page; }
   .book-keep { break-inside: avoid; }
 }
+
+/* The phone preview on /app (owner, 4 Dec 2026): the app opening from its icon. Plays only when asked for, like the book. */
+@keyframes bic-app-open { from { transform: scale(.18); opacity: 0; border-radius: 40px; } to { transform: scale(1); opacity: 1; border-radius: 0; } }
+.bic-app-open { animation: bic-app-open 380ms cubic-bezier(.2,.8,.2,1) both !important; transform-origin: var(--from, 50% 30%); }
+@media (prefers-reduced-motion: reduce) { .bic-app-open { animation-duration: 1ms !important; } }

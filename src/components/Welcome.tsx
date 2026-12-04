@@ -29,6 +29,7 @@ export default function Welcome() {
     const show = () => { setI(0); setOpen(true); };
     window.addEventListener("bic-welcome", show);
     let seen = true;
+    try { if (window.self !== window.top) return () => window.removeEventListener("bic-welcome", show); } catch { /* fine */ } // not inside the phone preview
     try { seen = !!localStorage.getItem(KEY); } catch { /* storage blocked: don't nag */ }
     if (!seen && !/^\/(bench|privacy|terms)/.test(path)) { const t = window.setTimeout(show, 900); return () => { window.clearTimeout(t); window.removeEventListener("bic-welcome", show); }; }
     return () => window.removeEventListener("bic-welcome", show);
