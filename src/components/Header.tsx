@@ -4,6 +4,7 @@ import { Logo } from "./Logo";
 import { usePathname } from "next/navigation";
 import { pillarOf, type PillarId } from "@/lib/content";
 import { ModeIcon } from "./ModeSwitch";
+import AccountLink from "./AccountLink";
 
 // Menu items: plain words; the current page is shown in full ink (paint strokes removed, owner 30 Nov 2026)
 // on hover, and kept under the page you're on (owner, 28 Nov 2026).
@@ -27,7 +28,6 @@ function MenuLink({ href, label, colour, on, className = "" }: { href: string; l
 export default function Header() {
   const path = usePathname() || "/";
   const studio = path.startsWith("/studio");
-  const join = path.startsWith("/join");
   return (
     <header className="print:hidden sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
       <div className="mx-auto grid max-w-[1240px] grid-cols-[1fr_auto] items-center gap-x-3 px-4 pt-2 sm:px-8 md:h-16 md:grid-cols-[1fr_auto_1fr] md:gap-6 md:pt-0">
@@ -41,7 +41,7 @@ export default function Header() {
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
           </Link>
           <span className="hidden sm:contents"><ModeIcon /></span>
-          <MenuLink href="/join" label="Join" colour="philosophy" on={join} className="px-1 py-2" />
+          <AccountLink on={path.startsWith("/account")} />
           {/* The menu button goes to the My Studio page; the floating button opens the pop-up (owner, 30 Nov 2026). */}
           <Link href="/studio" aria-current={studio ? "page" : undefined}
             className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium text-ink no-underline ${studio ? "border-ink" : "border-chip hover:border-ink"}`}>

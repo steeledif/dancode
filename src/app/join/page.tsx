@@ -122,25 +122,12 @@ export default function JoinPage() {
           <p className="mt-5 text-[15px] text-ink2">The only things we charge for are printed copies of your book (and, later, some in-person events). They help keep the site running without adverts.</p>
           <p className="mt-3 text-[13px] text-muted">Under 18? Everything is open to you, except letters, which stay switched off until you’re 18.</p>
         </div>
-        <form className="flex flex-col gap-4 border border-line bg-sheet p-6 sm:p-8" aria-describedby="join-soon">
+        <div className="flex flex-col gap-4 border border-line bg-sheet p-6 sm:p-8">
           <h2 className="font-serif text-[26px] font-normal">Create your account</h2>
-          <fieldset disabled className="flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5 text-[13px] font-medium">Your name
-              <input className="min-h-11 border border-line bg-card px-3 text-[15px] font-normal" autoComplete="name" />
-            </label>
-            <label className="flex flex-col gap-1.5 text-[13px] font-medium">Email
-              <input type="email" className="min-h-11 border border-line bg-card px-3 text-[15px] font-normal" autoComplete="email" />
-            </label>
-            <label className="flex flex-col gap-1.5 text-[13px] font-medium">Password
-              <input type="password" className="min-h-11 border border-line bg-card px-3 text-[15px] font-normal" autoComplete="new-password" />
-            </label>
-            <label className="flex items-start gap-2.5 text-[13px] text-ink2">
-              <input type="checkbox" className="mt-0.5 h-4 w-4" /> I’m 13 or over
-            </label>
-            <button type="submit" className={`${btn.primary} opacity-60`}>Sign-ups open soon</button>
-          </fieldset>
-          <p id="join-soon" className="text-[13px] text-muted">Accounts arrive in the next build. Until then, everything you write is kept in this browser. <Link href="/studio" className="text-green underline underline-offset-4">Try My Studio</Link></p>
-        </form>
+          <p className="text-[15px] text-ink2">It takes a minute: your name, your email, a password and your age group.</p>
+          <Link href="/account?new=1" className={btn.primary} data-testid="join-create">Create my free account</Link>
+          <p className="text-[13px] text-muted">Already a member? <Link href="/account" className="text-green underline underline-offset-4">Sign in</Link></p>
+        </div>
       </section>
     </main>
   );

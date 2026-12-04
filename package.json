@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.6",
+    "@supabase/supabase-js": "2.119.2",
     "next": "15.5.29",
     "qrcode-generator": "^2.0.4",
     "react": "19.1.10",
